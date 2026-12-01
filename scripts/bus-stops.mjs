@@ -35,7 +35,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
 
-import { stopFrequencies } from "../dist/index.js";
+import { handCountedStops, stopFrequencies } from "../dist/index.js";
 
 // agency key, county, published feed URL (Mobility Database / the agency)
 const FEEDS = [
@@ -168,24 +168,9 @@ const extraPath =
     ? undefined
     : extraFlag ?? (FEEDS.some((f) => f.locality === "hi-hawaii") ? undefined : join("scripts", "inputs", "heleon_peak_stops.csv"));
 if (extraPath) {
-  const [head, ...rows] = readFileSync(extraPath, "utf8").split(/\r?\n/).filter((l) => l.trim());
-  const cols = head.split(",");
-  const missing = header.filter((c) => !cols.includes(c));
-  if (missing.length) throw new Error(`${extraPath}: missing columns ${missing.join(", ")}`);
-  // the stop columns, in this file's order; the source column is dropped
-  const parsed = rows.map((r) => {
-    const cells = [];
-    let cell = "", quoted = false;
-    for (const ch of r) {
-      if (ch === '"') quoted = !quoted;
-      else if (ch === "," && !quoted) { cells.push(cell); cell = ""; }
-      else cell += ch;
-    }
-    cells.push(cell);
-    return Object.fromEntries(cols.map((c, i) => [c, cells[i]]));
-  });
-  for (const row of parsed) lines.push(header.map((c) => quote(row[c])).join(","));
-  console.log(`  ${parsed.length} hand-counted stops added from ${extraPath}`);
+  const rows = handCountedStops(readFileSync(extraPath, "utf8"));
+  for (const row of rows) lines.push(header.map((c) => quote(row[c])).join(","));
+  console.log(`  ${rows.length} hand-counted stops added from ${extraPath}`);
 }
 
 writeFileSync(outPath, lines.join("\n") + "\n");

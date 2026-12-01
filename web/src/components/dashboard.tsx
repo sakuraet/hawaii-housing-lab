@@ -134,7 +134,7 @@ const inTodDistrict = (parcel: ParcelRow) => Boolean(parcel.tod_regime);
 
 // The TOD scenario in the other counties: the benchmark TOD rule
 // (src/scenarios/tod.ts) within ½ mile of a bus hub where all routes together
-// run every 15 minutes at peak (scripts/add_map_transit.py); every other
+// run every 15 minutes at peak (scripts/add-map-transit.mjs); every other
 // parcel keeps its Baseline result
 const nearHub = (parcel: ParcelRow) =>
   benchmarkEligible(parcel.transit_distance_mi);

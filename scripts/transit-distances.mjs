@@ -41,7 +41,9 @@ import {
   localityOfTmk,
   nearestOf,
   nearestStation,
+  parseCentroids,
   parseCsv,
+  parcelsNearStops,
   railStops,
   ringCentroid,
   todPrecinct,
@@ -158,16 +160,9 @@ function keep(tmk, locality, lat, lon, list) {
 const byTmk = new Map();
 if (centroidsPath) {
   // local centroids: every parcel, matched to its county's stops by TMK
-  let read = 0;
-  for (const line of readFileSync(centroidsPath, "utf8").split(/\r?\n/).slice(1)) {
-    if (!line) continue;
-    const [tmk, lat, lon] = line.split(",");
-    const locality = localityOfTmk(tmk);
-    const list = byLocality.get(locality);
-    read += 1;
-    if (list) keep(tmk, locality, Number(lat), Number(lon), list);
-  }
-  console.log(`  ${read} parcel centroids read from ${centroidsPath}`);
+  const points = parseCentroids(readFileSync(centroidsPath, "utf8"));
+  for (const [tmk, hit] of parcelsNearStops(points, stops, { radius_mi: radius, asOf })) byTmk.set(tmk, hit);
+  console.log(`  ${points.length} parcel centroids read from ${centroidsPath}`);
 }
 for (const [locality, list] of centroidsPath ? [] : byLocality) {
   let fetched = 0;

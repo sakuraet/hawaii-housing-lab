@@ -105,7 +105,7 @@ export const SCENARIOS: readonly Scenario[] = [
             tod_benchmark: true,
             // the map's parcels carry their distance to a bus hub where all
             // routes together run every 15 minutes at peak
-            // (scripts/add_map_transit.py), since no single route here does
+            // (scripts/add-map-transit.mjs), since no single route here does
             available: true,
             note: "Within ½ mile of a bus hub where all routes together come every 15 minutes at the morning peak: height × 1.5 (at least 65 ft), density × 2 and 0.5 parking stalls per unit. The rule is the team's benchmark, not county law; other parcels keep today's zoning.",
           },

@@ -12,6 +12,21 @@
 //   parking at the market ratio instead of the minimum.
 // The multipliers are the team's assumption, not a legal standard: sensitivity
 // runs change them through TodBenchmarkRule.
+//
+// Where the bus test comes from. "One route every 15 minutes or better at the
+// weekday morning peak" (the main rule, gtfs.ts) matches California's
+// "high-quality transit corridor": "fixed route bus service with service
+// intervals no longer than 15 minutes during peak commute hours" (Cal. Pub.
+// Res. Code § 21155(b)). California's "major transit stop" is stricter about
+// where and looser about how often: a rail or bus rapid transit station, or
+// "the intersection of two or more major bus routes with a frequency of service
+// interval of 20 minutes or less during the morning and afternoon peak commute
+// periods" (§ 21064.3(c), 20 minutes since 2025; 15 before). Differences from
+// both: only the morning peak is counted, and the all-routes rule adds up
+// every route at one stop, which neither statute does; under § 21064.3(c) no
+// neighbor-island hub would qualify, since their routes run once or twice an
+// hour. Text read from california.public.law on 2026-11-30; to check against
+// leginfo.legislature.ca.gov, which refuses scripted requests.
 
 import type { ProgramId, SliderInputs } from "../calculations";
 import { currentLimits } from "../core/zoning";

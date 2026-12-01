@@ -189,3 +189,20 @@ export function stopFrequencies(feed: GtfsTables, opts: FrequencyOpts): StopFreq
   }
   return out.sort((a, b) => a.stop_id.localeCompare(b.stop_id));
 }
+
+/** the columns of the frequent-stop table scripts/bus-stops.mjs writes */
+export const STOP_FREQUENCY_COLUMNS = [
+  "id", "agency", "locality", "stop_id", "name", "lat", "lon",
+  "best_route", "route_per_hour", "combined_per_hour", "frequent_route", "frequent_combined", "schedule_date",
+] as const;
+
+/** Stops counted by hand from timetables (scripts/inputs/heleon_peak_stops.csv),
+ *  as rows of the frequent-stop table, in its columns; other columns (the
+ *  source) are dropped. Throws when a column is missing */
+export function handCountedStops(text: string): Record<string, string>[] {
+  const rows = parseCsv(text);
+  const cols = rows.length ? Object.keys(rows[0]) : text.split(/\r?\n/)[0].split(",");
+  const missing = STOP_FREQUENCY_COLUMNS.filter((c) => !cols.includes(c));
+  if (missing.length) throw new Error(`missing columns: ${missing.join(", ")}`);
+  return rows.map((r) => Object.fromEntries(STOP_FREQUENCY_COLUMNS.map((c) => [c, r[c]])));
+}

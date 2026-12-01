@@ -220,6 +220,18 @@ The transit stops, parcel distances, benchmark rule and comparison page are Phil
   15 minutes or better at peak. Only Oʻahu has rail; on the neighbor islands
   the few frequent bus corridors qualify, so the scenario adds little there,
   which is itself a finding.
+- **Where the bus test comes from:** one route every 15 minutes or better at
+  peak matches California's "high-quality transit corridor" (Cal. Pub. Res.
+  Code § 21155(b): fixed-route bus service at intervals no longer than 15
+  minutes in peak commute hours). California's "major transit stop" is
+  different: a rail or bus rapid transit station, or the intersection of two
+  or more major bus routes each running every 20 minutes or better in both the
+  morning and afternoon peaks (§ 21064.3(c); 20 minutes since 2025, 15
+  before). This rule counts only the morning peak, and the all-routes rule
+  (adding every route at a stop) follows neither statute: no neighbor-island
+  hub would qualify under § 21064.3(c). The statute text was read from
+  california.public.law on 2026-11-30 and is still to be checked against the
+  official code (leginfo.legislature.ca.gov).
 - **Threshold:** ½ mile (about a 10-minute walk), the usual walkshed;
   ¼ mile is a sensitivity case.
 - **Within it:** height × 1.5 (at least 65 ft), FAR or density × 2 (density
@@ -306,7 +318,7 @@ files.
 - **Maui, Hawaiʻi and Kauaʻi** have no TOD code, so the benchmark applies
   within ½ mile of a bus hub under the all-routes rule, since no route there
   runs every 15 minutes on its own: 97 parcels on Maui, 524 in Hilo and 1,184
-  on Kauaʻi. `scripts/add_map_transit.py` adds each parcel's distance and hub
+  on Kauaʻi. `scripts/add-map-transit.mjs` adds each parcel's distance and hub
   (`transit_distance_mi`, `transit_stop`) to the county's map file; the
   dashboard gives those parcels `todBenchmarkLevers`, keeping a parking ratio
   the user set and applying the height and FAR levers' changes to the

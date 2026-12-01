@@ -194,3 +194,54 @@ export function ringCentroid(ring: readonly (readonly number[])[]): { lat: numbe
   }
   return { lon: x0 + cx / (3 * a), lat: y0 + cy / (3 * a) };
 }
+
+/** a parcel's point, as scripts/parcel-centroids.py writes it */
+export interface ParcelPoint {
+  tmk: string;
+  lat: number;
+  lon: number;
+}
+
+/** parcel points from a tmk,lat,lon table (data/parcel_centroids.csv) */
+export function parseCentroids(text: string): ParcelPoint[] {
+  const points: ParcelPoint[] = [];
+  for (const line of text.split(/\r?\n/).slice(1)) {
+    if (!line.trim()) continue;
+    const [tmk, lat, lon] = line.split(",");
+    points.push({ tmk, lat: Number(lat), lon: Number(lon) });
+  }
+  return points;
+}
+
+/** a parcel within reach of a major stop: the nearest one in its county, and
+ *  in Honolulu the nearest counted station */
+export interface ParcelNearStop extends ParcelPoint {
+  locality: string;
+  near: { point: MajorStop; distance_mi: number };
+  station: NearestStation | null;
+}
+
+/** Each parcel whose point is within `radius_mi` of a major stop in its own
+ *  county (from its TMK), with that stop. A parcel listed twice keeps its
+ *  first entry. As scripts/transit-distances.mjs does with the parcels the
+ *  State's map service returns, or with --centroids */
+export function parcelsNearStops(
+  points: Iterable<ParcelPoint>,
+  stops: readonly MajorStop[],
+  opts: { radius_mi?: number; asOf?: string } = {}
+): Map<string, ParcelNearStop> {
+  const radius = opts.radius_mi ?? TOD_THRESHOLD_MI;
+  const byLocality = new Map<string, MajorStop[]>();
+  for (const s of stops) byLocality.set(s.locality, [...(byLocality.get(s.locality) ?? []), s]);
+  const out = new Map<string, ParcelNearStop>();
+  for (const p of points) {
+    const locality = localityOfTmk(p.tmk);
+    const list = locality && byLocality.get(locality);
+    if (!locality || !list || out.has(p.tmk)) continue;
+    const near = nearestOf(p.lat, p.lon, list);
+    if (!near || near.distance_mi > radius) continue;
+    const station = locality === "hi-honolulu" ? nearestStation(p.lat, p.lon, { asOf: opts.asOf }) : null;
+    out.set(p.tmk, { ...p, locality, near, station });
+  }
+  return out;
+}
