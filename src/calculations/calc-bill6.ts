@@ -110,50 +110,83 @@ function bill6Hard(
   const limits = currentLimits(loc, zone_class, lot_sqft);
   const far = max_far ?? limits.far + open_space_bonus;
   const coverage = limits.lot_coverage;
-  // the zone's yards unless the lever is set; a yard that grows with stories
-  // or height is taken at the most stories the height allows
+  // the zone's yards unless the lever is set
   const zone_yards = setback == null ? limits.yards : undefined;
-  const by_height = (zone_yards?.side_rear_height_fraction ?? 0) * floors * floor_height;
-  const yards = zone_yards && {
-    front: zone_yards.front_ft,
-    rear: Math.max(zone_yards.rear_ft, by_height),
-    side: Math.max(
-      zone_yards.side_ft + (zone_yards.side_ft_per_added_story ?? 0) * Math.max(0, floors - 1),
-      by_height
-    ),
+  // yards for a building of `stories` storeys: a yard that grows with stories
+  // (Hawaiʻi County) or with the wall's height (Kauaʻi) is set by the
+  // building actually built, not by the tallest one the height limit allows
+  const yardsFor = (stories: number) => {
+    if (!zone_yards) return undefined;
+    const by_height = (zone_yards.side_rear_height_fraction ?? 0) * stories * floor_height;
+    return {
+      front: zone_yards.front_ft,
+      rear: Math.max(zone_yards.rear_ft, by_height),
+      side: Math.max(
+        zone_yards.side_ft + (zone_yards.side_ft_per_added_story ?? 0) * Math.max(0, stories - 1),
+        by_height
+      ),
+    };
   };
   // waikiki precincts must keep 35–50% of the lot open; that and the coverage
   // cap are both measured on the zoning lot, so the stricter one governs
   const far_cap = far * lot_sqft;
-  // per-storey floor plates
-  const plates = floorPlates({
-    floors,
-    floor_height,
-    height_limit,
-    lot_sqft,
-    coverage_plate:
-      envelopeCoverage(zone_class, far, coverage, loc) *
-      lotAfterOpenSpace(lot_sqft, open_space_bonus, zone_class, loc),
-    setback: setback ?? 10,
-    stepback,
-    yards,
-  });
+  const coverage_plate =
+    envelopeCoverage(zone_class, far, coverage, loc) *
+    lotAfterOpenSpace(lot_sqft, open_space_bonus, zone_class, loc);
+  // a county that limits units by lot area per unit (none in Honolulu)
+  const units_cap = unit_cap ?? limits.max_units;
+  // the envelope of a building of at most `stories` storeys
+  const envelopeFor = (stories: number) =>
+    podiumEnvelope({
+      loc,
+      // per-storey floor plates
+      plates: floorPlates({
+        floors: stories,
+        floor_height,
+        height_limit,
+        lot_sqft,
+        coverage_plate,
+        setback: setback ?? 10,
+        stepback,
+        yards: yardsFor(stories),
+      }),
+      far_cap,
+      retail_cap: retail.retail_cap,
+      retail_share: retail.retail_share,
+      retail_min: retail.retail_min,
+      housing_above: retail.housing_above,
+      unit_size: mixUnitSize(unit_type),
+      parking_ratio,
+      legal_ratio,
+      ...article6Parking(lot_sqft, parking_exempt, loc, zone_class),
+      unit_cap: units_cap,
+    });
 
-  const env = podiumEnvelope({
-    loc,
-    plates,
-    far_cap,
-    retail_cap: retail.retail_cap,
-    retail_share: retail.retail_share,
-    retail_min: retail.retail_min,
-    housing_above: retail.housing_above,
-    unit_size: mixUnitSize(unit_type),
-    parking_ratio,
-    legal_ratio,
-    ...article6Parking(lot_sqft, parking_exempt, loc, zone_class),
-    // a county that limits units by lot area per unit (none in Honolulu)
-    unit_cap: unit_cap ?? limits.max_units,
-  });
+  const residential_rate = hard_cost_per_sqft ?? 450;
+  const retail_rate = residential_rate + RETAIL_PREMIUM;
+  const buildingCost = (e: ReturnType<typeof envelopeFor>) =>
+    (e.residential_sqft + e.lobby_sqft) * residential_rate + e.retail_sqft * retail_rate;
+
+  // where yards grow with the building, a taller one loses floor plate on
+  // every storey, so try each storey count up to the limit and keep the one
+  // with the most units, then the lowest hard cost (a slimmer, taller
+  // building can leave room for a surface lot); else the limit's own envelope
+  const grows =
+    zone_yards != null &&
+    ((zone_yards.side_ft_per_added_story ?? 0) > 0 ||
+      (zone_yards.side_rear_height_fraction ?? 0) > 0);
+  let env = envelopeFor(floors);
+  if (grows && floors > 1) {
+    let cost = buildingCost(env) + env.parking_cost;
+    for (let n = 1; n < floors; n++) {
+      const e = envelopeFor(n);
+      const c = buildingCost(e) + e.parking_cost;
+      if (e.units > env.units || (e.units === env.units && c < cost - 1e-6)) {
+        env = e;
+        cost = c;
+      }
+    }
+  }
   const gross_residential_sqft = env.residential_sqft;
   const gross_commercial_sqft = env.retail_sqft;
   // floor area counted toward FAR; parking is excluded
@@ -161,11 +194,7 @@ function bill6Hard(
   const net_residential_sqft = gross_residential_sqft * EFFICIENCY;
   const net_commercial_sqft = gross_commercial_sqft * EFFICIENCY;
 
-  const residential_rate = hard_cost_per_sqft ?? 450;
-  const retail_rate = residential_rate + RETAIL_PREMIUM;
-  const building_cost =
-    (gross_residential_sqft + env.lobby_sqft) * residential_rate +
-    gross_commercial_sqft * retail_rate;
+  const building_cost = buildingCost(env);
 
   const max_units = env.units;
 

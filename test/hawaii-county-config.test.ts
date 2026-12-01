@@ -205,6 +205,18 @@ describe("a Hawaiʻi County parcel runs end to end", () => {
     expect(calcParcel("current", { ...dense, height: 45 }, { unit_type: "one_bb_100" }).max_units).toBe(13);
   });
 
+  it("a higher height limit never costs units", () => {
+    // the side yard grows 2 ft a story, so it is set by the building built,
+    // not the tallest one the limit allows (TMK 323016004, RM-1 in Hilo: 12
+    // units at 150 ft used to fall to 7 at 160 ft and 0 at 170 ft)
+    const hilo = { locality: "hi-hawaii", lot_sqft: 12736.9, zone_class: "RM-1" };
+    for (const height of [45, 150, 160, 170, 300]) {
+      const r = calcParcel("current", { ...hilo, height }, { height_limit: height });
+      expect(r.max_units, `${height} ft`).toBe(12);
+      expect(r.built_floors, `${height} ft`).toBe(2);
+    }
+  });
+
   it("the setback lever still overrides the zone's yards", () => {
     const loose = calcParcel("current", parcel, { setback: 0 });
     expect(loose.max_units).toBe(10);

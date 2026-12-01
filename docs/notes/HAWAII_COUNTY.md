@@ -72,7 +72,6 @@ These are judgment calls with a realistic alternative. The ones most likely to m
 | Engine defaults: hard cost, sale prices | $450/sqft hard cost, Honolulu HHFDC sale tables | County figures (shipping and labor likely raise hard cost) | They live in the engine, so the county inherits Honolulu's |
 | Property tax class | Apartment, $11.70/$1,000 | Long-Term Rental, $7.75 | Long-Term Rental excludes property "used for commercial or income-producing purposes" (19-53(k)(4)), so whether a rental apartment building qualifies is unclear; it would cut the tax by a third |
 | Lot coverage in RM, RCX and V | 80% | Coverage of buildings only, with parking counted separately | The code has no coverage cap; it requires 20% landscaping that can't include parking, so 80% is an upper bound for buildings and parking together |
-| Side yard by story | Taken at the most stories the height allows | The stories actually built | A building shorter than the limit gets a narrower side yard than modeled, so floor area is slightly understated |
 | Park dedication exemptions | 457.8 sqft per unit everywhere | $150 per unit for 6 or fewer units (8-7(c)); none in districts already above 5 acres of park per 1,000 residents (8-4(a)(1)) | The district exemption could remove the park cost in some districts; which ones qualify isn't known |
 | Sewer | No one-time charge (Ch. 21 has none); lateral not modeled | The lateral at the County's cost; septic off the County system | Much of the island has no County sewer |
 | Water facilities charge | $6,095 per unit at every size | The larger of that and the meter-size charge | Smaller projects on large meters are undercharged |
@@ -88,7 +87,7 @@ How the code's rules were read where the model needed a single number. Each is i
 - **Units are the lot area over the land per unit, rounded down.** A fraction of a unit isn't allowed.
 - **No FAR.** None of these districts sets one, so `far` is Infinity and the building fills the height, coverage and yard envelope up to the unit cap. Only the floor area those units need is built.
 - **Coverage from landscaping.** RM, RCX and V must landscape 20% of the site, not counting parking (25-5-37), so 80% is used as the lot coverage. The commercial districts landscape only their front yards (25-5-107), so they take 100%.
-- **Side yard at the full height.** RM, RCX and V side yards grow 2 ft per story, taken at the most stories the height allows.
+- **Side yard by the stories built.** RM, RCX and V side yards grow 2 ft per story. The model tries each building height up to the limit, sizes the yard for it, and keeps the one with the most units, then the lowest hard cost, so a higher limit never costs units.
 - **CDH parking at 1 per unit.** The code's 1 per unit applies to projects denser than 1,000 sqft per unit, which CDH's 500 sqft density is.
 - **Loading space size.** Both model sizes are 12 × 50 ft: a single space in a building over 5,000 sqft is that size (25-4-58(b)), and any building needing a space is that large.
 - **Grading table as written.** The code's bases ($25 at 1,001 cu yd, $41 at 10,001) are used, though the steps below them reach $23 and $43.

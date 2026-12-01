@@ -131,15 +131,17 @@ describe("density by lot area per unit", () => {
 });
 
 describe("yards by building height", () => {
-  it("side and rear yards of half the height match a uniform setback of that size", () => {
-    // 3 stories of 10 ft: side and rear 15 ft, as is the front
+  it("side and rear yards of half the height are set by the building built", () => {
+    // 3 stories of 10 ft would need 15 ft side and rear yards, as wide as the
+    // front; a lower building keeps more plate, so the lot does better than
+    // a uniform 15 ft setback at full height
     const p = { locality: testCounty.id, zone_class: "ENV-H", lot_sqft: 10000, height: 30 };
     const uniform = { ...p, zone_class: "ENV" };
     const h = calcParcel("current", p, { floor_height: 10 });
-    expect(h.buildable_sqft).toBeCloseTo(
-      calcParcel("current", uniform, { floor_height: 10, setback: 15 }).buildable_sqft,
-      6
+    expect(h.buildable_sqft).toBeGreaterThan(
+      calcParcel("current", uniform, { floor_height: 10, setback: 15 }).buildable_sqft
     );
+    expect(h.built_floors).toBeLessThan(3);
     // narrower than the 5 ft side and rear yards alone would give
     expect(h.buildable_sqft).toBeLessThan(
       calcParcel("current", uniform, { floor_height: 10, setback: 5 }).buildable_sqft
