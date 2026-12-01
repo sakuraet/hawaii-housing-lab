@@ -107,7 +107,7 @@ export const SCENARIOS: readonly Scenario[] = [
             // county's transit hub and its all-routes stops
             // (todScenarioStops; scripts/add-map-transit.mjs)
             available: true,
-            note: "In the State's TOD Pilot Areas (Kaʻahumanu Avenue on Maui, Līhuʻe Town Core on Kauaʻi), within ½ mile of the county's transit hub (Kahului, Līhuʻe or Hilo), the area Act 159 (2025) has counties designate for TOD, or within ½ mile of a bus stop where all routes together come every 15 minutes at the morning peak: height × 1.5 (at least 65 ft), density × 2 and 0.5 parking stalls per unit. The multipliers are the team's benchmark, not county law; other parcels keep today's zoning.",
+            note: "In the State's TOD Pilot Areas (Kaʻahumanu Avenue on Maui, Līhuʻe Town Core on Kauaʻi, Ane Keohokalole Highway in Kona), within ½ mile of the county's transit hub (Kahului, Līhuʻe or Hilo), the area Act 159 (2025) has counties designate for TOD, or within ½ mile of a bus stop where all routes together come every 15 minutes at the morning peak: height × 1.5 (at least 65 ft), density × 2 and 0.5 parking stalls per unit. The multipliers are the team's benchmark, not county law; other parcels keep today's zoning.",
           },
   },
   {

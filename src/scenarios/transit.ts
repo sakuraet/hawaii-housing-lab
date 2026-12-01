@@ -285,8 +285,9 @@ export function todScenarioStops(frequency: readonly Record<string, string>[]): 
   const allRoutes: MajorStop[] = frequency
     .filter((r) => r.locality !== "hi-honolulu" && r.frequent_combined === "true")
     .map((r) => ({ kind: "bus", id: r.id, name: r.name, lat: Number(r.lat), lon: Number(r.lon), locality: r.locality }));
-  // and the Kaʻahumanu Avenue corridor's TOD Pilot Area, ½ mile from its line
-  // (src/scenarios/tod-areas.ts); the polygon areas (TOD_PILOT_AREAS) go to
+  // and the corridor TOD Pilot Areas (Kaʻahumanu Avenue, Ane Keohokalole
+  // Highway), ½ mile from their lines (src/scenarios/tod-areas.ts); the
+  // polygon areas (TOD_PILOT_AREAS) go to
   // parcelsNearStops as `areas`
   return [...NEIGHBOR_ISLAND_HUBS, ...allRoutes, ...corridorStops()];
 }

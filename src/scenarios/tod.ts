@@ -15,13 +15,16 @@
 // sensitivity runs change them through TodBenchmarkRule:
 //   height × 1.5: one rule that works across Hawaiʻi; Honolulu's own TOD
 //     districts allow 2 to 3 times the zoned height;
-//   65 ft minimum: California SB 79 (2025), the height a city must allow in
-//     its middle tiers (Tier 1 at ¼–½ mile in cities of 35,000+, Tier 2
-//     within ¼ mile); 75 ft in Tier 1 within ¼ mile, 55 ft in Tier 2 at
-//     ¼–½ mile;
-//   FAR × 2: Washington sets FAR floors near transit (2.5 near bus, 3.5 near
-//     rail); Honolulu's apartment zones are around 1 to 2, so doubling lands
-//     near Washington's range;
+//   65 ft minimum: California SB 79 (Stats. 2025, ch. 512; Gov. Code
+//     §§ 65912.155–65912.162; in effect July 1, 2026), the height a city must
+//     allow in its middle tiers (Tier 1 at ¼–½ mile in cities of 35,000+,
+//     Tier 2 within ¼ mile); 75 ft in Tier 1 within ¼ mile, 55 ft in Tier 2
+//     at ¼–½ mile, 95 and 85 ft within 200 ft of a stop;
+//   FAR × 2: Washington's 3SHB 1491 (Laws of 2025, ch. 267, effective July
+//     27, 2025) makes cities allow an average FAR of at least 3.5 within ½
+//     mile of rail and 2.5 within ¼ mile of bus rapid transit (3.0 where some
+//     bus areas are exempted); Honolulu's apartment zones are around 1 to 2,
+//     so doubling lands near that range;
 //   density × 2: so the extra height and FAR become homes where the code
 //     caps units by lot area.
 // ½ mile: the walking catchment of a transit stop for the Federal Transit
@@ -39,7 +42,8 @@
 // "the intersection of two or more major bus routes with a frequency of service
 // interval of 20 minutes or less during the morning and afternoon peak commute
 // periods" (§ 21064.3(c), 20 minutes since 2025; 15 before). Differences from
-// both: only the morning peak is counted, and the all-routes rule adds up
+// both: only the weekday morning peak (7:00–8:59) is counted, by choice,
+// where both statutes also count the afternoon peak; and the all-routes rule adds up
 // every route at one stop, which neither statute does; under § 21064.3(c) no
 // neighbor-island hub would qualify, since their routes run once or twice an
 // hour. Text read from california.public.law on 2026-11-30; to check against

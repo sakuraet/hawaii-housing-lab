@@ -8,7 +8,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { handCountedStops, STOP_FREQUENCY_COLUMNS } from "../src/scenarios/gtfs";
-import { corridorStops, inRing, KAAHUMANU_CORRIDOR, LIHUE_TOWN_CORE } from "../src/scenarios/tod-areas";
+import {
+  ANE_KEOHOKALOLE_CORRIDOR,
+  corridorStops,
+  inRing,
+  KAAHUMANU_CORRIDOR,
+  LIHUE_TOWN_CORE,
+} from "../src/scenarios/tod-areas";
 import {
   distanceMi,
   NEIGHBOR_ISLAND_HUBS,
@@ -159,12 +165,12 @@ describe("the TOD scenario's neighbor-island stops: hubs and all-routes stops", 
 
   it("are every hub, the neighbor-island all-routes stops and the corridor, never Honolulu's", () => {
     const ids = [...new Set(todScenarioStops(frequency).map((s) => s.id))];
-    expect(ids).toEqual([...NEIGHBOR_ISLAND_HUBS.map((h) => h.id), "mauibus-1", "pilot-kaahumanu"]);
+    expect(ids).toEqual([...NEIGHBOR_ISLAND_HUBS.map((h) => h.id), "mauibus-1", "pilot-kaahumanu", "pilot-ane-keohokalole"]);
   });
 
   it("give a parcel the nearer of a hub and an all-routes stop", () => {
     // without the Kaʻahumanu corridor, which runs past the Kahului hub
-    const stops = todScenarioStops(frequency).filter((s) => s.id !== "pilot-kaahumanu");
+    const stops = todScenarioStops(frequency).filter((s) => !s.id.startsWith("pilot-"));
     const near = parcelsNearStops(
       [
         { tmk: "200000001", lat: 20.7505, lon: -156.45 }, // by Piʻilani Village
@@ -188,10 +194,27 @@ describe("the neighbor islands' TOD Pilot Areas (OPSD study, 2022)", () => {
     expect(mi).toBeLessThan(2.7);
   });
 
+  it("Ane Keohokalole Highway runs about 2.9 miles, Palani Road to Hina Lani Street", () => {
+    let mi = 0;
+    for (let i = 1; i < ANE_KEOHOKALOLE_CORRIDOR.length; i++) {
+      const [a, b] = [ANE_KEOHOKALOLE_CORRIDOR[i - 1], ANE_KEOHOKALOLE_CORRIDOR[i]];
+      mi += distanceMi(a[0], a[1], b[0], b[1]);
+    }
+    expect(mi).toBeGreaterThan(2.8);
+    expect(mi).toBeLessThan(3.1);
+    // a parcel by Kealakehe High School, mid-corridor, is in, under Hawaiʻi County
+    const mid = ANE_KEOHOKALOLE_CORRIDOR[8];
+    const hit = parcelsNearStops([{ tmk: "300000010", lat: mid[0], lon: mid[1] + 0.004 }], corridorStops()).get("300000010")!;
+    expect(hit.near.point.id).toBe("pilot-ane-keohokalole");
+    expect(hit.locality).toBe("hi-hawaii");
+  });
+
   it("its points are close enough together to stand for the line", () => {
     const pts = corridorStops();
-    for (let i = 1; i < pts.length; i++)
+    for (let i = 1; i < pts.length; i++) {
+      if (pts[i].id !== pts[i - 1].id) continue; // the next corridor starts
       expect(distanceMi(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon)).toBeLessThan(0.025);
+    }
   });
 
   it("a parcel ½ mile north of the avenue is in, one a mile north is not", () => {

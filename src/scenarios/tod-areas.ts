@@ -7,9 +7,10 @@
 // coordinates, so the shapes here are read from its figures and the bus
 // agencies' route data; they are approximate (tens of metres).
 //
-// Kona's pilot area (Ane Keohokalole Highway Corridor, 13,090 acres from the
-// airport to Kailua-Kona, Figure 7) is a planning region, not a walkable TOD
-// area, so it is not used.
+// Kona's pilot area as mapped (Figure 7) covers 13,090 acres from the airport
+// to Kailua-Kona, a planning region rather than a walkable TOD area; the
+// model takes its corridor the way the study defines Maui's, ½ mile from the
+// highway itself.
 
 import type { MajorStop } from "./transit";
 
@@ -43,25 +44,81 @@ export const KAAHUMANU_CORRIDOR: readonly (readonly [number, number])[] = [
   [20.88864, -156.46612], // toward Hāna Highway, Kahului
 ];
 
-/** the corridor as points every 0.02 mile, so a parcel's distance to the
+/** Hawaiʻi: the Ane Keohokalole Highway Corridor in Kailua-Kona, "the 2.9-mile
+ *  Ane Keohokalole Highway ... from Palani Road to Hina Lani Street"
+ *  (Deliverable 1, § 4.4). The study's map (Figure 7) shades 13,090 acres
+ *  around it, from the Kona airport to Kailua-Kona; the model instead takes
+ *  ½ mile from the highway, as the study defines Maui's corridor. The line
+ *  is the highway in the U.S. Census Bureau's TIGER/Line 2024 roads for
+ *  Hawaiʻi County (tl_2024_15001_roads, "Anekeohokalole Hwy"), south to
+ *  north; 3.0 miles. */
+export const ANE_KEOHOKALOLE_CORRIDOR: readonly (readonly [number, number])[] = [
+  [19.649508, -155.988739], // Palani Road
+  [19.65445, -155.991453],
+  [19.659453, -155.994342],
+  [19.661028, -155.99517],
+  [19.663538, -155.996173],
+  [19.664551, -155.99675],
+  [19.665997, -155.998324],
+  [19.667769, -155.999937],
+  [19.670892, -156.002137],
+  [19.67154, -156.00247],
+  [19.67224, -156.00267],
+  [19.67464, -156.00301],
+  [19.678366, -156.003899],
+  [19.680064, -156.004077],
+  [19.683785, -156.00421],
+  [19.68487, -156.004476],
+  [19.687868, -156.00558],
+  [19.689094, -156.005867], // Hina Lani Street
+];
+
+/** a TOD area given as a line: the land within ½ mile of it */
+export interface TodCorridor {
+  id: string;
+  name: string;
+  /** the county, a locality id */
+  locality: string;
+  /** the line, [lat, lon] pairs */
+  line: readonly (readonly [number, number])[];
+}
+
+export const TOD_CORRIDORS: readonly TodCorridor[] = [
+  {
+    id: "pilot-kaahumanu",
+    name: "Kaʻahumanu Avenue Community Corridor (TOD Pilot Area)",
+    locality: "hi-maui",
+    line: KAAHUMANU_CORRIDOR,
+  },
+  {
+    id: "pilot-ane-keohokalole",
+    name: "Ane Keohokalole Highway Corridor (TOD Pilot Area)",
+    locality: "hi-hawaii",
+    line: ANE_KEOHOKALOLE_CORRIDOR,
+  },
+];
+
+/** the corridors as points every 0.02 mile, so a parcel's distance to the
  *  nearest is its distance to the line within about 50 ft */
-export function corridorStops(): MajorStop[] {
+export function corridorStops(corridors: readonly TodCorridor[] = TOD_CORRIDORS): MajorStop[] {
   const out: MajorStop[] = [];
   const step = 0.02 / 69; // degrees, about 0.02 mile
-  for (let i = 0; i < KAAHUMANU_CORRIDOR.length - 1; i++) {
-    const [la1, lo1] = KAAHUMANU_CORRIDOR[i];
-    const [la2, lo2] = KAAHUMANU_CORRIDOR[i + 1];
-    const n = Math.max(1, Math.ceil(Math.hypot(la2 - la1, lo2 - lo1) / step));
-    for (let k = 0; k <= n; k++) {
-      if (i > 0 && k === 0) continue;
-      out.push({
-        kind: "bus",
-        id: "pilot-kaahumanu",
-        name: "Kaʻahumanu Avenue Community Corridor (TOD Pilot Area)",
-        lat: la1 + ((la2 - la1) * k) / n,
-        lon: lo1 + ((lo2 - lo1) * k) / n,
-        locality: "hi-maui",
-      });
+  for (const c of corridors) {
+    for (let i = 0; i < c.line.length - 1; i++) {
+      const [la1, lo1] = c.line[i];
+      const [la2, lo2] = c.line[i + 1];
+      const n = Math.max(1, Math.ceil(Math.hypot(la2 - la1, lo2 - lo1) / step));
+      for (let k = 0; k <= n; k++) {
+        if (i > 0 && k === 0) continue;
+        out.push({
+          kind: "bus",
+          id: c.id,
+          name: c.name,
+          lat: la1 + ((la2 - la1) * k) / n,
+          lon: lo1 + ((lo2 - lo1) * k) / n,
+          locality: c.locality,
+        });
+      }
     }
   }
   return out;
