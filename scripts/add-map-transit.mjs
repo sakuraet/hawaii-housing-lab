@@ -4,13 +4,14 @@
 // In the tool, Honolulu's TOD scenario runs the city's own TOD rules in its
 // TOD special districts, so its map files are left as they are. Maui, Hawaiʻi
 // and Kauaʻi have no such rules; there the TOD scenario applies the benchmark
-// TOD rule (src/scenarios/tod.ts) within ½ mile of a major stop. No
-// neighbor-island bus route runs every 15 minutes, so the stops are those
-// where all routes together do (the all-routes rule), from
-// scripts/transit-distances.mjs --bus-rule combined.
+// TOD rule (src/scenarios/tod.ts) within ½ mile of either a transit hub (the
+// county TOD areas of Act 159, 2025: the hubs the State TOD Strategic Plan
+// names, NEIGHBOR_ISLAND_HUBS) or a bus stop where all routes together run
+// every 15 minutes at peak (the all-routes rule): todScenarioStops in
+// src/scenarios/transit.ts, from transit-distances.mjs --bus-rule scenario.
 //
 // Usage (from the repo root, after build_data.py and the distance step):
-//   node scripts/add-map-transit.mjs [--distances data/transit_distances_combined.csv]
+//   node scripts/add-map-transit.mjs [--distances data/transit_distances_scenario.csv]
 //
 // Input:  the distance table (transit-distances.mjs) and
 //         web/public/data/parcels-<county>.json (export_map.py)
@@ -78,7 +79,7 @@ export function withTransit(rows, near) {
 function main() {
   const args = process.argv.slice(2);
   const at = args.indexOf("--distances");
-  const distancesPath = at >= 0 ? args[at + 1] : join("data", "transit_distances_combined.csv");
+  const distancesPath = at >= 0 ? args[at + 1] : join("data", "transit_distances_scenario.csv");
   const near = nearStops(readCsv(readFileSync(distancesPath, "utf8")));
   for (const county of COUNTIES) {
     const path = join("web", "public", "data", `parcels-${county}.json`);

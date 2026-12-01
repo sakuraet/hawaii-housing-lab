@@ -245,3 +245,38 @@ export function parcelsNearStops(
   }
   return out;
 }
+
+/** The neighbor islands' transit hubs, for their TOD scenario. Act 159
+ *  (SLH 2025; HRS § 226-63(d)) defines a county-designated TOD area as one a
+ *  county designates by ordinance, plan or resolution, "that generally
+ *  consists of lands within a one-half-mile radius of a transit hub or
+ *  transit station". No county has delineated one yet (the TOD Council's
+ *  working group was drafting them in 2026), so the scenario takes ½ mile
+ *  around the hubs that are open today and that the State TOD Strategic
+ *  Plan's project list names as TOD areas (TOD Council materials, July 17,
+ *  2026, Appendix A). Planned hubs with no site yet (Kona, Keaʻau, Pāhoa) are
+ *  left out. Each point is the hub's bus stop in the agency's schedule data. */
+export const NEIGHBOR_ISLAND_HUBS: readonly MajorStop[] = [
+  // Central Maui Transit Hub, opened November 2024 (State plan M-03); Maui
+  // Bus stop 9499130 "Kahului Transit Center"
+  { kind: "bus", id: "hub-kahului", name: "Central Maui Transit Hub (Kahului)", lat: 20.888282, lon: -156.471418, locality: "hi-maui" },
+  // Līhuʻe Town TOD Infill area and its Eiwa Street transit center (State
+  // plan K-17, K-18); the Kauaʻi Bus Eiwa Street stops
+  { kind: "bus", id: "hub-lihue", name: "Eiwa Street Transit Center (Līhuʻe)", lat: 21.975851, lon: -159.367741, locality: "hi-kauai" },
+  // Hilo: Hele-On's main hub, by the State plan's Hilo TOD projects (H-03 to
+  // H-17); located at its street address (U.S. Census geocoder)
+  { kind: "bus", id: "hub-hilo", name: "Mo'oheau Bus Terminal (Hilo)", lat: 19.723846, lon: -155.084822, locality: "hi-hawaii" },
+];
+
+/** The TOD scenario's stops on the neighbor islands: each county's transit
+ *  hub (NEIGHBOR_ISLAND_HUBS, the Act 159 TOD areas) and the bus stops where
+ *  all routes together run every 15 minutes at peak (the all-routes rule,
+ *  frequent_combined in scripts/bus-stops.mjs's table). A parcel within ½ mile
+ *  of either gets the benchmark rule. Honolulu's stops are left out: its TOD
+ *  scenario runs only the city's own TOD districts */
+export function todScenarioStops(frequency: readonly Record<string, string>[]): MajorStop[] {
+  const allRoutes: MajorStop[] = frequency
+    .filter((r) => r.locality !== "hi-honolulu" && r.frequent_combined === "true")
+    .map((r) => ({ kind: "bus", id: r.id, name: r.name, lat: Number(r.lat), lon: Number(r.lon), locality: r.locality }));
+  return [...NEIGHBOR_ISLAND_HUBS, ...allRoutes];
+}

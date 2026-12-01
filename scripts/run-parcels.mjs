@@ -14,8 +14,9 @@
 // baseline everywhere else; no transit distance applies on Oʻahu. The other
 // counties run the benchmark rule on parcels within --tod-threshold miles of a
 // major stop (transit_distance_mi; scripts/transit-distances.mjs --parcels
-// fills it, with --bus-rule combined, since no neighbor-island route runs
-// every 15 minutes on its own). --honolulu-tod benchmark instead runs the
+// fills it, with --bus-rule scenario for the TOD scenario: ½ mile around
+// each county's transit hub, the TOD areas of Act 159, SLH 2025, and around
+// its all-routes bus stops). --honolulu-tod benchmark instead runs the
 // benchmark on every Oʻahu parcel near a stop, districts included, only to
 // compare the two rules (scripts/tod-compare.mjs).
 //

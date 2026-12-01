@@ -10,10 +10,12 @@ import { describe, expect, it } from "vitest";
 import { handCountedStops, STOP_FREQUENCY_COLUMNS } from "../src/scenarios/gtfs";
 import {
   distanceMi,
+  NEIGHBOR_ISLAND_HUBS,
   parcelsNearStops,
   parseCentroids,
   railStops,
   ringCentroid,
+  todScenarioStops,
   type MajorStop,
 } from "../src/scenarios/transit";
 // @ts-expect-error: a plain JavaScript script, tested for its exports
@@ -115,5 +117,59 @@ describe("the neighbor-island map files (add-map-transit.mjs)", () => {
     expect(hits).toBe(1);
     expect(out[0]).toEqual({ tmk: "323016004", zone_class: "RM-1", transit_distance_mi: 0.312, transit_stop: "Mo'oheau Bus Terminal (329 Kamehameha Ave)" });
     expect(out[1]).toEqual({ tmk: "323016005", zone_class: "RM-1" });
+  });
+});
+
+describe("the neighbor islands' transit hubs (Act 159 TOD areas)", () => {
+  it("one open hub per neighbor-island county, none in Honolulu", () => {
+    const counties = NEIGHBOR_ISLAND_HUBS.map((h) => h.locality).sort();
+    expect(counties).toEqual(["hi-hawaii", "hi-kauai", "hi-maui"]);
+  });
+
+  it("each sits in its county's town: Kahului, Līhuʻe and Hilo", () => {
+    const at = Object.fromEntries(NEIGHBOR_ISLAND_HUBS.map((h) => [h.id, h]));
+    // within a mile of each town's center
+    expect(distanceMi(at["hub-kahului"].lat, at["hub-kahului"].lon, 20.8893, -156.4729)).toBeLessThan(1);
+    expect(distanceMi(at["hub-lihue"].lat, at["hub-lihue"].lon, 21.9789, -159.3711)).toBeLessThan(1);
+    expect(distanceMi(at["hub-hilo"].lat, at["hub-hilo"].lon, 19.7241, -155.0868)).toBeLessThan(1);
+  });
+
+  it("reach only their own county's parcels", () => {
+    const hilo = NEIGHBOR_ISLAND_HUBS.find((h) => h.id === "hub-hilo")!;
+    const near = parcelsNearStops(
+      [
+        { tmk: "300000001", lat: hilo.lat + 0.003, lon: hilo.lon },
+        { tmk: "100000001", lat: hilo.lat + 0.003, lon: hilo.lon }, // a Honolulu TMK
+      ],
+      NEIGHBOR_ISLAND_HUBS
+    );
+    expect([...near.keys()]).toEqual(["300000001"]);
+    expect(near.get("300000001")!.near.point.id).toBe("hub-hilo");
+  });
+});
+
+describe("the TOD scenario's neighbor-island stops: hubs and all-routes stops", () => {
+  const frequency = [
+    { id: "mauibus-1", name: "Pi'ilani Village", lat: "20.75", lon: "-156.45", locality: "hi-maui", frequent_combined: "true" },
+    { id: "mauibus-2", name: "Quiet stop", lat: "20.8", lon: "-156.4", locality: "hi-maui", frequent_combined: "false" },
+    { id: "thebus-1", name: "Kapiolani", lat: "21.29", lon: "-157.84", locality: "hi-honolulu", frequent_combined: "true" },
+  ];
+
+  it("are every hub plus the neighbor-island all-routes stops, never Honolulu's", () => {
+    const ids = todScenarioStops(frequency).map((s) => s.id);
+    expect(ids).toEqual([...NEIGHBOR_ISLAND_HUBS.map((h) => h.id), "mauibus-1"]);
+  });
+
+  it("give a parcel the nearer of a hub and an all-routes stop", () => {
+    const stops = todScenarioStops(frequency);
+    const near = parcelsNearStops(
+      [
+        { tmk: "200000001", lat: 20.7505, lon: -156.45 }, // by Piʻilani Village
+        { tmk: "200000002", lat: 20.8885, lon: -156.4714 }, // by the Kahului hub
+      ],
+      stops
+    );
+    expect(near.get("200000001")!.near.point.id).toBe("mauibus-1");
+    expect(near.get("200000002")!.near.point.id).toBe("hub-kahului");
   });
 });

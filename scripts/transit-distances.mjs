@@ -7,7 +7,7 @@
 // Usage (from the repo root, after npm run build, and scripts/bus-stops.mjs
 // for bus stops):
 //   node scripts/transit-distances.mjs [--as-of 2031-12-31] [--radius 0.5]
-//        [--bus data/bus_stop_frequency.csv] [--bus-rule route|combined|none]
+//        [--bus data/bus_stop_frequency.csv] [--bus-rule route|combined|hubs|scenario|none]
 //        [--parcels <parcels.csv>] [--out <distances.csv>] [--centroids <csv>]
 //
 // --as-of     rail: count stations open on this date (default 2031-12-31, the
@@ -19,7 +19,11 @@
 //             data/bus_stop_frequency.csv. Rail only when it is missing.
 // --bus-rule  which bus stops count: "route" (one route every 15 minutes, the
 //             main rule; default), "combined" (all routes together, the
-//             sensitivity rule) or "none" (rail only).
+//             sensitivity rule), "hubs" (the neighbor islands' transit hubs,
+//             NEIGHBOR_ISLAND_HUBS in src/scenarios/transit.ts, the stops the
+//             TOD scenario uses there; no bus stop table needed), "scenario"
+//             (the TOD scenario's neighbor-island stops: the hubs and the
+//             all-routes stops, todScenarioStops) or "none" (rail only).
 // --parcels   a parcel table (PARCEL_COLUMNS). Rows whose TMK is within the
 //             radius get transit_distance_mi filled in; every other row is
 //             left as it is. Written next to it as <name>_tod.csv.
@@ -42,9 +46,11 @@ import {
   nearestOf,
   nearestStation,
   parseCentroids,
+  NEIGHBOR_ISLAND_HUBS,
   parseCsv,
   parcelsNearStops,
   railStops,
+  todScenarioStops,
   ringCentroid,
   todPrecinct,
 } from "../dist/index.js";
@@ -69,17 +75,22 @@ const centroidsPath = flag("centroids");
 if (
   !(radius > 0) ||
   (asOf !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) ||
-  !["route", "combined", "none"].includes(busRule)
+  !["route", "combined", "hubs", "scenario", "none"].includes(busRule)
 ) {
   console.error(
-    "usage: node scripts/transit-distances.mjs [--as-of YYYY-MM-DD|all] [--radius mi] [--bus csv] [--bus-rule route|combined|none] [--parcels csv] [--out csv]"
+    "usage: node scripts/transit-distances.mjs [--as-of YYYY-MM-DD|all] [--radius mi] [--bus csv] [--bus-rule route|combined|hubs|scenario|none] [--parcels csv] [--out csv] [--centroids csv]"
   );
   process.exit(1);
 }
 
 const rail = railStops({ asOf });
 let bus = [];
-if (busRule !== "none") {
+if (busRule === "hubs") bus = [...NEIGHBOR_ISLAND_HUBS];
+else if (busRule === "scenario") {
+  if (!existsSync(busPath)) throw new Error(`${busPath} not found: run scripts/bus-stops.mjs first`);
+  bus = todScenarioStops(parseCsv(readFileSync(busPath, "utf8")));
+}
+else if (busRule !== "none") {
   if (existsSync(busPath)) {
     const column = busRule === "route" ? "frequent_route" : "frequent_combined";
     bus = parseCsv(readFileSync(busPath, "utf8"))

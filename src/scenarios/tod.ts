@@ -10,8 +10,25 @@
 //   FAR × 2 (no change where the code sets no FAR);
 //   a density cap (lot area per unit) × 2;
 //   parking at the market ratio instead of the minimum.
-// The multipliers are the team's assumption, not a legal standard: sensitivity
-// runs change them through TodBenchmarkRule.
+// The multipliers are the team's assumption, not a legal standard, chosen to
+// fall within other states' TOD laws (mostly California and Washington);
+// sensitivity runs change them through TodBenchmarkRule:
+//   height × 1.5: one rule that works across Hawaiʻi; Honolulu's own TOD
+//     districts allow 2 to 3 times the zoned height;
+//   65 ft minimum: California SB 79 (2025), the height a city must allow in
+//     its middle tiers (Tier 1 at ¼–½ mile in cities of 35,000+, Tier 2
+//     within ¼ mile); 75 ft in Tier 1 within ¼ mile, 55 ft in Tier 2 at
+//     ¼–½ mile;
+//   FAR × 2: Washington sets FAR floors near transit (2.5 near bus, 3.5 near
+//     rail); Honolulu's apartment zones are around 1 to 2, so doubling lands
+//     near Washington's range;
+//   density × 2: so the extra height and FAR become homes where the code
+//     caps units by lot area.
+// ½ mile: the walking catchment of a transit stop for the Federal Transit
+// Administration (Final Policy Statement on pedestrian and bicycle
+// improvements, 76 FR 52046, Aug. 19, 2011), about 15 minutes at 2 mph; also
+// the distance California uses for parking near major transit stops (AB 2097,
+// Gov. Code § 65863.2). ¼ mile is the sensitivity case.
 //
 // Where the bus test comes from. "One route every 15 minutes or better at the
 // weekday morning peak" (the main rule, gtfs.ts) matches California's

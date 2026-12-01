@@ -133,9 +133,10 @@ function movedLevers(sliders: GaugeInputs, county: CountyId): GaugeInputs {
 const inTodDistrict = (parcel: ParcelRow) => Boolean(parcel.tod_regime);
 
 // The TOD scenario in the other counties: the benchmark TOD rule
-// (src/scenarios/tod.ts) within ½ mile of a bus hub where all routes together
-// run every 15 minutes at peak (scripts/add-map-transit.mjs); every other
-// parcel keeps its Baseline result
+// (src/scenarios/tod.ts) within ½ mile of the county's transit hub or a bus
+// stop where all routes together run every 15 minutes at peak
+// (todScenarioStops; scripts/add-map-transit.mjs); every other parcel keeps
+// its Baseline result
 const nearHub = (parcel: ParcelRow) =>
   benchmarkEligible(parcel.transit_distance_mi);
 
