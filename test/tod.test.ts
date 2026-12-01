@@ -8,7 +8,7 @@ import { currentLimits } from "../src/core/zoning";
 import { getLocality } from "../src/localities";
 import { calcParcel, pathwayEnvelope, type Parcel } from "../src/parcels";
 import type { StatewideParcel } from "../src/scenarios/parcels";
-import { runParcel } from "../src/scenarios/run";
+import { runParcel, type TodDistrictFields } from "../src/scenarios/run";
 import { SCENARIO_PARKING_RATIO } from "../src/scenarios/scenarios";
 import {
   benchmarkEligible,
@@ -27,6 +27,14 @@ const HNL: StatewideParcel = {
 // a Kauaʻi district with a units-per-acre cap
 const KAU: StatewideParcel = { locality: "hi-kauai", tmk: "T-KAU", lot_sqft: 43560, zone_class: "R-20", height: 0 };
 const near = (p: StatewideParcel, mi = 0.3): StatewideParcel => ({ ...p, transit_distance_mi: mi });
+// Honolulu TOD district parcels (made up, with the fields of the Oʻahu TOD
+// file): a BMX-3 lot in Kalihi, and an industrial lot by the airport
+const KALIHI: StatewideParcel = { locality: "hi-honolulu", tmk: "T-KALIHI", lot_sqft: 52228, zone_class: "BMX-3", height: 200 };
+const AIRPORT: StatewideParcel = { locality: "hi-honolulu", tmk: "T-AIRPORT", lot_sqft: 200000, zone_class: "I-2", height: 60 };
+const DISTRICTS = new Map<string, TodDistrictFields>([
+  ["T-KALIHI", { tod_regime: "ipdt", station_area: "Kalihi", tod_precinct: "tiz", slu_urban: true }],
+  ["T-AIRPORT", { tod_regime: "ipdt", station_area: "Airport", tod_precinct: "core", slu_urban: true }],
+]);
 
 describe("benchmark rule settings", () => {
   it("is ½ mile, height × 1.5 (65 ft floor), FAR and density × 2, market parking", () => {
@@ -81,9 +89,35 @@ describe("the TOD scenario in statewide runs", () => {
     expect(tod.output).toEqual(base.output);
   });
 
-  it("gives a nearby Honolulu parcel the benchmark envelope and more units", () => {
+  it("keeps Honolulu on the city's rules: a parcel near a stop, outside the districts, keeps its baseline", () => {
+    const base = runParcel(near(HNL, 0.1));
+    const tod = runParcel(near(HNL, 0.1), { scenario: "tod", tod_districts: DISTRICTS });
+    expect(tod.tod_rule).toBe("none");
+    expect(tod.output).toEqual(base.output);
+  });
+
+  it("runs Honolulu's TOD pathway on a district parcel, at full approval, near a stop or not", () => {
+    for (const p of [KALIHI, near(KALIHI, 0.1)]) {
+      const tod = runParcel(p, { scenario: "tod", tod_districts: DISTRICTS });
+      expect(tod.tod_rule).toBe("honolulu");
+      const byHand = calcParcel("tod", { ...KALIHI, ...DISTRICTS.get("T-KALIHI") } as Parcel, {}, { tier: "with_benefits" });
+      expect(tod.output!.max_units).toBe(byHand.max_units);
+      expect(tod.output!.max_units).toBeGreaterThan(runParcel(KALIHI).output!.max_units);
+    }
+  });
+
+  it("runs an industrial district parcel under IPD-T, which allows housing there", () => {
+    expect(runParcel(AIRPORT).status).toBe("not_modeled");
+    expect(runParcel(AIRPORT, { scenario: "tod" }).status).toBe("not_modeled"); // no district fields
+    const tod = runParcel(AIRPORT, { scenario: "tod", tod_districts: DISTRICTS });
+    expect(tod.status).toBe("run");
+    expect(tod.tod_rule).toBe("honolulu");
+    expect(tod.output!.max_units).toBeGreaterThan(0);
+  });
+
+  it("gives a nearby Honolulu parcel the benchmark only when asked, to compare the rules", () => {
     const base = runParcel(near(HNL));
-    const tod = runParcel(near(HNL), { scenario: "tod" });
+    const tod = runParcel(near(HNL), { scenario: "tod", honolulu_tod: "benchmark" });
     expect(tod.tod_rule).toBe("benchmark");
     expect(tod.output!.height_limit).toBe(90);
     expect(tod.output!.max_units).toBeGreaterThan(base.output!.max_units);
@@ -94,8 +128,8 @@ describe("the TOD scenario in statewide runs", () => {
 
   it("follows the threshold it is given", () => {
     const rule = todBenchmarkRule({ threshold_mi: 0.25 });
-    expect(runParcel(near(HNL, 0.3), { scenario: "tod", tod_benchmark: rule }).tod_rule).toBe("none");
-    expect(runParcel(near(HNL, 0.2), { scenario: "tod", tod_benchmark: rule }).tod_rule).toBe("benchmark");
+    expect(runParcel(near(KAU, 0.3), { scenario: "tod", tod_benchmark: rule }).tod_rule).toBe("none");
+    expect(runParcel(near(KAU, 0.2), { scenario: "tod", tod_benchmark: rule }).tod_rule).toBe("benchmark");
   });
 
   it("applies on the neighbor islands too, on their current zoning", () => {
@@ -106,7 +140,8 @@ describe("the TOD scenario in statewide runs", () => {
   });
 
   it("lets a caller's lever win over the benchmark", () => {
-    const tod = runParcel(near(HNL), { scenario: "tod", levers: { height_limit: 70 } });
+    const tod = runParcel(near(KAU), { scenario: "tod", levers: { height_limit: 70 } });
+    expect(tod.tod_rule).toBe("benchmark");
     expect(tod.output!.height_limit).toBe(70);
   });
 

@@ -225,12 +225,13 @@ describe("the parcel runner with a scenario", () => {
     expect(summarizeRuns(tod)).toEqual(summarizeRuns(runParcels(far)));
   });
 
-  it("TOD: parcels near a major stop get the benchmark rule, and never fewer units", () => {
+  it("TOD: parcels near a major stop get the benchmark rule outside Honolulu, and never fewer units", () => {
     const tod = runParcels(parcels, { scenario: "tod" });
     tod.forEach((r, i) => {
       const b = base[i];
       if (r.status !== "run" || !r.output || !b.output) return;
-      const nearby = (parcels[i].transit_distance_mi ?? Infinity) <= 0.5;
+      // Honolulu keeps the city's own rules: no transit distance applies
+      const nearby = parcels[i].locality !== "hi-honolulu" && (parcels[i].transit_distance_mi ?? Infinity) <= 0.5;
       expect(r.tod_rule).toBe(nearby ? "benchmark" : "none");
       if (nearby) expect(r.output.max_units).toBeGreaterThanOrEqual(b.output.max_units);
       else expect(r.output).toEqual(b.output);

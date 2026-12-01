@@ -94,7 +94,8 @@ export const SCENARIOS: readonly Scenario[] = [
             pathway: "tod",
             levers: {},
             tod_tier: SCENARIO_TOD_TIER,
-            tod_benchmark: true,
+            // Oʻahu keeps the city's own rules; no transit distance applies
+            tod_benchmark: false,
             available: true,
             note: "Approval needs a 20,000 sq ft lot; smaller lots keep their zoning, which bars most housing on industrial land. Community benefits are not priced.",
           }

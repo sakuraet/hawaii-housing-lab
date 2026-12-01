@@ -6,11 +6,18 @@
 //   node scripts/run-parcels.mjs <parcels.csv> [out-dir] [--basis land|total]
 //     [--scenario baseline|tod|parking|fees] [--fee-source county|benchmark]
 //     [--tod-threshold 0.5] [--honolulu-tod districts|benchmark]
+//     [--tod-districts web/public/data/parcels-tod.json]
 //
-// TOD: parcels need transit_distance_mi (scripts/transit-distances.mjs
-// --parcels fills it). --tod-threshold is the benchmark rule's distance in
-// miles (0.25 for the sensitivity case); --honolulu-tod benchmark runs the
-// benchmark on Honolulu's TOD districts too, to compare the two rules.
+// TOD: Honolulu runs only the city's own rules: its TOD pathway on parcels in
+// its TOD special districts (their fields come from --tod-districts, the
+// Oʻahu TOD parcel file, by default web/public/data/parcels-tod.json), and the
+// baseline everywhere else; no transit distance applies on Oʻahu. The other
+// counties run the benchmark rule on parcels within --tod-threshold miles of a
+// major stop (transit_distance_mi; scripts/transit-distances.mjs --parcels
+// fills it, with --bus-rule combined, since no neighbor-island route runs
+// every 15 minutes on its own). --honolulu-tod benchmark instead runs the
+// benchmark on every Oʻahu parcel near a stop, districts included, only to
+// compare the two rules (scripts/tod-compare.mjs).
 //
 // The table has the columns of PARCEL_COLUMNS (src/scenarios/parcels.ts);
 // extra columns are ignored. out-dir defaults to out/parcel-runs, which git
@@ -20,7 +27,7 @@
 //   not_modeled.csv  parcels not run, by county, zone and reason, most first
 //   problems.txt     rows the parser left out, and why
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { SCENARIOS, parseParcelCsv, runParcels, summarizeRuns, todBenchmarkRule } from "../dist/index.js";
@@ -37,6 +44,9 @@ const thresholdAt = args.indexOf("--tod-threshold");
 const tod_threshold = thresholdAt >= 0 ? Number(args.splice(thresholdAt, 2)[1]) : 0.5;
 const hnlAt = args.indexOf("--honolulu-tod");
 const honolulu_tod = hnlAt >= 0 ? args.splice(hnlAt, 2)[1] : "districts";
+const districtsAt = args.indexOf("--tod-districts");
+const districtsPath =
+  districtsAt >= 0 ? args.splice(districtsAt, 2)[1] : join("web", "public", "data", "parcels-tod.json");
 const [input, outDir = join("out", "parcel-runs")] = args;
 if (
   !input ||
@@ -53,12 +63,38 @@ if (
 }
 
 const { parcels, problems } = parseParcelCsv(readFileSync(input, "utf8"));
+
+// Honolulu's TOD special district parcels; the Oʻahu files write TMKs
+// without the county digit (1)
+let tod_districts;
+if (scenario === "tod") {
+  if (existsSync(districtsPath)) {
+    tod_districts = new Map(
+      JSON.parse(readFileSync(districtsPath, "utf8"))
+        .filter((r) => r.tod_regime)
+        .map((r) => [
+          String(r.tmk).length === 8 ? `1${r.tmk}` : String(r.tmk),
+          {
+            tod_regime: r.tod_regime,
+            station_area: r.station_area,
+            tod_precinct: r.tod_precinct,
+            slu_urban: r.slu_urban,
+            tod_map_bonus_height: r.tod_map_bonus_height,
+          },
+        ])
+    );
+    const inTable = parcels.filter((p) => tod_districts.has(p.tmk)).length;
+    console.log(`${tod_districts.size} TOD district parcels from ${districtsPath}; ${inTable} in the parcel table`);
+  } else console.warn(`${districtsPath} not found: no Honolulu parcel is in a TOD district, so TOD matches the baseline there`);
+}
+
 const runs = runParcels(parcels, {
   land_basis,
   scenario,
   fee_source,
   tod_benchmark: todBenchmarkRule({ threshold_mi: tod_threshold }),
   honolulu_tod,
+  tod_districts,
 });
 const summary = summarizeRuns(runs);
 

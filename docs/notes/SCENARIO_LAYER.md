@@ -259,19 +259,44 @@ rail and bus:
 So the TOD scenario adds next to nothing on the neighbor islands under the
 main rule, as expected.
 
-**The benchmark rule in statewide runs** (`src/scenarios/tod.ts`,
-`runParcel`): in the TOD scenario, a parcel in one of Honolulu's TOD special
-districts runs the city's TOD pathway; any other parcel within the threshold
-of a major stop, on a zone that allows multi-family housing, runs its
-baseline pathway with the benchmark envelope (`todBenchmarkLevers`): height ×
-1.5 (at least 65 ft), FAR × 2, a lot-area-per-unit cap × 2, parking at the
-market ratio. Every other parcel keeps its baseline result. Each run records
-which rule applied (`tod_rule`). `scripts/run-parcels.mjs --scenario tod`
-takes `--tod-threshold 0.25` for the sensitivity case and
-`--honolulu-tod benchmark` to run the benchmark on the districts too. The
-statewide parcel table has no TOD district field yet, so in statewide runs
-every Oʻahu parcel near a major stop, district parcels included, takes the
-benchmark.
+**The TOD scenario in statewide runs** (`runParcel`,
+`scripts/run-parcels.mjs --scenario tod`) matches the map:
+
+- **Honolulu** runs only the city's own rules. A parcel in a TOD special
+  district runs the TOD pathway at full approval; its district fields
+  (`tod_regime`, `station_area`, `tod_precinct`, `slu_urban`,
+  `tod_map_bonus_height`) are joined by TMK from the Oʻahu TOD parcel file
+  (`web/public/data/parcels-tod.json`, `--tod-districts`), whose TMKs lack the
+  county digit. District parcels on industrial land run too, since IPD-T
+  allows housing there. Every other Honolulu parcel keeps its baseline
+  result; no transit distance applies on Oʻahu.
+- **Maui, Hawaiʻi and Kauaʻi** run the benchmark rule (`src/scenarios/tod.ts`)
+  on a parcel within the threshold of a major stop, on a zone that allows
+  multi-family housing: its baseline pathway with the benchmark envelope
+  (`todBenchmarkLevers`): height × 1.5 (at least 65 ft), FAR × 2, a
+  lot-area-per-unit cap × 2, parking at the market ratio. Their stops are the
+  all-routes hubs, so the parcel table's distances come from
+  `transit-distances.mjs --bus-rule combined`.
+
+Each run records which rule applied (`tod_rule`). `--tod-threshold 0.25` runs
+the sensitivity case. `--honolulu-tod benchmark` runs the benchmark on every
+Oʻahu parcel near a stop instead, districts included; it is only for
+comparing the two rules (`scripts/tod-compare.mjs`).
+
+Statewide run (2026-11-30), on `data/parcels_statewide_combined_tod.csv`:
+
+| County | Parcels under a TOD rule | Units, baseline → TOD | Strong parcels |
+| --- | --- | --- | --- |
+| Honolulu (city's rules) | 2,801 district parcels | 1,615,900 → 2,298,853 (+682,953) | 1,944 → 2,608 |
+| Hawaiʻi (benchmark) | 524 | 157,439 → 168,212 (+10,773) | 301 → 452 |
+| Maui (benchmark) | 97 | 328,642 → 380,128 (+51,486) | 504 → 508 |
+| Kauaʻi (benchmark) | 1,184 | 43,700 → 49,737 (+6,037) | 0 → 0 |
+
+The neighbor-island totals equal the map's. Honolulu's differ from the map's
+(+804,931 units on its files): the statewide table takes lot sizes from the
+public parcel layer, which differ by more than 1% on 861 of the district
+parcels, and 4 district parcels are not in it; the map uses UHERO's Oʻahu
+files.
 
 **In the web map** the TOD scenario differs by county:
 
