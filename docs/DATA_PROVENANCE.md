@@ -27,6 +27,13 @@ The public parcel and zoning data is downloaded and built by one command, `pytho
 | Slope and hazard zones (probability of development) | Hawaiʻi Statewide GIS Program: USGS 10 m slope image service; Hazards MapServer layers 3–8, 11, 12, 14, 15 | Current | 2026-11-03 | Free public download | Public |
 | Construction materials price index, mortgage rate, Honolulu house prices | FRED: WPUSI012011, MORTGAGE30US, ATNHPIUS46520Q | Through 2025 Q2 | 2026-10-22 | Public | Public |
 | Census building permits and population, Arizona, Oregon and Hawaiʻi counties; Arizona and Oregon parcel records (mainland comparison only) | Census Building Permits Survey; Census population estimates; Maricopa County, Oregon Metro RLIS, Jackson, Lane, Josephine and Klamath county GIS | 2005–2025 | 2026-10-22 | Public | Public |
+| Rail Transit - Station Points (Skyline) | Honolulu Authority for Rapid Transportation (HART), [FeatureServer](https://services6.arcgis.com/2cZSk3EXXiOHcbOl/arcgis/rest/services/HART_Transit_Stations_PUBLIC/FeatureServer/0), ArcGIS item `6a86e71531e941d6999091b9e023ccfa` | layer last modified 2020-08-20; 21 stations | 2026-11-10 | No license stated; HART's disclaimer limits warranty and says "visualization purposes only". The 21 coordinates are transcribed into `src/scenarios/transit.ts` | Public |
+| Skyline segment opening dates | HART and City DTS announcements; [segment 2 opening](https://www.honolulu.gov/dts/all-aboard-skylines-segment-2-grand-opening-brings-new-stations-better-bus-connections-and-free-rides/); [segment 3 target, HPR](https://www.hawaiipublicradio.org/the-conversation/2025-03-20/honolulu-rail-project-ceo-sets-sights-on-opening-next-segment-in-october) | segment 1 2023-06-30, segment 2 2025-10-16, segment 3 target 2031 | 2026-11-10 | facts from public announcements | Team-created |
+| TheBus GTFS (Oʻahu bus and Skyline schedules) | City and County of Honolulu DTS / TheBus, [google_transit.zip](https://www.thebus.org/transitdata/production/google_transit.zip) | feed version 2608_v5, service 2026-08-09 to 2026-12-05 | 2026-11-11 | No license found in the feed or on the download page; to confirm with TheBus | Public |
+| Maui Bus GTFS | Maui County Department of Transportation (published by GMV Syncromatics), [mauibus.org/gtfs](https://mauibus.org/gtfs) | service from 2026-09-21 | 2026-11-11 | No license stated; to confirm | Public |
+| Kauaʻi Bus GTFS | County of Kauaʻi Transportation Agency (published by GMV Syncromatics), [thekauaibus.com/gtfs](https://thekauaibus.com/gtfs) | service from 2025-12-23 | 2026-11-11 | No license stated; to confirm | Public |
+| Hele-On route timetables (Hawaiʻi County) | County of Hawaiʻi Mass Transit Agency, route schedule PDFs from the Hele-On website, saved by hand (22 routes: East, West and North Hawaiʻi) | Effective 2026-02-01 to 2026-10-11 by route | 2026-11-30 | No license stated; to confirm. Peak buses are counted with `scripts/heleon-timetables.py`; the stop that qualifies, with its location from the U.S. Census geocoder, is in `scripts/inputs/heleon_peak_stops.csv`. The PDFs are not redistributed | Team-created |
+| Hele-On GTFS (Hawaiʻi County), not used by default | County of Hawaiʻi Mass Transit Agency (published by Transnnovation Inc), [GTFS page](https://www.heleonbus.hawaiicounty.gov/resources/document-library-and-links/general-transit-feed-specifications-gtfs) | 2024 feed, feed_version 20230311; calendar runs to 2025-01-13 | 2026-11-19 | No license stated; to confirm. Older than the 2026 timetables, so used only if passed with `--feed hi-hawaii=<folder>@2024-11-20` (downloaded in a browser; the county link refuses scripted downloads) | Public |
 
 Categories:
 
@@ -38,6 +45,8 @@ Categories:
 None of the data was supplied by the State for the challenge. The State and county GIS layers are listed as Public because the State and counties publish them for anyone to download.
 
 # Cleaning and Preparation
+
+Trey Gordner gathered the zoning and parcel data and wrote this pipeline.
 
 The steps below are in `scripts/`, in the order `build_data.py` runs them. Git ignores everything they write (`data/`, `out/` and the map files in `web/public/data/`).
 
@@ -58,6 +67,51 @@ The tool's Honolulu view reads UHERO's Oʻahu program files, not the public pipe
 
 The public pipeline writes its own Honolulu files (`parcels-hi-honolulu.json`) as a cross-check. They include 9,343 of the 9,444 Oʻahu parcels, and in the parcel table 9,387 of the 9,444 heights match.
 
+## Transit stops and distances (TOD scenario)
+
+The transit stops, distances and comparison page were built by Phillip Lee. The local-centroid option (`scripts/parcel-centroids.py`) and the Hele-On timetable count (`scripts/heleon-timetables.py`) were added later.
+
+These steps are separate from `build_data.py` for now. From the repo root, after `npm run build`:
+
+1. `node scripts/bus-stops.mjs --date 2026-11-18` writes `data/bus_stop_frequency.csv`, adding the hand-counted Hele-On stops in `scripts/inputs/heleon_peak_stops.csv`.
+2. `python scripts/parcel-centroids.py` writes every parcel's centroid to `data/parcel_centroids.csv` from the downloaded parcel layer.
+3. `node scripts/transit-distances.mjs --centroids data/parcel_centroids.csv --parcels data/parcels_statewide.csv` writes `data/transit_distances.csv` and the parcel table with `transit_distance_mi` filled in, `data/parcels_statewide_tod.csv`. Without `--centroids` the script queries the State's map service instead, which gives the same parcels but often fails large queries and can take hours.
+4. For the all-routes rule, copy the parcel table to `data/parcels_statewide_combined.csv` and run step 3 again with `--bus-rule combined --out data/transit_distances_combined.csv --parcels data/parcels_statewide_combined.csv`. Copy its output to `data/transit_distances_neighbor_combined.csv` for the comparison page.
+5. `node scripts/run-parcels.mjs` on `data/parcels_statewide.csv` (to `out/runs-baseline`), on `data/parcels_statewide_tod.csv` with `--scenario tod` (to `out/runs-tod`) and on `data/parcels_statewide_combined_tod.csv` with `--scenario tod` (to `out/runs-tod-combined`), then `node scripts/tod-compare.mjs` builds `out/tod-compare/index.html`.
+
+**Hele-On** publishes its 2026 schedules only as PDF timetables (its GTFS feed is from 2024).
+
+How the schedules were obtained: on 2026-11-30 a team member opened each route's schedule on the Hele-On website (County of Hawaiʻi Mass Transit Agency) in a browser and saved the PDF by hand, 22 routes in all. They were sorted into three folders by area: East Hawaiʻi (routes 1, 2, 10, 11, 12, 40, 80, 101–104 and 401–403), North Hawaiʻi (60, 75, 76 and 301) and West Hawaiʻi (90, 201, 202 and 204). The PDFs were saved by hand because the county's site refuses scripted downloads. They give stop names, stop ID numbers and times, but no coordinates. They are kept outside this repository and not redistributed; to recount, save the current PDFs the same way and run `python scripts/heleon-timetables.py <folder>`.
+
+Counting: `scripts/heleon-timetables.py` counts each stop's weekday departures between 7:00 and 8:59 AM from the timetable grids; the intercity routes and Route 204 use other layouts and were added by hand at the hubs. No route runs every 15 minutes. Under the all-routes rule one stop qualifies, Moʻoheau Bus Terminal in Hilo (5 buses from 7 to 8 AM and 4 from 8 to 9 AM, on routes 11 and 101–104). Kona's Loloku Park & Ride falls just short (4 and 3). A terminus's arrival is not counted, as with GTFS `pickup_type` 1.
+
+**Frequent bus stops** (`scripts/bus-stops.mjs`, `src/scenarios/gtfs.ts`):
+each GTFS feed is read for one weekday (2026-11-18 in the runs reported in
+`docs/notes/SCENARIO_LAYER.md`). Services running that day come from
+`calendar.txt` and `calendar_dates.txt`. Only bus routes (`route_type` 3)
+count; Skyline, which TheBus's feed also carries, is taken from HART's
+station list instead. Departures between 7:00 and 8:59 AM are counted per
+stop and route, leaving out stops where boarding is not allowed
+(`pickup_type` 1, e.g. a terminal's arrivals). A stop is frequent when one
+route runs 4 or more buses in each of the two peak hours (every 15 minutes or
+better); the sensitivity rule counts all routes at the stop together.
+
+**Distance to the nearest major stop** (`scripts/transit-distances.mjs`):
+major stops are the Skyline stations open by the horizon date (default
+2031-12-31: segments 1–3, 19 stations) and the frequent bus stops. With
+`--centroids`, each parcel's centroid comes from the downloaded statewide
+parcel layer (`scripts/parcel-centroids.py`); without it, parcels
+intersecting a ½-mile radius of any stop are queried from the same layer's
+map service in WGS84, 25 stops per query (split in half when the server
+fails one). Both give the same 51,200 Oʻahu parcels under the main rule. Each
+parcel's point is its outer ring's area centroid; its distance is the great-circle distance to the
+nearest major stop in its county. Parcels whose centroid is beyond the
+radius are dropped. The distance to the nearest station is kept separately
+(`rail_distance_mi`) for Honolulu's own TOD pathway. The two stations past
+Civic Center (Kūkuluaeʻo, Kālia) have no date and are excluded unless
+`--as-of all`. Segment 3 is counted from 2031-01-01 because HART gives only
+a year.
+
 # Known Limitations
 
 - **The zoning layers are older than the codes.** The Honolulu and Kauaʻi layers date from September 2023 and Hawaiʻi County's from November 2023. Rezonings since then aren't reflected, except Hawaiʻi County's, which the Annex amendments add. Maui's layer is from September 2025.
@@ -73,6 +127,18 @@ The public pipeline writes its own Honolulu files (`parcels-hi-honolulu.json`) a
   The tool uses the Oʻahu files, so it isn't affected.
 - **Neighbor-island parcels have no street address, land value or existing use,** because the public layers don't include them. The map shows each parcel's TMK, and land cost uses the county's default ([LAND_COST.md](notes/LAND_COST.md)), which the user can change.
 - **The State and county layers carry no explicit license.** They are published for free public download, with use limitations (disclaimers) only.
+- **Transit distances and bus frequency (TOD):**
+  - Distances are straight-line from a stop's point, not walking distance along streets to an entrance; they understate the walk where the H-1, Nimitz Highway or a large block is in the way.
+  - A multi-part parcel uses its first ring's centroid; a large parcel partly inside the radius is left out if its centroid is not.
+  - Condominium (CPR) units share their lot's TMK in the parcel layer, so they count as one parcel.
+  - Segment 3's 2031 date is a target; a slip moves its six stations outside a 2026–2031 horizon. Run with `--as-of 2026-11-10` for open stations only.
+  - Bus frequency is from the published schedule for one weekday, not from observed service; a schedule change after the feed date is not reflected.
+  - Hawaiʻi County's frequency is counted from Hele-On's 2026 PDF timetables, not a GTFS feed; the timetables give no stop coordinates, so only the stop that qualifies (Moʻoheau Bus Terminal) is placed, at its street address. The timetables are Monday–Saturday; a weekday-only difference would not show.
+  - Stops are directional in GTFS, so a corridor counts its two sides as two stops; each is judged on its own direction's buses.
+- **Transit data licenses are still to be confirmed.** All of these are published for free public download, but none states a license:
+  - HART's Skyline station layer has no license, and its disclaimer says "visualization purposes only". Only the 21 station coordinates are used, transcribed into `src/scenarios/transit.ts`.
+  - The TheBus, Maui Bus and Kauaʻi Bus GTFS feeds, and Hele-On's PDF timetables, have no license in the files or on their download pages. They are not redistributed; only the stops found frequent, and the distances derived from them, are used.
+  - To do: confirm the terms with HART, TheBus (City DTS), Maui County DOT, the Kauaʻi Transportation Agency and the Hawaiʻi County Mass Transit Agency.
 
 # Restricted, Sensitive, or Personal Data
 

@@ -21,6 +21,10 @@ export interface ScenarioSetup {
   levers: Partial<SliderInputs>;
   /** TOD only: the permit tier it starts at */
   tod_tier?: TodTier;
+  /** TOD only: parcels near a major stop that the pathway's own TOD rules
+   *  don't reach get the benchmark rule (src/scenarios/tod.ts) in statewide
+   *  runs */
+  tod_benchmark?: boolean;
   /** false: not defined for this county yet, so it runs the baseline */
   available: boolean;
   /** why it isn't available, or what is still a draft */
@@ -90,14 +94,18 @@ export const SCENARIOS: readonly Scenario[] = [
             pathway: "tod",
             levers: {},
             tod_tier: SCENARIO_TOD_TIER,
+            tod_benchmark: true,
             available: true,
-            note: "Approval needs a 20,000 sq ft lot; smaller lots keep their zoning, which bars most housing on industrial land. Community benefits are not priced.",
+            note: "Approval needs a 20,000 sq ft lot; smaller lots keep their zoning, which bars most housing on industrial land. Community benefits are not priced. Near frequent buses, outside the TOD districts, statewide runs apply the benchmark rule.",
           }
         : {
             pathway: baselinePathway(locality),
             levers: {},
+            tod_benchmark: true,
+            // the map has no transit distances yet, so it runs the baseline;
+            // statewide runs apply the benchmark rule
             available: false,
-            note: "Needs each parcel's distance to a frequent bus stop; runs the baseline until then.",
+            note: "The benchmark rule needs a major stop nearby. No bus route here runs every 15 minutes at peak, so under the main rule no parcel qualifies and TOD matches the baseline.",
           },
   },
   {

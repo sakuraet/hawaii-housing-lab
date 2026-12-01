@@ -9,6 +9,12 @@ import { getLocality } from "../localities";
 import { calcParcel } from "../parcels";
 import { landCostPerSqft, toParcel, type LandBasis, type StatewideParcel } from "./parcels";
 import { baselinePathway, feeSourceLevers, scenarioSetup, type FeeSource, type ScenarioId } from "./scenarios";
+import { benchmarkEligible, todBenchmarkLevers, TOD_BENCHMARK, type TodBenchmarkRule } from "./tod";
+
+/** which TOD rule a parcel ran under: Honolulu's TOD pathway (a parcel in
+ *  one of its special districts), the benchmark (near a major stop), or
+ *  neither (the baseline) */
+export type TodRuleApplied = "honolulu" | "benchmark" | "none";
 
 /** run: the engine ran; not_modeled: the zone has no rules in the county's
  *  config, or does not allow multi-family housing; error: the engine
@@ -31,6 +37,8 @@ export interface ParcelRun {
   output?: ParcelOutput;
   /** the feasibility verdict on the output */
   level?: Level;
+  /** TOD scenario only: which rule the parcel ran under */
+  tod_rule?: TodRuleApplied;
 }
 
 export interface RunOptions {
@@ -43,6 +51,14 @@ export interface RunOptions {
   levers?: Partial<SliderInputs>;
   /** which assessed values make the land cost; default "land" */
   land_basis?: LandBasis;
+  /** TOD scenario: the benchmark rule's settings (threshold, multipliers);
+   *  default TOD_BENCHMARK */
+  tod_benchmark?: TodBenchmarkRule;
+  /** TOD scenario in Honolulu: "districts" (default) runs the city's TOD
+   *  pathway on parcels in its special districts and the benchmark elsewhere;
+   *  "benchmark" runs the benchmark on every eligible parcel, to compare the
+   *  two rules on the same parcels */
+  honolulu_tod?: "districts" | "benchmark";
 }
 
 /** one parcel under a scenario (the baseline unless one is given) */
@@ -67,13 +83,21 @@ export function runParcel(p: StatewideParcel, opts: RunOptions = {}): ParcelRun 
     const set = { ...feeSourceLevers(opts.fee_source ?? "county"), ...setup.levers, ...opts.levers };
     const levers = land_cost === undefined ? set : { ...set, land_cost };
     const parcel = { ...toParcel(p), zone_class };
-    // Honolulu's TOD rules only reach parcels in a TOD special district; the
-    // rest keep the baseline (the parcel table has no district yet, so for now
-    // every parcel does)
-    const pathway =
-      setup.pathway === "tod" && !parcel.tod_regime ? baselinePathway(p.locality) : setup.pathway;
-    const output = calcParcel(pathway, parcel, levers, pathway === "tod" ? { tier: setup.tod_tier } : {});
-    return { ...run, output, level: overallLevel(output) };
+    // Honolulu's TOD rules only reach parcels in a TOD special district (the
+    // parcel table has no district yet, so for now none); the rest keep the
+    // baseline pathway, and under the benchmark get its envelope when a major
+    // stop is near
+    const cityTod =
+      setup.pathway === "tod" && !!parcel.tod_regime && (opts.honolulu_tod ?? "districts") === "districts";
+    const pathway = setup.pathway === "tod" && !cityTod ? baselinePathway(p.locality) : setup.pathway;
+    const rule = opts.tod_benchmark ?? TOD_BENCHMARK;
+    const benchmark = !cityTod && !!setup.tod_benchmark && benchmarkEligible(p.transit_distance_mi, rule);
+    // the benchmark sets the envelope; levers the caller set still win
+    const all = benchmark ? { ...levers, ...todBenchmarkLevers(pathway, parcel, rule), ...opts.levers } : levers;
+    const output = calcParcel(pathway, parcel, all, pathway === "tod" ? { tier: setup.tod_tier } : {});
+    const tod_rule: TodRuleApplied | undefined =
+      opts.scenario === "tod" ? (cityTod ? "honolulu" : benchmark ? "benchmark" : "none") : undefined;
+    return { ...run, output, level: overallLevel(output), ...(tod_rule && { tod_rule }) };
   } catch (e) {
     return { ...run, status: "error", reason: e instanceof Error ? e.message : String(e) };
   }

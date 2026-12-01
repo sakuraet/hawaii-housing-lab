@@ -217,9 +217,23 @@ describe("the parcel runner with a scenario", () => {
     expect(at(0.6)).toBeGreaterThan(at(1));
   });
 
-  it("TOD: parcels outside a TOD district (all of the table, for now) keep the baseline", () => {
+  it("TOD: parcels outside a TOD district and away from a major stop keep the baseline", () => {
+    // no transit distance: no district (none in the table yet), no benchmark
+    const far = parcels.map(({ transit_distance_mi: _, ...p }) => p);
+    const tod = runParcels(far, { scenario: "tod" });
+    expect(summarizeRuns(tod)).toEqual(summarizeRuns(runParcels(far)));
+  });
+
+  it("TOD: parcels near a major stop get the benchmark rule, and never fewer units", () => {
     const tod = runParcels(parcels, { scenario: "tod" });
-    expect(summarizeRuns(tod)).toEqual(summarizeRuns(base));
+    tod.forEach((r, i) => {
+      const b = base[i];
+      if (r.status !== "run" || !r.output || !b.output) return;
+      const nearby = (parcels[i].transit_distance_mi ?? Infinity) <= 0.5;
+      expect(r.tod_rule).toBe(nearby ? "benchmark" : "none");
+      if (nearby) expect(r.output.max_units).toBeGreaterThanOrEqual(b.output.max_units);
+      else expect(r.output).toEqual(b.output);
+    });
   });
 
   it("a lever set for the run still wins over the scenario's", () => {

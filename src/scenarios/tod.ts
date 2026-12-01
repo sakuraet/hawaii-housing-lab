@@ -1,0 +1,79 @@
+// The benchmark TOD rule: more height and density near major transit stops,
+// the same in every county (docs/notes/SCENARIO_LAYER.md § 4). It sits beside
+// Honolulu's own TOD pathway (PD-T / IPD-T), which only reaches parcels in its
+// special districts around rail stations; the benchmark also reaches the
+// frequent bus stops, and the neighbor islands. Major stops and each parcel's
+// distance to them come from src/scenarios/transit.ts and gtfs.ts.
+//
+// Within the threshold, on a zone that already allows multi-family housing:
+//   height × 1.5, at least 65 ft;
+//   FAR × 2 (no change where the code sets no FAR);
+//   a density cap (lot area per unit) × 2;
+//   parking at the market ratio instead of the minimum.
+// The multipliers are the team's assumption, not a legal standard: sensitivity
+// runs change them through TodBenchmarkRule.
+
+import type { ProgramId, SliderInputs } from "../calculations";
+import { currentLimits } from "../core/zoning";
+import { getLocality } from "../localities";
+import { pathwayEnvelope, type Parcel } from "../parcels";
+import { SCENARIO_PARKING_RATIO } from "./scenarios";
+import { TOD_THRESHOLD_MI, withinTod } from "./transit";
+
+export interface TodBenchmarkRule {
+  /** miles to the nearest major stop; ½ mile, ¼ mile as sensitivity */
+  threshold_mi: number;
+  height_multiplier: number;
+  /** the height a parcel gets at least, ft */
+  min_height_ft: number;
+  far_multiplier: number;
+  /** on a lot-area-per-unit cap */
+  density_multiplier: number;
+  /** stalls per unit, the market ratio with no minimum */
+  parking_ratio: number;
+}
+
+export const TOD_BENCHMARK: TodBenchmarkRule = {
+  threshold_mi: TOD_THRESHOLD_MI,
+  height_multiplier: 1.5,
+  min_height_ft: 65,
+  far_multiplier: 2,
+  density_multiplier: 2,
+  parking_ratio: SCENARIO_PARKING_RATIO,
+};
+
+/** the rule with some values changed, for sensitivity runs */
+export const todBenchmarkRule = (changes: Partial<TodBenchmarkRule> = {}): TodBenchmarkRule => ({
+  ...TOD_BENCHMARK,
+  ...changes,
+});
+
+/** inside the benchmark's threshold; a parcel with no distance is not */
+export function benchmarkEligible(
+  transit_distance_mi: number | undefined,
+  rule: TodBenchmarkRule = TOD_BENCHMARK
+): boolean {
+  return withinTod(transit_distance_mi, rule.threshold_mi);
+}
+
+/** The levers that turn a parcel's baseline envelope into the benchmark's:
+ *  its baseline height, FAR and density cap, multiplied. Pass them to
+ *  calcParcel with the same baseline pathway. Assumes the parcel is eligible
+ *  and its zone allows multi-family housing (runParcel checks both). */
+export function todBenchmarkLevers(
+  pathway: ProgramId,
+  parcel: Parcel,
+  rule: TodBenchmarkRule = TOD_BENCHMARK
+): Partial<SliderInputs> {
+  const envelope = pathwayEnvelope(pathway, parcel);
+  const levers: Partial<SliderInputs> = {
+    height_limit: Math.max(rule.min_height_ft, envelope.height_limit * rule.height_multiplier),
+    parking_ratio: rule.parking_ratio,
+  };
+  // Infinity: the code sets no FAR, so there is nothing to multiply
+  if (Number.isFinite(envelope.max_far)) levers.max_far = envelope.max_far * rule.far_multiplier;
+  const limits = currentLimits(getLocality(parcel.locality), parcel.zone_class, parcel.lot_sqft);
+  const cap = envelope.max_units ?? limits.max_units;
+  if (cap != null) levers.max_units = Math.floor(cap * rule.density_multiplier);
+  return levers;
+}

@@ -214,6 +214,8 @@ Engine changes:
 
 ### 4. Transit-oriented density
 
+The transit stops, parcel distances, benchmark rule and comparison page are Phillip Lee's work.
+
 - **Major transit stop:** a rail station, or a bus stop with service every
   15 minutes or better at peak. Only Oʻahu has rail; on the neighbor islands
   the few frequent bus corridors qualify, so the scenario adds little there,
@@ -229,7 +231,71 @@ Engine changes:
 On Oʻahu, Honolulu's actual TOD pathway runs on the same parcels as a policy
 variant for comparison.
 
-Parcel data needs a distance to the nearest major stop.
+Parcel data needs a distance to the nearest major stop. This is in place for
+rail and bus:
+
+- `src/scenarios/transit.ts` holds the 21 Skyline stations with their
+  segments and opening dates. Which count follows the horizon: 13 are open
+  today, 19 by 2031, and the last two have no date.
+- `src/scenarios/gtfs.ts` finds frequent bus stops in a GTFS feed;
+  `scripts/bus-stops.mjs` runs it on TheBus, Maui Bus and Kauaʻi Bus, and
+  adds Hele-On's stops counted from its 2026 PDF timetables
+  (`scripts/heleon-timetables.py`, `scripts/inputs/heleon_peak_stops.csv`).
+  On a weekday (2026-11-18), 372 Oʻahu stops have one route every 15 minutes
+  or better in the 7–9 AM peak; Maui, Kauaʻi and Hawaiʻi County have none.
+  Counting all routes together (the sensitivity rule), Oʻahu has 826, Maui 5,
+  Kauaʻi 3 and Hawaiʻi County 1 (Moʻoheau Bus Terminal in Hilo), all transit
+  hubs where hourly routes meet. (Hele-On's 2024 GTFS feed gave Hawaiʻi
+  County 8.)
+- `scripts/transit-distances.mjs` fills `transit_distance_mi` from the
+  statewide parcel layer: 51,200 Oʻahu parcels lie within ½ mile of a major
+  stop under the main rule, 7,233 of them within ½ mile of a station
+  (2,053 within ¼ mile).
+  Under the all-routes rule the count is 92,762 on Oʻahu (over half its
+  171,953 parcels), 1,303 on Maui, 1,256 on Kauaʻi and 603 in Hilo.
+  `--centroids data/parcel_centroids.csv` reads the parcels' centroids from
+  the downloaded parcel layer instead of the State's map service.
+
+So the TOD scenario adds next to nothing on the neighbor islands under the
+main rule, as expected.
+
+**The benchmark rule in statewide runs** (`src/scenarios/tod.ts`,
+`runParcel`): in the TOD scenario, a parcel in one of Honolulu's TOD special
+districts runs the city's TOD pathway; any other parcel within the threshold
+of a major stop, on a zone that allows multi-family housing, runs its
+baseline pathway with the benchmark envelope (`todBenchmarkLevers`): height ×
+1.5 (at least 65 ft), FAR × 2, a lot-area-per-unit cap × 2, parking at the
+market ratio. Every other parcel keeps its baseline result. Each run records
+which rule applied (`tod_rule`). `scripts/run-parcels.mjs --scenario tod`
+takes `--tod-threshold 0.25` for the sensitivity case and
+`--honolulu-tod benchmark` to run the benchmark on the districts too. The
+statewide parcel table has no TOD district field yet, so in statewide runs
+every Oʻahu parcel near a major stop, district parcels included, takes the
+benchmark. The web map still runs Honolulu's TOD pathway only: its parcel
+files carry no transit distance yet.
+
+First run, on `parcels_statewide.csv` with `transit_distance_mi` filled
+(2026-11-27): 7,989 Oʻahu parcels take the benchmark at ½ mile (6,513 at
+¼ mile), mostly A-2, BMX-3, B-2 and A-1; none elsewhere. On those parcels the
+units the envelope holds roughly double (1.04 to 2.09 million; median parcel
+× 1.89), and 4,908 parcels move to a "strong" verdict. Two limits: every one
+of these parcels runs on the default land cost (no assessed values yet), and
+these are capacity and feasibility counts, not five-year production, which
+needs the take-up layer (`pdev/`).
+
+Rerun (2026-11-30), with the county yard fix and the current engine (rent
+aging 0.5%, the B-1/B-2 rule), and Hele-On's 2026 timetables:
+
+| Rule | County | Parcels reached | Units, baseline → TOD | Strong parcels, baseline → TOD |
+| --- | --- | --- | --- | --- |
+| Main | Oʻahu | 7,988 | 1,041,614 → 2,087,728 | 1,867 → 6,145 |
+| All routes | Oʻahu | 9,907 | 1,277,341 → 2,612,352 | 1,893 → 7,622 |
+| All routes | Hawaiʻi (Hilo) | 524 | 10,787 → 21,560 | 256 → 407 |
+| All routes | Kauaʻi | 1,184 | 6,037 → 12,074 | 0 → 0 |
+| All routes | Maui | 97 | 51,448 → 102,934 | 91 → 95 |
+
+No parcel gets fewer units under the benchmark. More parcels are strong at
+baseline than in the first run because of the lower rent aging.
 
 ### 5. ADUs (set aside for now)
 
