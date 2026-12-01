@@ -113,6 +113,8 @@ export * from "./scenarios/transit";
 export * from "./scenarios/gtfs";
 // the benchmark TOD rule near major stops
 export * from "./scenarios/tod";
+// the neighbor islands' TOD Pilot Areas
+export * from "./scenarios/tod-areas";
 
 // matching parcel data's zone names to a county's config
 export { zoneKey } from "./core/zoning";

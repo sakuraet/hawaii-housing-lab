@@ -8,6 +8,8 @@
 // segment 1 opened 2023-06-30 and segment 2 on 2025-10-16; segment 3 is HART's
 // 2031 target; the last two stations have no date. See docs/DATA_PROVENANCE.md.
 
+import { corridorStops, inRing, TOD_PILOT_AREAS, type TodAreaPolygon } from "./tod-areas";
+
 /** construction segments. "deferred": past Civic Center, no date set */
 export type SkylineSegment = 1 | 2 | 3 | "deferred";
 
@@ -222,13 +224,15 @@ export interface ParcelNearStop extends ParcelPoint {
 }
 
 /** Each parcel whose point is within `radius_mi` of a major stop in its own
- *  county (from its TMK), with that stop. A parcel listed twice keeps its
- *  first entry. As scripts/transit-distances.mjs does with the parcels the
- *  State's map service returns, or with --centroids */
+ *  county (from its TMK), with that stop; or, with `areas`, inside one of its
+ *  county's TOD area polygons, at distance 0 with the area as its stop. A
+ *  parcel listed twice keeps its first entry. As
+ *  scripts/transit-distances.mjs does with the parcels the State's map
+ *  service returns, or with --centroids */
 export function parcelsNearStops(
   points: Iterable<ParcelPoint>,
   stops: readonly MajorStop[],
-  opts: { radius_mi?: number; asOf?: string } = {}
+  opts: { radius_mi?: number; asOf?: string; areas?: readonly TodAreaPolygon[] } = {}
 ): Map<string, ParcelNearStop> {
   const radius = opts.radius_mi ?? TOD_THRESHOLD_MI;
   const byLocality = new Map<string, MajorStop[]>();
@@ -236,9 +240,12 @@ export function parcelsNearStops(
   const out = new Map<string, ParcelNearStop>();
   for (const p of points) {
     const locality = localityOfTmk(p.tmk);
-    const list = locality && byLocality.get(locality);
-    if (!locality || !list || out.has(p.tmk)) continue;
-    const near = nearestOf(p.lat, p.lon, list);
+    if (!locality || out.has(p.tmk)) continue;
+    const area = opts.areas?.find((a) => a.locality === locality && inRing(p.lat, p.lon, a.ring));
+    const list = byLocality.get(locality);
+    const near = area
+      ? { point: areaStop(area), distance_mi: 0 }
+      : list && nearestOf(p.lat, p.lon, list);
     if (!near || near.distance_mi > radius) continue;
     const station = locality === "hi-honolulu" ? nearestStation(p.lat, p.lon, { asOf: opts.asOf }) : null;
     out.set(p.tmk, { ...p, locality, near, station });
@@ -278,5 +285,26 @@ export function todScenarioStops(frequency: readonly Record<string, string>[]): 
   const allRoutes: MajorStop[] = frequency
     .filter((r) => r.locality !== "hi-honolulu" && r.frequent_combined === "true")
     .map((r) => ({ kind: "bus", id: r.id, name: r.name, lat: Number(r.lat), lon: Number(r.lon), locality: r.locality }));
-  return [...NEIGHBOR_ISLAND_HUBS, ...allRoutes];
+  // and the Kaʻahumanu Avenue corridor's TOD Pilot Area, ½ mile from its line
+  // (src/scenarios/tod-areas.ts); the polygon areas (TOD_PILOT_AREAS) go to
+  // parcelsNearStops as `areas`
+  return [...NEIGHBOR_ISLAND_HUBS, ...allRoutes, ...corridorStops()];
+}
+
+/** the TOD scenario's polygon areas on the neighbor islands (the Līhuʻe Town
+ *  Core TOD Pilot Area), for parcelsNearStops' `areas` */
+export const TOD_SCENARIO_AREAS: readonly TodAreaPolygon[] = TOD_PILOT_AREAS;
+
+/** an area as the stop a parcel inside it is matched to: its name, at the
+ *  mean of its outline's points */
+function areaStop(area: TodAreaPolygon): MajorStop {
+  const n = area.ring.length;
+  return {
+    kind: "bus",
+    id: area.id,
+    name: area.name,
+    lat: area.ring.reduce((s, p) => s + p[0], 0) / n,
+    lon: area.ring.reduce((s, p) => s + p[1], 0) / n,
+    locality: area.locality,
+  };
 }

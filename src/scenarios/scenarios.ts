@@ -87,7 +87,7 @@ export const SCENARIOS: readonly Scenario[] = [
     id: "tod",
     label: "TOD",
     description:
-      "More height and density near transit. In Honolulu, the city's TOD rules around rail stations, at full approval (PD-T and IPD-T). Elsewhere, a benchmark rule around each county's transit hub and busiest bus stops.",
+      "More height and density near transit. In Honolulu, the city's TOD rules around rail stations, at full approval (PD-T and IPD-T). Elsewhere, a benchmark rule in the State's TOD Pilot Areas and around each county's transit hub and busiest bus stops.",
     setup: (locality) =>
       isHonolulu(locality)
         ? {
@@ -107,7 +107,7 @@ export const SCENARIOS: readonly Scenario[] = [
             // county's transit hub and its all-routes stops
             // (todScenarioStops; scripts/add-map-transit.mjs)
             available: true,
-            note: "Within ½ mile of the county's transit hub (Kahului, Līhuʻe or Hilo), the area Act 159 (2025) has counties designate for TOD, or of a bus stop where all routes together come every 15 minutes at the morning peak: height × 1.5 (at least 65 ft), density × 2 and 0.5 parking stalls per unit. The multipliers are the team's benchmark, not county law; other parcels keep today's zoning.",
+            note: "In the State's TOD Pilot Areas (Kaʻahumanu Avenue on Maui, Līhuʻe Town Core on Kauaʻi), within ½ mile of the county's transit hub (Kahului, Līhuʻe or Hilo), the area Act 159 (2025) has counties designate for TOD, or within ½ mile of a bus stop where all routes together come every 15 minutes at the morning peak: height × 1.5 (at least 65 ft), density × 2 and 0.5 parking stalls per unit. The multipliers are the team's benchmark, not county law; other parcels keep today's zoning.",
           },
   },
   {

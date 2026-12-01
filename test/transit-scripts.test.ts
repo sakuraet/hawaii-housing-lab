@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { handCountedStops, STOP_FREQUENCY_COLUMNS } from "../src/scenarios/gtfs";
+import { corridorStops, inRing, KAAHUMANU_CORRIDOR, LIHUE_TOWN_CORE } from "../src/scenarios/tod-areas";
 import {
   distanceMi,
   NEIGHBOR_ISLAND_HUBS,
@@ -16,6 +17,7 @@ import {
   railStops,
   ringCentroid,
   todScenarioStops,
+  TOD_SCENARIO_AREAS,
   type MajorStop,
 } from "../src/scenarios/transit";
 // @ts-expect-error: a plain JavaScript script, tested for its exports
@@ -155,13 +157,14 @@ describe("the TOD scenario's neighbor-island stops: hubs and all-routes stops", 
     { id: "thebus-1", name: "Kapiolani", lat: "21.29", lon: "-157.84", locality: "hi-honolulu", frequent_combined: "true" },
   ];
 
-  it("are every hub plus the neighbor-island all-routes stops, never Honolulu's", () => {
-    const ids = todScenarioStops(frequency).map((s) => s.id);
-    expect(ids).toEqual([...NEIGHBOR_ISLAND_HUBS.map((h) => h.id), "mauibus-1"]);
+  it("are every hub, the neighbor-island all-routes stops and the corridor, never Honolulu's", () => {
+    const ids = [...new Set(todScenarioStops(frequency).map((s) => s.id))];
+    expect(ids).toEqual([...NEIGHBOR_ISLAND_HUBS.map((h) => h.id), "mauibus-1", "pilot-kaahumanu"]);
   });
 
   it("give a parcel the nearer of a hub and an all-routes stop", () => {
-    const stops = todScenarioStops(frequency);
+    // without the Kaʻahumanu corridor, which runs past the Kahului hub
+    const stops = todScenarioStops(frequency).filter((s) => s.id !== "pilot-kaahumanu");
     const near = parcelsNearStops(
       [
         { tmk: "200000001", lat: 20.7505, lon: -156.45 }, // by Piʻilani Village
@@ -171,5 +174,62 @@ describe("the TOD scenario's neighbor-island stops: hubs and all-routes stops", 
     );
     expect(near.get("200000001")!.near.point.id).toBe("mauibus-1");
     expect(near.get("200000002")!.near.point.id).toBe("hub-kahului");
+  });
+});
+
+describe("the neighbor islands' TOD Pilot Areas (OPSD study, 2022)", () => {
+  it("the Kaʻahumanu Avenue corridor runs about 2.5 miles, Wailuku to Kahului", () => {
+    let mi = 0;
+    for (let i = 1; i < KAAHUMANU_CORRIDOR.length; i++) {
+      const [a, b] = [KAAHUMANU_CORRIDOR[i - 1], KAAHUMANU_CORRIDOR[i]];
+      mi += distanceMi(a[0], a[1], b[0], b[1]);
+    }
+    expect(mi).toBeGreaterThan(2.4);
+    expect(mi).toBeLessThan(2.7);
+  });
+
+  it("its points are close enough together to stand for the line", () => {
+    const pts = corridorStops();
+    for (let i = 1; i < pts.length; i++)
+      expect(distanceMi(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon)).toBeLessThan(0.025);
+  });
+
+  it("a parcel ½ mile north of the avenue is in, one a mile north is not", () => {
+    const mid = KAAHUMANU_CORRIDOR[6]; // on Kaʻahumanu Avenue
+    const near = parcelsNearStops(
+      [
+        { tmk: "200000001", lat: mid[0] + 0.45 / 69.05, lon: mid[1] },
+        { tmk: "200000002", lat: mid[0] + 1 / 69.05, lon: mid[1] },
+      ],
+      corridorStops()
+    );
+    expect([...near.keys()]).toEqual(["200000001"]);
+    expect(near.get("200000001")!.near.point.id).toBe("pilot-kaahumanu");
+  });
+
+  it("the Līhuʻe Town Core outline holds about the study's 195 acres", () => {
+    // shoelace area in square miles, then acres
+    const r = LIHUE_TOWN_CORE.ring;
+    const lat0 = r[0][0];
+    const x = (lon: number) => lon * 69.17 * Math.cos((lat0 * Math.PI) / 180);
+    const y = (lat: number) => lat * 69.05;
+    let a = 0;
+    for (let i = 0; i < r.length - 1; i++) a += x(r[i][1]) * y(r[i + 1][0]) - x(r[i + 1][1]) * y(r[i][0]);
+    const acres = (Math.abs(a) / 2) * 640;
+    expect(acres).toBeGreaterThan(175);
+    expect(acres).toBeLessThan(215);
+  });
+
+  it("a parcel inside the Town Core is in the area at distance 0, even with no stop near", () => {
+    const eiwa = NEIGHBOR_ISLAND_HUBS.find((h) => h.id === "hub-lihue")!;
+    expect(inRing(eiwa.lat, eiwa.lon, LIHUE_TOWN_CORE.ring)).toBe(true);
+    // the north arm along Kūhiō Highway, past ½ mile from the transit center
+    const north = { tmk: "400000001", lat: 21.984, lon: -159.3666 };
+    expect(distanceMi(north.lat, north.lon, eiwa.lat, eiwa.lon)).toBeGreaterThan(0.5);
+    const hit = parcelsNearStops([north], [], { areas: TOD_SCENARIO_AREAS }).get("400000001")!;
+    expect(hit.near.distance_mi).toBe(0);
+    expect(hit.near.point.id).toBe("pilot-lihue");
+    // a Maui TMK at the same spot is not in Kauaʻi's area
+    expect(parcelsNearStops([{ ...north, tmk: "200000009" }], [], { areas: TOD_SCENARIO_AREAS }).size).toBe(0);
   });
 });

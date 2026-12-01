@@ -22,8 +22,10 @@
 //             sensitivity rule), "hubs" (the neighbor islands' transit hubs,
 //             NEIGHBOR_ISLAND_HUBS in src/scenarios/transit.ts, the stops the
 //             TOD scenario uses there; no bus stop table needed), "scenario"
-//             (the TOD scenario's neighbor-island stops: the hubs and the
-//             all-routes stops, todScenarioStops) or "none" (rail only).
+//             (the TOD scenario's neighbor-island stops: the hubs, the
+//             all-routes stops and the TOD Pilot Areas, todScenarioStops and
+//             TOD_SCENARIO_AREAS; needs --centroids for the Līhuʻe area) or
+//             "none" (rail only).
 // --parcels   a parcel table (PARCEL_COLUMNS). Rows whose TMK is within the
 //             radius get transit_distance_mi filled in; every other row is
 //             left as it is. Written next to it as <name>_tod.csv.
@@ -50,6 +52,7 @@ import {
   parseCsv,
   parcelsNearStops,
   railStops,
+  TOD_SCENARIO_AREAS,
   todScenarioStops,
   ringCentroid,
   todPrecinct,
@@ -172,7 +175,9 @@ const byTmk = new Map();
 if (centroidsPath) {
   // local centroids: every parcel, matched to its county's stops by TMK
   const points = parseCentroids(readFileSync(centroidsPath, "utf8"));
-  for (const [tmk, hit] of parcelsNearStops(points, stops, { radius_mi: radius, asOf })) byTmk.set(tmk, hit);
+  // the TOD scenario's polygon areas (the Līhuʻe Town Core pilot area) too
+  const areas = busRule === "scenario" ? TOD_SCENARIO_AREAS : undefined;
+  for (const [tmk, hit] of parcelsNearStops(points, stops, { radius_mi: radius, asOf, areas })) byTmk.set(tmk, hit);
   console.log(`  ${points.length} parcel centroids read from ${centroidsPath}`);
 }
 for (const [locality, list] of centroidsPath ? [] : byLocality) {

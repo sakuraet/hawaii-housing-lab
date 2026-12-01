@@ -353,9 +353,24 @@ so they are left out; West Maui and South Maui have corridor plans but no
 hub. When the counties adopt TOD area maps, they should replace these
 circles.
 
+**The State's TOD Pilot Areas.** OPSD's TOD infrastructure financing study
+(HR&A Advisors, 2022–2024) has one pilot area per county, chosen by the
+counties; its Deliverable 1 (November 2022) maps them. The scenario adds the
+two that are walkable TOD areas (`src/scenarios/tod-areas.ts`):
+
+| County | Pilot area | How the study defines it | In the model |
+| --- | --- | --- | --- |
+| Maui | Kaʻahumanu Avenue Community Corridor | 2.5 miles along Main Street and Kaʻahumanu Avenue, South High Street to Hāna Highway, and the land within ½ mile (Figure 3, 2,029 acres) | ½ mile from the line `KAAHUMANU_CORRIDOR`, traced along Maui Bus's route shapes on the avenue (2.56 miles) |
+| Kauaʻi | Līhuʻe Town Core | 195 acres around the Līhuʻe Civic Center and the Eiwa Street Transit Center, with arms up Kūhiō Highway and down Rice Street (Figure 5) | the outline `LIHUE_TOWN_CORE`, traced from Figure 5 and placed by the transit center and the scale bar (190 acres); a parcel whose point is inside is in |
+| Hawaiʻi | Ane Keohokalole Highway Corridor, Kailua-Kona | 13,090 acres from the Kona airport to Kailua-Kona (Figure 7) | not used: a planning region, not a walkable TOD area |
+
+The study gives the areas as maps only, so both shapes are approximate (tens
+of metres); the corridor's buffer and the traced outline come within 10% of
+the study's acreage.
+
 The scenario adds the all-routes stops to the hubs: a parcel within ½ mile
 of a hub or of a stop where all routes together run every 15 minutes at the
-morning peak gets the benchmark. The hubs follow Hawaiʻi law; the all-routes
+morning peak gets the benchmark, as does one in a pilot area. The hubs follow Hawaiʻi law; the all-routes
 stops follow the team's transit test (Phillip Lee) and reach the busy stops
 away from the hubs: Piʻilani Village, the Kahului shopping center stops and
 Māʻalaea Harbor on Maui, and Kukui Grove, Kūhiō Medical Center and Kauaʻi
@@ -372,11 +387,13 @@ Statewide run (2026-12-01), on `data/parcels_statewide_scenario_tod.csv`:
 | --- | --- | --- | --- |
 | Honolulu (city's rules) | 2,801 district parcels | 1,615,900 → 2,298,853 (+682,953) | 1,944 → 2,608 |
 | Hawaiʻi (benchmark: Hilo hub) | 524 | 157,439 → 168,212 (+10,773) | 301 → 452 |
-| Maui (benchmark: Kahului hub and all-routes stops) | 97 | 328,642 → 380,128 (+51,486) | 504 → 508 |
-| Kauaʻi (benchmark: Līhuʻe hub and all-routes stops) | 1,607 | 43,700 → 51,015 (+7,315) | 0 → 0 |
+| Maui (benchmark: Kaʻahumanu corridor, Kahului hub, all-routes stops) | 165 | 328,642 → 393,054 (+64,412) | 504 → 515 |
+| Kauaʻi (benchmark: Līhuʻe Town Core, Līhuʻe hub, all-routes stops) | 1,614 | 43,700 → 51,134 (+7,434) | 0 → 0 |
 
-With the hubs alone, Maui would reach 53 parcels (+33,330 units) and Kauaʻi
-878 (+2,929); Hilo is the same either way.
+Without the pilot areas, Maui reaches 97 parcels (+51,486 units) and Kauaʻi
+1,607 (+7,315); with the hubs alone, 53 (+33,330) and 878 (+2,929). Hilo is
+the same in every version. Most of the Līhuʻe Town Core already lies within
+½ mile of the Eiwa Street hub; the Kaʻahumanu corridor adds Wailuku.
 
 No neighbor-island parcel gets fewer units. On Oʻahu, 661 district parcels
 get fewer units under the city's TOD rules than under the baseline (for
@@ -395,8 +412,9 @@ files.
   approval inside the TOD special districts, today's zoning everywhere else.
   The benchmark is not applied on Oʻahu.
 - **Maui, Hawaiʻi and Kauaʻi** have no TOD code, so the benchmark applies
-  within ½ mile of the county's transit hub or an all-routes stop (above):
-  97 parcels on Maui, 524 in Hilo and 1,607 on Kauaʻi. `scripts/add-map-transit.mjs` adds each parcel's distance and hub
+  in the State's TOD Pilot Areas and within ½ mile of the county's transit
+  hub or an all-routes stop (above): 165 parcels on Maui, 524 in Hilo and
+  1,614 on Kauaʻi. `scripts/add-map-transit.mjs` adds each parcel's distance and hub
   (`transit_distance_mi`, `transit_stop`) to the county's map file; the
   dashboard gives those parcels `todBenchmarkLevers`, keeping a parking ratio
   the user set and applying the height and FAR levers' changes to the
