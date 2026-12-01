@@ -38,7 +38,7 @@ describe("the scenarios", () => {
     for (const c of COUNTIES.slice(1)) expect(scenarioSetup("baseline", c).pathway).toBe("current");
   });
 
-  it("TOD runs Honolulu's TOD pathway; elsewhere it isn't defined yet and runs the baseline", () => {
+  it("TOD runs Honolulu's TOD pathway; elsewhere the baseline pathway, with the benchmark near a major stop", () => {
     expect(scenarioSetup("tod", "hi-honolulu")).toMatchObject({
       pathway: "tod",
       tod_tier: SCENARIO_TOD_TIER,
@@ -47,7 +47,8 @@ describe("the scenarios", () => {
     expect(SCENARIO_TOD_TIER).toBe("with_benefits");
     for (const c of COUNTIES.slice(1)) {
       const s = scenarioSetup("tod", c);
-      expect(s.available).toBe(false);
+      expect(s.available).toBe(true);
+      expect(s.tod_benchmark).toBe(true);
       expect(s.pathway).toBe("current");
       expect(s.levers).toEqual({});
       expect(s.tod_tier).toBeUndefined();

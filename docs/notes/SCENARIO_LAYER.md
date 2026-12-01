@@ -271,8 +271,21 @@ takes `--tod-threshold 0.25` for the sensitivity case and
 `--honolulu-tod benchmark` to run the benchmark on the districts too. The
 statewide parcel table has no TOD district field yet, so in statewide runs
 every Oʻahu parcel near a major stop, district parcels included, takes the
-benchmark. The web map still runs Honolulu's TOD pathway only: its parcel
-files carry no transit distance yet.
+benchmark.
+
+**In the web map** the TOD scenario differs by county:
+
+- **Honolulu** keeps the city's own TOD rules: PD-T and IPD-T at full
+  approval inside the TOD special districts, today's zoning everywhere else.
+  The benchmark is not applied on Oʻahu.
+- **Maui, Hawaiʻi and Kauaʻi** have no TOD code, so the benchmark applies
+  within ½ mile of a bus hub under the all-routes rule, since no route there
+  runs every 15 minutes on its own: 97 parcels on Maui, 524 in Hilo and 1,184
+  on Kauaʻi. `scripts/add_map_transit.py` adds each parcel's distance and hub
+  (`transit_distance_mi`, `transit_stop`) to the county's map file; the
+  dashboard gives those parcels `todBenchmarkLevers`, keeping a parking ratio
+  the user set and applying the height and FAR levers' changes to the
+  benchmark's limits. The parcel card names the hub.
 
 First run, on `parcels_statewide.csv` with `transit_distance_mi` filled
 (2026-11-27): 7,989 Oʻahu parcels take the benchmark at ½ mile (6,513 at

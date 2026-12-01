@@ -11,7 +11,7 @@
 //    already seen (Reset, moving a lever back, switching back to a program),
 //    we reuse the saved results instead of calculating again.
 
-import type { ParcelOutput } from "feasim-challenge";
+import { benchmarkEligible, type ParcelOutput } from "feasim-challenge";
 
 import type { GaugeInputs } from "@/localities/honolulu/pathway-defaults";
 import type { ParcelRow } from "@/lib/parcels";
@@ -42,6 +42,9 @@ const envelopeKey = (p: ParcelRow) =>
     p.height,
     p.parking_exempt,
     p.tod_regime,
+    // the other counties' TOD scenario gives parcels near a bus hub the
+    // benchmark rule
+    benchmarkEligible(p.transit_distance_mi),
   ].join("|");
 
 // Turns the slider values into a text label for the cache. The keys are

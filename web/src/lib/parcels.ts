@@ -24,6 +24,11 @@ export interface ParcelRow {
   island?: string;
   address?: string;
   parking_exempt?: boolean;
+  // ── other counties' TOD scenario (scripts/add_map_transit.py) ──────────
+  /** miles to the nearest bus hub, where within ½ mile; absent = farther */
+  transit_distance_mi?: number;
+  /** that hub's name */
+  transit_stop?: string;
   // ── TOD pathway only ───────────────────────────────────────────────────
   /** absent = no transit permit available */
   tod_regime?: "pdt" | "ipdt";

@@ -87,7 +87,7 @@ export const SCENARIOS: readonly Scenario[] = [
     id: "tod",
     label: "TOD",
     description:
-      "More height and density near frequent transit. In Honolulu, the city's TOD rules around rail stations, at full approval (PD-T and IPD-T).",
+      "More height and density near frequent transit. In Honolulu, the city's TOD rules around rail stations, at full approval (PD-T and IPD-T). Elsewhere, a benchmark rule near bus hubs.",
     setup: (locality) =>
       isHonolulu(locality)
         ? {
@@ -96,16 +96,17 @@ export const SCENARIOS: readonly Scenario[] = [
             tod_tier: SCENARIO_TOD_TIER,
             tod_benchmark: true,
             available: true,
-            note: "Approval needs a 20,000 sq ft lot; smaller lots keep their zoning, which bars most housing on industrial land. Community benefits are not priced. Near frequent buses, outside the TOD districts, statewide runs apply the benchmark rule.",
+            note: "Approval needs a 20,000 sq ft lot; smaller lots keep their zoning, which bars most housing on industrial land. Community benefits are not priced.",
           }
         : {
             pathway: baselinePathway(locality),
             levers: {},
             tod_benchmark: true,
-            // the map has no transit distances yet, so it runs the baseline;
-            // statewide runs apply the benchmark rule
-            available: false,
-            note: "The benchmark rule needs a major stop nearby. No bus route here runs every 15 minutes at peak, so under the main rule no parcel qualifies and TOD matches the baseline.",
+            // the map's parcels carry their distance to a bus hub where all
+            // routes together run every 15 minutes at peak
+            // (scripts/add_map_transit.py), since no single route here does
+            available: true,
+            note: "Within ½ mile of a bus hub where all routes together come every 15 minutes at the morning peak: height × 1.5 (at least 65 ft), density × 2 and 0.5 parking stalls per unit. The rule is the team's benchmark, not county law; other parcels keep today's zoning.",
           },
   },
   {

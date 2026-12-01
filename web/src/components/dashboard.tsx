@@ -10,12 +10,15 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import {
+  benchmarkEligible,
   calcParcel,
   overallLevel,
   pathwayEnvelope,
   rlvRatio,
   SCENARIO_TOD_TIER,
+  todBenchmarkLevers,
   type Envelope,
+  type SliderInputs,
   type TodTier,
 } from "feasim-challenge";
 import {
@@ -129,6 +132,42 @@ function movedLevers(sliders: GaugeInputs, county: CountyId): GaugeInputs {
 // district (PD-T or IPD-T); every other parcel keeps its Baseline result
 const inTodDistrict = (parcel: ParcelRow) => Boolean(parcel.tod_regime);
 
+// The TOD scenario in the other counties: the benchmark TOD rule
+// (src/scenarios/tod.ts) within ½ mile of a bus hub where all routes together
+// run every 15 minutes at peak (scripts/add_map_transit.py); every other
+// parcel keeps its Baseline result
+const nearHub = (parcel: ParcelRow) =>
+  benchmarkEligible(parcel.transit_distance_mi);
+
+// a parcel's levers under current zoning in another county; in the TOD
+// scenario near a hub, the benchmark's height, FAR, unit cap and parking,
+// with the height and FAR levers' changes applied to them and a parking
+// ratio the user set kept
+function currentLevers(
+  row: ParcelRow,
+  s: GaugeInputs,
+  county: CountyId
+): SliderInputs {
+  const moved = movedLevers(s, county);
+  const levers = parcelLevers("current", row, moved);
+  if (s.scenario !== "tod" || !nearHub(row)) return levers;
+  const b = todBenchmarkLevers("current", { ...row, locality: county });
+  const { height_delta = 0, far_delta = 0 } = moved;
+  return {
+    ...levers,
+    ...b,
+    ...(moved.parking_ratio !== undefined && {
+      parking_ratio: moved.parking_ratio,
+    }),
+    ...(b.height_limit !== undefined &&
+      height_delta !== 0 && {
+        height_limit: Math.max(0, b.height_limit + height_delta),
+      }),
+    ...(b.max_far !== undefined &&
+      far_delta !== 0 && { max_far: Math.max(0, b.max_far + far_delta) }),
+  };
+}
+
 // a TOD-scenario lever still at the TOD default goes back to the Baseline's
 // (parking 0.9 to 0.95, 10 ft floors to the Standard pathway's); a lever the
 // user moved stays
@@ -162,7 +201,7 @@ function runPathway(
   if (!isHonolulu(county)) {
     const calc = (parcel: ParcelRow, s: GaugeInputs) => {
       const row = { ...parcel, locality: county };
-      return calcParcel("current", row, parcelLevers("current", row, movedLevers(s, county)));
+      return calcParcel("current", row, currentLevers(row, s, county));
     };
     return runGauge(dataKey, parcels, sliders, calc);
   }
@@ -329,18 +368,25 @@ export function PolicyGaugeDashboard() {
 
   // The map and summary follow a deferred copy of the inputs: the control
   // panel repaints with the new value immediately, and the ~10k-parcel rerun
-  // happens in a lower-priority render instead of blocking it.
-  const mapInputs = useDeferredValue(inputs);
+  // happens in a lower-priority render instead of blocking it. The county is
+  // deferred with them: a county switch also resets the levers to the new
+  // county's defaults, and a map run on the new county with the old county's
+  // levers (another scenario's program on Honolulu's files) would show wrong
+  // numbers until the rerun lands
+  const live = useMemo(() => ({ inputs, county }), [inputs, county]);
+  const deferred = useDeferredValue(live);
+  const mapInputs = deferred.inputs;
+  const mapCounty = deferred.county;
 
-  const loadedParcels = useParcels(mapInputs.program, county);
+  const loadedParcels = useParcels(mapInputs.program, mapCounty);
   const activeParcels = useMemo(
     () =>
       loadedParcels
         ? loadedParcels.filter(
-            (row) => (row.locality ?? "hi-honolulu") === county
+            (row) => (row.locality ?? "hi-honolulu") === mapCounty
           )
         : NO_PARCELS,
-    [loadedParcels, county]
+    [loadedParcels, mapCounty]
   );
   const parcelsLoading = loadedParcels === null;
 
@@ -440,21 +486,21 @@ export function PolicyGaugeDashboard() {
         mapInputs,
         todTierPdt,
         todTierIpdt,
-        county
+        mapCounty
       ),
-    [activeParcels, mapInputs, todTierPdt, todTierIpdt, county]
+    [activeParcels, mapInputs, todTierPdt, todTierIpdt, mapCounty]
   );
 
   // TOD only: each parcel's envelope status at its regime's tier
   const todStatus = useMemo(
     () =>
       todStatusOf(
-        programIn(mapInputs.program, county),
+        programIn(mapInputs.program, mapCounty),
         parcelResults,
         todTierPdt,
         todTierIpdt
       ),
-    [parcelResults, mapInputs.program, todTierPdt, todTierIpdt, county]
+    [parcelResults, mapInputs.program, todTierPdt, todTierIpdt, mapCounty]
   );
 
   const mapParcels = useMemo(
@@ -478,15 +524,35 @@ export function PolicyGaugeDashboard() {
   const selectedEnvelope = useMemo(() => {
     if (!selectedParcel) return null;
     const parcel = selectedParcel.parcel;
-    const pathway = pathwayFor(mapInputs.program, county);
+    // other counties' TOD scenario near a hub: the benchmark's limits
+    if (!isHonolulu(mapCounty)) {
+      const row = { ...parcel, locality: mapCounty };
+      const env = pathwayEnvelope("current", row);
+      if (mapInputs.scenario !== "tod" || !nearHub(parcel)) return env;
+      const b = todBenchmarkLevers("current", row);
+      return {
+        ...env,
+        height_limit: b.height_limit ?? env.height_limit,
+        max_far: b.max_far ?? env.max_far,
+        ...(b.max_units !== undefined && { max_units: b.max_units }),
+      };
+    }
+    const pathway = pathwayFor(mapInputs.program, mapCounty);
     return pathwayEnvelope(
       pathway === "tod" && !inTodDistrict(parcel) ? "bill6" : pathway,
-      isHonolulu(county) ? parcel : { ...parcel, locality: county },
-      mapInputs.program === "tod" && isHonolulu(county)
+      isHonolulu(mapCounty) ? parcel : { ...parcel, locality: mapCounty },
+      mapInputs.program === "tod" && isHonolulu(mapCounty)
         ? { tier: parcel.tod_regime === "pdt" ? todTierPdt : todTierIpdt }
         : {}
     );
-  }, [selectedParcel, mapInputs.program, todTierPdt, todTierIpdt, county]);
+  }, [
+    selectedParcel,
+    mapInputs.program,
+    mapInputs.scenario,
+    todTierPdt,
+    todTierIpdt,
+    mapCounty,
+  ]);
 
 
   // levers that follow the selected parcel until moved
@@ -497,9 +563,9 @@ export function PolicyGaugeDashboard() {
         selectedParcel
           ? { row: selectedParcel.parcel, result: selectedParcel.result }
           : null,
-        county
+        mapCounty
       ),
-    [mapInputs, selectedParcel, county]
+    [mapInputs, selectedParcel, mapCounty]
   );
 
   // ── Aggregate financial metrics across all valid parcels ────────────────
@@ -514,7 +580,7 @@ export function PolicyGaugeDashboard() {
   const baseline = useMemo(() => {
     // on the same fee basis as the scenario, so the fee cut is all that differs
     const defaults = {
-      ...defaultsFor("baseline", county),
+      ...defaultsFor("baseline", mapCounty),
       fee_source: mapInputs.fee_source,
     };
     const results = runPathway(
@@ -523,21 +589,31 @@ export function PolicyGaugeDashboard() {
       defaults,
       "base",
       "base",
-      county,
+      mapCounty,
       // the cache key says whose parcels these are (the TOD scenario's
       // include parcels the Baseline file doesn't)
-      `${dataKeyFor(mapInputs.program, county)}|baseline|${mapInputs.fee_source}`
+      `${dataKeyFor(mapInputs.program, mapCounty)}|baseline|${mapInputs.fee_source}`
     );
     return summarize(
       results,
-      todStatusOf(programIn(defaults.program, county), results, "base", "base")
+      todStatusOf(programIn(defaults.program, mapCounty), results, "base", "base")
     );
-  }, [activeParcels, mapInputs.program, mapInputs.fee_source, county]);
+  }, [activeParcels, mapInputs.program, mapInputs.fee_source, mapCounty]);
 
   // TOD only: the selected parcel's regime for its card, and whether housing
   // is not applicable there at its tier
   const todLabel = useMemo(() => {
-    if (programIn(mapInputs.program, county) !== "tod" || !selectedParcel)
+    // other counties: the bus hub that brings the benchmark rule
+    if (
+      !isHonolulu(mapCounty) &&
+      mapInputs.scenario === "tod" &&
+      selectedParcel &&
+      nearHub(selectedParcel.parcel)
+    ) {
+      const { transit_stop, transit_distance_mi } = selectedParcel.parcel;
+      return `TOD: ${transit_distance_mi} mi from ${transit_stop ?? "a bus hub"}`;
+    }
+    if (programIn(mapInputs.program, mapCounty) !== "tod" || !selectedParcel)
       return undefined;
     const regime = selectedParcel.parcel.tod_regime;
     if (!regime) return undefined;
@@ -545,7 +621,7 @@ export function PolicyGaugeDashboard() {
     return todStatus.get(selectedParcel.parcel.tmk) === "not_applicable"
       ? `${name}: Not Applicable`
       : name;
-  }, [mapInputs.program, selectedParcel, todStatus, county]);
+  }, [mapInputs.program, mapInputs.scenario, selectedParcel, todStatus, mapCounty]);
 
   // a parking lever set below the legal minimum needs a variance, except in
   // the Parking scenario, which removes the minimums
@@ -562,7 +638,7 @@ export function PolicyGaugeDashboard() {
     userPicked && selectedParcel
       ? areaOf(selectedParcel.parcel)
       : mainArea.region;
-  const areaTitle = areaRegion ? areaName(areaRegion) : countyOf(county).label;
+  const areaTitle = areaRegion ? areaName(areaRegion) : countyOf(mapCounty).label;
 
   const titledSummary = useMemo(
     () => ({
@@ -682,9 +758,9 @@ export function PolicyGaugeDashboard() {
           focusRows={mainArea.rows}
           area={countyOf(county).bounds}
           outlinesFile={
-            isHonolulu(county)
+            isHonolulu(mapCounty)
               ? "parcel-shapes.json"
-              : `parcel-shapes-${county}.json`
+              : `parcel-shapes-${mapCounty}.json`
           }
           selectedParcelId={selectedParcelId}
           onSelectParcel={handleSelectParcel}
@@ -802,7 +878,7 @@ export function PolicyGaugeDashboard() {
             }`}
           >
             <MapLegend
-              showNotApplicable={programIn(mapInputs.program, county) === "tod"}
+              showNotApplicable={programIn(mapInputs.program, mapCounty) === "tod"}
               compact={mapNarrow}
             />
           </div>

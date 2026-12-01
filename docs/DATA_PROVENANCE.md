@@ -78,6 +78,7 @@ These steps are separate from `build_data.py` for now. From the repo root, after
 3. `node scripts/transit-distances.mjs --centroids data/parcel_centroids.csv --parcels data/parcels_statewide.csv` writes `data/transit_distances.csv` and the parcel table with `transit_distance_mi` filled in, `data/parcels_statewide_tod.csv`. Without `--centroids` the script queries the State's map service instead, which gives the same parcels but often fails large queries and can take hours.
 4. For the all-routes rule, copy the parcel table to `data/parcels_statewide_combined.csv` and run step 3 again with `--bus-rule combined --out data/transit_distances_combined.csv --parcels data/parcels_statewide_combined.csv`. Copy its output to `data/transit_distances_neighbor_combined.csv` for the comparison page.
 5. `node scripts/run-parcels.mjs` on `data/parcels_statewide.csv` (to `out/runs-baseline`), on `data/parcels_statewide_tod.csv` with `--scenario tod` (to `out/runs-tod`) and on `data/parcels_statewide_combined_tod.csv` with `--scenario tod` (to `out/runs-tod-combined`), then `node scripts/tod-compare.mjs` builds `out/tod-compare/index.html`.
+6. For the web map, after `build_data.py` has written the map files: `python scripts/add_map_transit.py` adds each Maui, Hawaiʻi and Kauaʻi parcel's distance to the nearest all-routes hub (`data/transit_distances_combined.csv`), which the TOD scenario uses there. Honolulu's map files are not changed.
 
 **Hele-On** publishes its 2026 schedules only as PDF timetables (its GTFS feed is from 2024).
 
