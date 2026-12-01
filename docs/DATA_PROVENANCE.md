@@ -26,6 +26,8 @@ The public parcel and zoning data is downloaded and built by one command, `pytho
 | 201H project status (probability of development) | Honolulu DPP, [Status Update of Council Approved 201H Projects](https://hnldoc.ehawaii.gov/hnldoc/document-download?id=20117) | Feb 7, 2024 | 2026-10-21 | Public record | Public |
 | Slope and hazard zones (probability of development) | Hawaiʻi Statewide GIS Program: USGS 10 m slope image service; Hazards MapServer layers 3–8, 11, 12, 14, 15 | Current | 2026-11-03 | Free public download | Public |
 | Construction materials price index, mortgage rate, Honolulu house prices | FRED: WPUSI012011, MORTGAGE30US, ATNHPIUS46520Q | Through 2025 Q2 | 2026-10-22 | Public | Public |
+| feasim results by parcel, five scenarios (probability of development, apartment curve) | Team-created: exported by Sakura Takahashi from this repository's engine (`minor-fixes` at 15e0388), Nov. 27, 2026 | One run per scenario | 2026-11-27 | Team-created | Team-created |
+| Dwelling units by parcel, 2024 (existing units, for net new units) | Hawaiʻi Statewide GIS, HI_Parcels_Bedrooms_Bathrooms_Units | TMKs as of May 2024 | 2026-10-21 | Public | Public |
 | Census building permits and population, Arizona, Oregon and Hawaiʻi counties; Arizona and Oregon parcel records (mainland comparison only) | Census Building Permits Survey; Census population estimates; Maricopa County, Oregon Metro RLIS, Jackson, Lane, Josephine and Klamath county GIS | 2005–2025 | 2026-10-22 | Public | Public |
 
 Categories:

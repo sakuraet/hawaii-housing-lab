@@ -53,6 +53,30 @@ Owner-occupied houses are identified by the homeowner property-tax exemption, wh
 
 The full curves are in `pdev_table.csv`, and the simulator reads `pdev_params.json`.
 
+### Apartment and business-zoned parcels (Honolulu)
+
+The simulator's parcels are mostly in apartment, mixed-use and business districts, where the single-family curves don't apply. Applied to feasim's Honolulu parcels, the house curve gives about 92,000 homes in five years, against 800–5,800 permitted in any five-year stretch since 2005. So these parcels get their own curve, fitted on feasim's own numbers:
+
+- **Profit ratio:** feasim's value ÷ (feasim's cost without land + the parcel's assessed land and building value), for each of feasim's 11,268 Honolulu parcels in tax years 2017–2025.
+- **Outcome:** a permit for a new building of five or more units that year. There were 42, with 6,534 units.
+- **Result:** the chance rises with profit (slope 3.3, 90% range 1.7 to 5.8, about half the house curve's) and is about three times higher in urban Honolulu (TMK zone 2). No project went to a lot with a profit ratio below 0.85.
+
+Five-year results, feasim's Honolulu parcels (expected units = chance × net new units):
+
+| Scenario | Units in five years | 90% range | Change from its baseline |
+|---|---|---|---|
+| Baseline | 3,300 | 1,900–5,100 | |
+| Parking (0.5 stalls per unit) | 5,000 | 2,400–8,700 | ×1.51 (1.30–1.82) |
+| Fees cut 50% | 3,600 | 2,000–5,600 | ×1.07 (1.04–1.13) |
+| $50,000 fee per unit | 2,700 | 1,500–3,900 | |
+| $25,000 fee per unit | 3,200 | 1,900–4,800 | ×1.19 (1.09–1.35) vs $50,000 |
+| TOD districts, current rules | 1,500 | 800–2,300 | |
+| TOD districts, full approval | 4,200 | 1,900–7,600 | ×2.89 (2.48–3.38) |
+
+The ranges come from the uncertainty in the fitted curve. The baseline is in line with history: permits for 5+ unit buildings on these parcels ran 3,600 per five years on average since 2005 and 5,200 since 2017.
+
+How far to trust it. Across all nine years, the curve predicts total units within 9%, and it beats a flat rate on held-out groups of parcels. It does **not** predict timing: fitted on 2017–2021, it expects 8 projects in 2022–2025, and there were 27. Apartment permits come in bursts that profit at the time doesn't explain. Five-year totals on these parcels have ranged from 800 to 5,800 units since 2005. Treat the baseline as a wide range, and lean on the change from baseline, which depends on the profit slope rather than on the timing of the cycle.
+
 Expected new homes for any set of parcels = the sum over parcels of (probability of development) × (net new units). The model estimates totals. It does not predict which individual parcels will be built.
 
 Observed rates on Oʻahu from the first version (2022 roll, permits to mid-2025), grouped by profit and before any curve fitting, are shown below. The vacant-lot bars come from the smaller permit-matched sample and are noisy (wide intervals); the vacant-lot curves above use the larger assessment-roll sample from all three counties.
@@ -95,7 +119,7 @@ Rejected:
 
 ## Limitations
 
-- Apartment and commercial zones. Even with nine years of assessments, too few apartment buildings went up on Oʻahu's privately held apartment and business-zoned lots to fit a profit curve: 29 buildings of five or more units in 2017–2025. The raw rates are low: about 1.2% of vacant or parking lots in five years, and well under 0.5% of lots with buildings. They swing by a factor of three between 2017–2021 and 2022–2025. The simulator's parcels are mostly in these zones, and its transit-oriented development, parking-reduction and fee-reduction scenarios currently apply the single-family curves to them. That is an assumption, not a measurement, and the single-family curves are likely high for these lots. Feasim's per-parcel profit for the same lots would let us test a profit slope on these 29 projects.
+- Apartment and business-zoned parcels have their own Honolulu curve (above). It gets the long-run level right but not the timing, so five-year totals there are uncertain by a factor of two or more. There is no apartment curve for the other counties yet.
 - Outcomes. House and 201H rates count building permits; vacant-lot rates count finished homes. The house curve can be converted to finished homes (× 0.73, above). The 201H rate has not been converted: buildings of 100 or more units took a median of 30 months from permit to completion, so fewer than 77% would be finished within five years.
 - The existing-house curve was fitted on profit ratios between about 0.6 and 1.15 (1st to 99th percentile). Values outside that range are extrapolation.
 - Accessory dwelling units (ADUs) are not modeled. After Honolulu began allowing ADUs (permits from 2016), annual ADU permits took about two years to reach a steady level.

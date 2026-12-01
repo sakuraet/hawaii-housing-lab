@@ -34,7 +34,7 @@ Replace every [bracketed prompt] with your content. Keep it concise; clarity bea
 | Share of feasible parcels that are built within five years | Measured curves: chance of a new building by profit level, parcel type and island (`pdev/pdev_params.json`) | Most parcels where a project pencils are not built in a given five years. Counting all of them would overstate production many times over | Honolulu permits matched to 2017–2025 assessments; Maui and Hawaiʻi County tax rolls; [pdev/README.md](../pdev/README.md) |
 | Profit is measured against each parcel's own assessed land and building value | Profit ratio = new project value ÷ (construction and soft costs + assessed land + assessed building) | An existing building is a cost of redevelopment, so a lot with a newer house needs more profit before it is replaced | County assessment rolls |
 | Construction cost changes over time | $150 per sq ft in late-2021 dollars, adjusted by the national construction materials price index | Without this, the model misses held-out years by 40–60%; with it, by 10–15% | FRED WPUSI012011 |
-| Apartment and commercial zones use the single-family curves | Borrowed, not measured | Only 29 privately held apartment or business-zoned lots on Oʻahu got a 5+ unit building in 2017–2025, too few to fit a curve. Their raw rates are lower than the single-family curves, so this likely overstates production in these zones | [pdev/README.md](../pdev/README.md#limitations) |
+| Apartment and business-zoned parcels in Honolulu have their own curve | Chance of a 5+ unit building rises with feasim's profit ratio (assessed land and building as the cost of the site), about 3 times higher in urban Honolulu | Fitted on 42 projects on feasim's 11,268 Honolulu parcels, 2017–2025. Matches long-run unit totals but not year-to-year timing | [pdev/README.md](../pdev/README.md#apartment-and-business-zoned-parcels-honolulu) |
 | When a home counts as built | House and 201H rates: permit issued. Vacant lots: finished home on the tax roll. Houses convert to finished at × 0.73 | [Q1] open; the team leans toward finished homes | Honolulu permit close-out dates, 2013–2019 |
 | Market conditions over the five years | Base estimate × 1.0, range 0.88–1.25 | Low end: weakest five-year stretch in 2017–2025 relative to the model. High end: 90th percentile of five-year stretches of Oʻahu rebuilding since 2005 | [pdev/README.md](../pdev/README.md#validation) |
 
@@ -74,7 +74,7 @@ Each scenario is defined in `src/scenarios/scenarios.ts`. The design and open de
 
 [What does the tool get wrong or handle poorly? Where should users be cautious? Honesty here is rewarded, not penalized.]
 
-- **Probability of development in apartment zones is borrowed.** The curves were measured on single-family lots. Apartment and business-zoned lots get the same curves until enough apartment projects can be measured against feasim's profit numbers.
+- **Apartment-zone timing is not predictable.** The Honolulu apartment curve gets the long-run level about right but missed when projects came: fitted on 2017–2021, it expected 8 projects in 2022–2025, and there were 27. Five-year totals on these parcels have ranged from 800 to 5,800 units since 2005, so scenario results are best read as changes from the baseline. There is no apartment curve outside Honolulu yet.
 - **Single years are uncertain.** The house curve predicts four-year totals within 10–15% on held-out years, but a single year can be off by 25% or more.
 - **Kauaʻi is estimated, not measured,** because the county publishes no assessed values.
 
@@ -82,7 +82,8 @@ Each scenario is defined in `src/scenarios/scenarios.ts`. The design and open de
 
 [Which inputs move the results the most? Show what happens when key assumptions change. Ranges and sensitivity analysis are preferred over single-point claims.]
 
-- **Market conditions:** five-year totals range from 0.88 to 1.25 times the base estimate.
+- **Market conditions:** five-year totals for houses and vacant lots range from 0.88 to 1.25 times the base estimate.
+- **Apartment zones (Honolulu, five years):** baseline about 3,300 units (90% range 1,900–5,100). Parking at 0.5 stalls per unit: ×1.51 (1.30–1.82). Fees cut 50%: ×1.07 (1.04–1.13). Fees from $50,000 to $25,000 per unit: ×1.19 (1.09–1.35). TOD at full approval on TOD-district parcels: ×2.89 (2.48–3.38).
 - **Definition of built:** counting finished homes instead of permits lowers the house rates to 0.73 times.
 - **Profit:** a lot with a rented house at break-even has about a 1.8% chance of a new-home permit within five years; at a 20% profit, about 5.4%. Vacant Oʻahu lots go from about 11% to 15%.
 
