@@ -160,7 +160,7 @@ export function ScenarioSummaryOverlay({
           times its units (probability of development) */}
       <div
         className="mt-3 rounded-lg bg-brand-50 px-3 py-2"
-        title="Expected homes finished in five years: each parcel's chance of being built, from how profitable the project is (Patrick Spence's probability-of-development curves, calibrated to Oʻahu's apartment-zone build rate), times its units. The range is weak to strong market conditions."
+        title="Expected homes finished in five years: each parcel's chance of being built, from how profitable the project is, times the homes a project there builds. The curve follows Patrick Spence's probability-of-development method, fitted on Honolulu's apartment permits 2017-2025. The range is weak to strong market conditions."
       >
         <div className="flex items-baseline justify-between gap-2">
           <div className="flex items-baseline gap-2">
