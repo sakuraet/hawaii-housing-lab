@@ -214,22 +214,276 @@ Engine changes:
 
 ### 4. Transit-oriented density
 
+The transit stops, parcel distances and benchmark rule are Phillip Lee's work.
+
 - **Major transit stop:** a rail station, or a bus stop with service every
   15 minutes or better at peak. Only Oʻahu has rail; on the neighbor islands
   the few frequent bus corridors qualify, so the scenario adds little there,
   which is itself a finding.
-- **Threshold:** ½ mile (about a 10-minute walk), the usual walkshed;
-  ¼ mile is a sensitivity case.
-- **Within it:** height × 1.5 (at least 65 ft), FAR or density × 2 (density
-  limit lifted where the code sets units per acre), parking minimum 0 with
-  the market ratio as above. Applies to zones already allowing multi-family.
-  Single-family zones near stops are left out while missing middle is set
-  aside.
+- **Where the bus test comes from:** one route every 15 minutes or better at
+  peak matches California's "high-quality transit corridor" (Cal. Pub. Res.
+  Code § 21155(b): fixed-route bus service at intervals no longer than 15
+  minutes in peak commute hours). California's "major transit stop" is
+  different: a rail or bus rapid transit station, or the intersection of two
+  or more major bus routes each running every 20 minutes or better in both the
+  morning and afternoon peaks (§ 21064.3(c); 20 minutes since 2025, 15
+  before). The definition was built on these two statutes (Phillip Lee,
+  2026-11-30). This rule counts only the weekday morning peak (7:00 to
+  8:59 AM), by choice, where both statutes also count the afternoon peak;
+  and the all-routes
+  rule (adding every route at a stop) follows neither statute: no
+  neighbor-island hub would qualify under § 21064.3(c). The statute text was
+  read from california.public.law on 2026-11-30 and is still to be checked
+  against the official code
+  ([§ 21064.3](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PRC&sectionNum=21064.3),
+  [§ 21155](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PRC&sectionNum=21155)).
+- **Threshold:** ½ mile, the distance the Federal Transit Administration
+  treats as a transit stop's walking catchment, about a 15-minute walk at
+  2 mph ([Final Policy Statement on the Eligibility of Pedestrian and Bicycle
+  Improvements, 76 FR 52046, Aug. 19, 2011](https://www.federalregister.gov/documents/2011/08/19/2011-21273/final-policy-statement-on-the-eligibility-of-pedestrian-and-bicycle-improvements-under-federal)).
+  California uses the same distance for parking near major transit stops
+  (AB 2097, Gov. Code § 65863.2). ¼ mile is a sensitivity case.
+- **Within it:** height × 1.5 (at least 65 ft), FAR × 2 and a lot-area-per-unit
+  density cap × 2, parking minimum 0 with the market ratio as above. Applies
+  to zones already allowing multi-family. Single-family zones near stops are
+  left out while missing middle is set aside.
+- **Where the multipliers come from.** They are the team's assumption,
+  chosen to fall within other states' TOD laws, mostly California's and
+  Washington's (Phillip Lee, 2026-11-30):
+  - *Height × 1.5:* one rule that works everywhere in Hawaiʻi. Honolulu's own
+    TOD districts allow 2 to 3 times the zoned height.
+  - *65 ft minimum:* California SB 79 (Stats. 2025, ch. 512; Gov. Code
+    §§ 65912.155–65912.162; in effect July 1, 2026), which sets the minimum height,
+    density and FAR a city must allow near transit. 65 ft is its middle
+    height:
 
-On Oʻahu, Honolulu's actual TOD pathway runs on the same parcels as a policy
-variant for comparison.
+    | Location | Height | Density | FAR |
+    | --- | --- | --- | --- |
+    | Tier 1, within ¼ mile | 75 ft | 120 homes/acre | 3.5 |
+    | Tier 1, ¼–½ mile (cities of 35,000+) | 65 ft | 100 homes/acre | 3.0 |
+    | Tier 2, within ¼ mile | 65 ft | 100 homes/acre | 3.0 |
+    | Tier 2, ¼–½ mile (cities of 35,000+) | 55 ft | 80 homes/acre | 2.5 |
+    | Within 200 ft of a station | +20 ft | +40 homes/acre | +1.0 |
 
-Parcel data needs a distance to the nearest major stop.
+  - *FAR × 2:* Washington's 3SHB 1491 (Laws of 2025, ch. 267, effective
+    July 27, 2025) makes cities allow an average FAR of at least 3.5 within
+    ½ mile of rail and 2.5 within ¼ mile of bus rapid transit (3.0 where a
+    city exempts some bus areas). Honolulu's apartment zones are around 1
+    to 2, so doubling lands near Washington's range.
+  - *Density × 2:* so the extra height and FAR become more homes where the
+    code caps units by lot area.
+
+  The figures were checked against ABAG's SB 79 summary ([April 2026](https://abag.ca.gov/sites/default/files/documents/2026-04/SB79-Summary-040826.pdf))
+  and the Washington House's [final bill report on 3SHB 1491](https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bill%20Reports/House/1491-S3%20HBR%20FBR%2025.pdf);
+  the within-200-ft row is 95 ft, 160 homes/acre and FAR 4.5 at Tier 1 stops
+  and 85 ft, 140 and 4.0 at Tier 2. These are the agencies' summaries of the
+  enacted bills; the statutes themselves are Gov. Code §§ 65912.155–65912.162
+  (California) and chapter 267, Laws of 2025 (Washington).
+
+In the TOD scenario, Honolulu runs only the city's own TOD rules (PD-T and
+IPD-T); the benchmark applies to the other counties (see below). On Oʻahu
+the benchmark runs only when asked (`--honolulu-tod benchmark`), for testing
+locally.
+
+Parcel data needs a distance to the nearest major stop. This is in place for
+rail and bus:
+
+- `src/scenarios/transit.ts` holds the 21 Skyline stations with their
+  segments and opening dates. Which count follows the horizon: 13 are open
+  today, 19 by 2031, and the last two have no date.
+- `src/scenarios/gtfs.ts` finds frequent bus stops in a GTFS feed;
+  `scripts/bus-stops.mjs` runs it on TheBus, Maui Bus and Kauaʻi Bus, and
+  adds Hele-On's stops counted from its 2026 PDF timetables
+  (`scripts/heleon-timetables.py`, `scripts/inputs/heleon_peak_stops.csv`).
+  On a weekday (2026-11-18), 372 Oʻahu stops have one route every 15 minutes
+  or better in the 7–9 AM peak; Maui, Kauaʻi and Hawaiʻi County have none.
+  Counting all routes together (the sensitivity rule), Oʻahu has 826, Maui 5,
+  Kauaʻi 3 and Hawaiʻi County 1 (Moʻoheau Bus Terminal in Hilo), all transit
+  hubs where hourly routes meet. (Hele-On's 2024 GTFS feed gave Hawaiʻi
+  County 8.)
+- `scripts/transit-distances.mjs` fills `transit_distance_mi` from the
+  statewide parcel layer: 51,200 Oʻahu parcels lie within ½ mile of a major
+  stop under the main rule, 7,233 of them within ½ mile of a station
+  (2,053 within ¼ mile).
+  Under the all-routes rule the count is 92,762 on Oʻahu (over half its
+  171,953 parcels), 1,303 on Maui, 1,256 on Kauaʻi and 603 in Hilo.
+  `--centroids data/parcel_centroids.csv` reads the parcels' centroids from
+  the downloaded parcel layer instead of the State's map service.
+
+So the TOD scenario adds next to nothing on the neighbor islands under the
+main rule, as expected.
+
+**The TOD scenario in statewide runs** (`runParcel`,
+`scripts/run-parcels.mjs --scenario tod`) matches the map:
+
+- **Honolulu** runs only the city's own rules. A parcel in a TOD special
+  district runs the TOD pathway at full approval; its district fields
+  (`tod_regime`, `station_area`, `tod_precinct`, `slu_urban`,
+  `tod_map_bonus_height`) are joined by TMK from the Oʻahu TOD parcel file
+  (`web/public/data/parcels-tod.json`, `--tod-districts`), whose TMKs lack the
+  county digit. District parcels on industrial land run too, since IPD-T
+  allows housing there. Every other Honolulu parcel keeps its baseline
+  result; no transit distance applies on Oʻahu.
+- **Maui, Hawaiʻi and Kauaʻi** run the benchmark rule (`src/scenarios/tod.ts`)
+  on a parcel within the threshold of a major stop, on a zone that allows
+  multi-family housing: its baseline pathway with the benchmark envelope
+  (`todBenchmarkLevers`): height × 1.5 (at least 65 ft), FAR × 2, a
+  lot-area-per-unit cap × 2, parking at the market ratio. Their stops are
+  each county's transit hub (below) and its all-routes bus stops
+  (`todScenarioStops`), so the parcel table's distances come from
+  `transit-distances.mjs --bus-rule scenario`; a parcel within ½ mile of
+  either kind gets the benchmark.
+
+**The neighbor islands' TOD areas.** Hawaiʻi law now defines where TOD
+goes. Act 159 (SLH 2025, HB 1409, approved June 3, 2025; HRS § 226-63(d))
+defines a county-designated TOD area as "a geographic area designated by a
+county for transit-oriented development by an adopted ordinance, plan, or
+resolution" that "generally consists of lands within a one-half-mile radius
+of a transit hub or transit station"; there is no bus-frequency test. The
+same Act calls a TOD area with an allowed FAR of at least 4.0 (6.0 within ½
+mile of a mass transit station, 7.0 within ¼ mile) and ministerial permits
+"transit-supportive density", the standard for State incentives.
+
+No county has delineated its TOD areas yet: the TOD Council's working group
+was consulting the counties through May 2026, with a report-out planned for
+July 17, 2026 (2025 TOD Council annual report, § 2.6.2). So the scenario
+takes ½ mile around each county's open transit hub that the State TOD
+Strategic Plan's project list names as a TOD area (TOD Council materials,
+July 17, 2026, Appendix A), listed in `NEIGHBOR_ISLAND_HUBS`
+(`src/scenarios/transit.ts`):
+
+| County | Hub | State plan projects | Location |
+| --- | --- | --- | --- |
+| Maui | Central Maui Transit Hub, Kahului (opened November 2024) | M-02, M-03 | Maui Bus stop "Kahului Transit Center" |
+| Kauaʻi | Eiwa Street Transit Center, Līhuʻe | K-17, K-18 (Līhuʻe Town TOD Infill) | Kauaʻi Bus Eiwa Street stops |
+| Hawaiʻi | Moʻoheau Bus Terminal, Hilo | H-03 to H-17 (Hilo TOD projects) | 329 Kamehameha Ave (Census geocoder) |
+
+The planned Kona, Keaʻau and Pāhoa hubs (H-09, H-01, H-02) have no site yet,
+so they are left out; West Maui and South Maui have corridor plans but no
+hub. When the counties adopt TOD area maps, they should replace these
+circles.
+
+**The State's TOD Pilot Areas.** OPSD's TOD infrastructure financing study
+(HR&A Advisors, 2022–2024) has one pilot area per county, chosen by the
+counties; its Deliverable 1 (November 2022) maps them. The scenario adds all
+three neighbor-island areas (`src/scenarios/tod-areas.ts`):
+
+| County | Pilot area | How the study defines it | In the model |
+| --- | --- | --- | --- |
+| Maui | Kaʻahumanu Avenue Community Corridor | 2.5 miles along Main Street and Kaʻahumanu Avenue, South High Street to Hāna Highway, and the land within ½ mile (Figure 3, 2,029 acres) | ½ mile from the line `KAAHUMANU_CORRIDOR`, traced along Maui Bus's route shapes on the avenue (2.56 miles) |
+| Kauaʻi | Līhuʻe Town Core | 195 acres around the Līhuʻe Civic Center and the Eiwa Street Transit Center, with arms up Kūhiō Highway and down Rice Street (Figure 5) | the outline `LIHUE_TOWN_CORE`, traced from Figure 5 and placed by the transit center and the scale bar (190 acres); a parcel whose point is inside is in |
+| Hawaiʻi | Ane Keohokalole Highway Corridor, Kailua-Kona | "the 2.9-mile Ane Keohokalole Highway ... from Palani Road to Hina Lani Street"; the map shades 13,090 acres from the Kona airport to Kailua-Kona (Figure 7) | ½ mile from the highway, as for Maui's corridor, rather than the 13,090-acre region, which is not a walkable TOD area; the line `ANE_KEOHOKALOLE_CORRIDOR` is the highway in TIGER/Line 2024 roads (3.0 miles) |
+
+The study gives the areas as maps only, so both shapes are approximate (tens
+of metres); the corridor's buffer and the traced outline come within 10% of
+the study's acreage.
+
+The scenario adds the all-routes stops to the hubs: a parcel within ½ mile
+of a hub or of a stop where all routes together run every 15 minutes at the
+morning peak gets the benchmark, as does one in a pilot area. The hubs follow Hawaiʻi law; the all-routes
+stops follow the team's transit test (Phillip Lee) and reach the busy stops
+away from the hubs: Piʻilani Village, the Kahului shopping center stops and
+Māʻalaea Harbor on Maui, and Kukui Grove, Kūhiō Medical Center and Kauaʻi
+Community College on Kauaʻi. In Hilo, Moʻoheau is both.
+
+Each run records which rule applied (`tod_rule`). `--tod-threshold 0.25` runs
+the sensitivity case. `--honolulu-tod benchmark` runs the benchmark on every
+Oʻahu parcel near a stop instead, districts included; it is only for
+comparing the two rules when testing locally.
+
+Statewide run (2026-12-01), on `data/parcels_statewide_scenario_tod.csv`:
+
+| County | Parcels under a TOD rule | Units, baseline → TOD | Strong parcels |
+| --- | --- | --- | --- |
+| Honolulu (city's rules) | 2,801 district parcels | 1,615,900 → 2,298,853 (+682,953) | 1,944 → 2,608 |
+| Hawaiʻi (benchmark: Hilo hub, Ane Keohokalole corridor) | 557 | 157,439 → 180,772 (+23,333) | 301 → 483 |
+| Maui (benchmark: Kaʻahumanu corridor, Kahului hub, all-routes stops) | 165 | 328,642 → 393,054 (+64,412) | 504 → 515 |
+| Kauaʻi (benchmark: Līhuʻe Town Core, Līhuʻe hub, all-routes stops) | 1,614 | 43,700 → 51,134 (+7,434) | 0 → 0 |
+
+Without the pilot areas, Maui reaches 97 parcels (+51,486 units), Kauaʻi
+1,607 (+7,315) and Hawaiʻi County 524 (+10,773, all in Hilo); with the hubs
+alone, Maui 53 (+33,330) and Kauaʻi 878 (+2,929). The Kona corridor adds 33
+parcels, +12,560 units. Most of the Līhuʻe Town Core already lies within
+½ mile of the Eiwa Street hub; the Kaʻahumanu corridor adds Wailuku.
+
+No neighbor-island parcel gets fewer units. On Oʻahu, 661 district parcels
+get fewer units under the city's TOD rules than under the baseline (for
+example IPD-T lots that cannot get approval, which lose the baseline's
+open-space bonus); that comes from the TOD pathway, not the transit data.
+
+The neighbor-island totals equal the map's. Honolulu's differ from the map's
+(+804,931 units on its files): the statewide table takes lot sizes from the
+public parcel layer, which differ by more than 1% on 861 of the district
+parcels, and 4 district parcels are not in it; the map uses UHERO's Oʻahu
+files.
+
+**Two density options outside Honolulu** (`TodDensity` in
+`src/scenarios/tod.ts`; the dashboard's TOD Density control,
+`run-parcels.mjs --tod-density`):
+
+- *FAR & density × 2* (default): the team's benchmark above.
+- *FAR 4.0 (Act 159)*: Hawaiʻi's "transit-supportive density", development
+  standards that allow an FAR of at least 4.0 in a county-designated TOD
+  area (Act 159, SLH 2025; HRS § 226-63(d)). The FAR becomes 4.0, or today's
+  where that is higher, and the unit cap gives way to it, so a zone that
+  caps units by lot area (every Hawaiʻi County and Kauaʻi zone here) builds
+  whatever FAR 4.0 holds. Act 159's higher figures near mass transit
+  stations (6.0 and 7.0) do not apply off Oʻahu.
+
+Height × 1.5 (at least 65 ft) and parking at 0.5 per unit are the same in
+both. The two differ most where zones cap units rather than FAR. On Maui,
+whose zones near the hubs set an FAR (B-2 2.0, A-2 0.9, B-3 4.0), FAR 4.0 is
+the same as × 2 for B-2 and gives less than × 2 on the 13 B-3 lots.
+
+Statewide (2026-12-01), each county's total units:
+
+| County | Baseline | FAR & density × 2 | FAR 4.0 (Act 159) |
+| --- | --- | --- | --- |
+| Maui | 328,642 | 393,054 (+64,412) | 375,795 (+47,153) |
+| Hawaiʻi | 157,439 | 180,772 (+23,333) | 382,025 (+224,586) |
+| Kauaʻi | 43,700 | 51,134 (+7,434) | 179,561 (+135,861) |
+
+Strong parcels barely move between the two (Hawaiʻi 483 and 485, Maui 515
+and 515, Kauaʻi none): the extra capacity is mostly on lots that do not
+pencil either way. No parcel gets fewer units than its baseline under
+either option.
+
+**In the web map** the TOD scenario differs by county:
+
+- **Honolulu** keeps the city's own TOD rules: PD-T and IPD-T at full
+  approval inside the TOD special districts, today's zoning everywhere else.
+  The benchmark is not applied on Oʻahu.
+- **Maui, Hawaiʻi and Kauaʻi** have no TOD code, so the benchmark applies
+  in the State's TOD Pilot Areas and within ½ mile of the county's transit
+  hub or an all-routes stop (above): 165 parcels on Maui, 557 in Hawaiʻi
+  County (Hilo and Kona) and 1,614 on Kauaʻi. `scripts/add-map-transit.mjs` adds each parcel's distance and hub
+  (`transit_distance_mi`, `transit_stop`) to the county's map file; the
+  dashboard gives those parcels `todBenchmarkLevers`, keeping a parking ratio
+  the user set and applying the height and FAR levers' changes to the
+  benchmark's limits. The parcel card names the hub.
+
+First run, on `parcels_statewide.csv` with `transit_distance_mi` filled
+(2026-11-27): 7,989 Oʻahu parcels take the benchmark at ½ mile (6,513 at
+¼ mile), mostly A-2, BMX-3, B-2 and A-1; none elsewhere. On those parcels the
+units the envelope holds roughly double (1.04 to 2.09 million; median parcel
+× 1.89), and 4,908 parcels move to a "strong" verdict. Two limits: every one
+of these parcels runs on the default land cost (no assessed values yet), and
+these are capacity and feasibility counts, not five-year production, which
+needs the take-up layer (`pdev/`).
+
+Rerun (2026-11-30), with the county yard fix and the current engine (rent
+aging 0.5%, the B-1/B-2 rule), and Hele-On's 2026 timetables:
+
+| Rule | County | Parcels reached | Units, baseline → TOD | Strong parcels, baseline → TOD |
+| --- | --- | --- | --- | --- |
+| Main | Oʻahu | 7,988 | 1,041,614 → 2,087,728 | 1,867 → 6,145 |
+| All routes | Oʻahu | 9,907 | 1,277,341 → 2,612,352 | 1,893 → 7,622 |
+| All routes | Hawaiʻi (Hilo) | 524 | 10,787 → 21,560 | 256 → 407 |
+| All routes | Kauaʻi | 1,184 | 6,037 → 12,074 | 0 → 0 |
+| All routes | Maui | 97 | 51,448 → 102,934 | 91 → 95 |
+
+No parcel gets fewer units under the benchmark. More parcels are strong at
+baseline than in the first run because of the lower rent aging.
 
 ### 5. ADUs (set aside for now)
 

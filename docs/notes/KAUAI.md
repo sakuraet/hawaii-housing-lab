@@ -66,7 +66,7 @@ The ones most likely to move results come first.
 - **Units are the lot over the land per unit,** at 43,560 sqft per acre over the district's units per acre (R-20: 2,178 sqft). A fraction of 65% or more counts as a whole unit; less is dropped (8-4.6(f)).
 - **No FAR.** None of these districts sets one, so the building fills the height, coverage and yard envelope up to the unit cap, building only the floor area the units need.
 - **Coverage counts buildings and pavement,** as the model's coverage does buildings and parking (8-4.3(d)(3), 8-6.3(g)).
-- **Side and rear yards at the full height.** They are 5 ft or half the building wall's height, whichever is greater (8-4.3(b)), taken at the most stories the height allows.
+- **Side and rear yards by the building's height.** They are 5 ft or half the building wall's height, whichever is greater (8-4.3(b)). The model tries each building height up to the limit, sizes the yards for it, and keeps the one with the most units, then the lowest hard cost, so a higher limit never costs units.
 - **Development without subdivision.** One building on an existing lot follows 8-4.3; the 50% coverage for multiple-family subdivision lots (8-4.4) does not apply.
 - **Commercial dwellings park like residential ones,** 2 stalls per unit; the CZO sets no dwelling parking in commercial districts.
 - **Tax class by use.** Kauaʻi taxes by actual use, not zoning (5A-6.4(a)), so a building of long-term rentals is Non-Owner-Occupied Residential.

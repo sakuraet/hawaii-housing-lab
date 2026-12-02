@@ -1,0 +1,2 @@
+id,agency,locality,stop_id,name,lat,lon,best_route,route_per_hour,combined_per_hour,frequent_route,frequent_combined,schedule_date,source
+heleon-100,heleon,hi-hawaii,100,Mo'oheau Bus Terminal (329 Kamehameha Ave),19.723846,-155.084822,11,1,4,false,true,2026-11-18,"Hele-On PDF timetables (routes 11, 101-104 effective 2026-02-01): weekday departures 7:00-7:59 = 5 (routes 11, 101, 102, 103, 104), 8:00-8:59 = 4; no route more than 1 an hour. Location: U.S. Census geocoder, 329 Kamehameha Ave, Hilo"

@@ -5,6 +5,8 @@
 // map data: each parcel's envelope plus where it is (ParcelRow), which
 // calcParcel accepts as a parcel.
 
+import type { LotUse } from "feasim-challenge";
+
 // the part of oahu the parcel is in
 export type Region = "south" | "east" | "north" | "central" | "west";
 
@@ -24,6 +26,15 @@ export interface ParcelRow {
   island?: string;
   address?: string;
   parking_exempt?: boolean;
+  /** the lot's existing use from its assessed building and land value
+   *  (scripts/add-map-existing-use.mjs), for the homes-in-five-years card;
+   *  absent where not known (Kauaʻi) */
+  existing_use?: LotUse;
+  // ── other counties' TOD scenario (scripts/add-map-transit.mjs) ──────────
+  /** miles to the nearest bus hub, where within ½ mile; absent = farther */
+  transit_distance_mi?: number;
+  /** that hub's name */
+  transit_stop?: string;
   // ── TOD pathway only ───────────────────────────────────────────────────
   /** absent = no transit permit available */
   tod_regime?: "pdt" | "ipdt";

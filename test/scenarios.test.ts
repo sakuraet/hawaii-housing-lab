@@ -38,7 +38,7 @@ describe("the scenarios", () => {
     for (const c of COUNTIES.slice(1)) expect(scenarioSetup("baseline", c).pathway).toBe("current");
   });
 
-  it("TOD runs Honolulu's TOD pathway; elsewhere it isn't defined yet and runs the baseline", () => {
+  it("TOD runs Honolulu's TOD pathway; elsewhere the baseline pathway, with the benchmark near a major stop", () => {
     expect(scenarioSetup("tod", "hi-honolulu")).toMatchObject({
       pathway: "tod",
       tod_tier: SCENARIO_TOD_TIER,
@@ -47,7 +47,8 @@ describe("the scenarios", () => {
     expect(SCENARIO_TOD_TIER).toBe("with_benefits");
     for (const c of COUNTIES.slice(1)) {
       const s = scenarioSetup("tod", c);
-      expect(s.available).toBe(false);
+      expect(s.available).toBe(true);
+      expect(s.tod_benchmark).toBe(true);
       expect(s.pathway).toBe("current");
       expect(s.levers).toEqual({});
       expect(s.tod_tier).toBeUndefined();
@@ -217,9 +218,24 @@ describe("the parcel runner with a scenario", () => {
     expect(at(0.6)).toBeGreaterThan(at(1));
   });
 
-  it("TOD: parcels outside a TOD district (all of the table, for now) keep the baseline", () => {
+  it("TOD: parcels outside a TOD district and away from a major stop keep the baseline", () => {
+    // no transit distance: no district (none in the table yet), no benchmark
+    const far = parcels.map(({ transit_distance_mi: _, ...p }) => p);
+    const tod = runParcels(far, { scenario: "tod" });
+    expect(summarizeRuns(tod)).toEqual(summarizeRuns(runParcels(far)));
+  });
+
+  it("TOD: parcels near a major stop get the benchmark rule outside Honolulu, and never fewer units", () => {
     const tod = runParcels(parcels, { scenario: "tod" });
-    expect(summarizeRuns(tod)).toEqual(summarizeRuns(base));
+    tod.forEach((r, i) => {
+      const b = base[i];
+      if (r.status !== "run" || !r.output || !b.output) return;
+      // Honolulu keeps the city's own rules: no transit distance applies
+      const nearby = parcels[i].locality !== "hi-honolulu" && (parcels[i].transit_distance_mi ?? Infinity) <= 0.5;
+      expect(r.tod_rule).toBe(nearby ? "benchmark" : "none");
+      if (nearby) expect(r.output.max_units).toBeGreaterThanOrEqual(b.output.max_units);
+      else expect(r.output).toEqual(b.output);
+    });
   });
 
   it("a lever set for the run still wins over the scenario's", () => {

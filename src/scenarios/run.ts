@@ -6,9 +6,22 @@ import type { ParcelOutput, SliderInputs } from "../calculations";
 import { zoneKey } from "../core/zoning";
 import { overallLevel, type Level } from "../feasibility";
 import { getLocality } from "../localities";
-import { calcParcel } from "../parcels";
+import { calcParcel, type Parcel } from "../parcels";
 import { landCostPerSqft, toParcel, type LandBasis, type StatewideParcel } from "./parcels";
 import { baselinePathway, feeSourceLevers, scenarioSetup, type FeeSource, type ScenarioId } from "./scenarios";
+import { benchmarkEligible, todBenchmarkLevers, TOD_BENCHMARK, type TodBenchmarkRule, type TodDensity } from "./tod";
+
+/** which TOD rule a parcel ran under: Honolulu's TOD pathway (a parcel in
+ *  one of its special districts), the benchmark (near a major stop), or
+ *  neither (the baseline) */
+export type TodRuleApplied = "honolulu" | "benchmark" | "none";
+
+/** a parcel's TOD special district fields (Honolulu's TOD pathway), from the
+ *  Oʻahu TOD parcel file (web/public/data/parcels-tod.json) */
+export type TodDistrictFields = Pick<
+  Parcel,
+  "tod_regime" | "station_area" | "tod_precinct" | "slu_urban" | "tod_map_bonus_height"
+>;
 
 /** run: the engine ran; not_modeled: the zone has no rules in the county's
  *  config, or does not allow multi-family housing; error: the engine
@@ -31,6 +44,8 @@ export interface ParcelRun {
   output?: ParcelOutput;
   /** the feasibility verdict on the output */
   level?: Level;
+  /** TOD scenario only: which rule the parcel ran under */
+  tod_rule?: TodRuleApplied;
 }
 
 export interface RunOptions {
@@ -43,6 +58,23 @@ export interface RunOptions {
   levers?: Partial<SliderInputs>;
   /** which assessed values make the land cost; default "land" */
   land_basis?: LandBasis;
+  /** TOD scenario: the benchmark rule's settings (threshold, multipliers);
+   *  default TOD_BENCHMARK */
+  tod_benchmark?: TodBenchmarkRule;
+  /** TOD scenario outside Honolulu: how density rises, the team's benchmark
+   *  (FAR and density × 2, default) or Act 159's FAR 4.0 */
+  tod_density?: TodDensity;
+  /** TOD scenario in Honolulu: "districts" (default) runs only the city's own
+   *  rules, its TOD pathway on parcels in its special districts, and the
+   *  baseline everywhere else; no transit distance applies on Oʻahu.
+   *  "benchmark" instead runs the benchmark on every Oʻahu parcel near a major
+   *  stop, districts included, only to compare the two rules when testing
+   *  locally */
+  honolulu_tod?: "districts" | "benchmark";
+  /** TOD scenario: Honolulu's TOD special district parcels by TMK; without
+   *  them no Honolulu parcel is in a district, and TOD matches the baseline
+   *  there */
+  tod_districts?: ReadonlyMap<string, TodDistrictFields>;
 }
 
 /** one parcel under a scenario (the baseline unless one is given) */
@@ -60,20 +92,34 @@ export function runParcel(p: StatewideParcel, opts: RunOptions = {}): ParcelRun 
   };
   const zone = loc.rules.zones[zone_class];
   if (!zone) return { ...run, status: "not_modeled", reason: `no rules for zone "${p.zone_class}"` };
-  if (!zone.residential_permitted)
+  const setup = scenarioSetup(opts.scenario ?? "baseline", p.locality);
+  // Honolulu's TOD rules reach only parcels in a TOD special district, and
+  // there they decide where housing is allowed (IPD-T allows it on
+  // industrial land); every other Honolulu parcel keeps the baseline
+  const hnlMode = opts.honolulu_tod ?? "districts";
+  const district = setup.pathway === "tod" ? opts.tod_districts?.get(p.tmk) : undefined;
+  const cityTod = !!district?.tod_regime && hnlMode === "districts";
+  if (!zone.residential_permitted && !cityTod)
     return { ...run, status: "not_modeled", reason: `multi-family housing is not permitted in ${zone_class}` };
   try {
-    const setup = scenarioSetup(opts.scenario ?? "baseline", p.locality);
     const set = { ...feeSourceLevers(opts.fee_source ?? "county"), ...setup.levers, ...opts.levers };
     const levers = land_cost === undefined ? set : { ...set, land_cost };
-    const parcel = { ...toParcel(p), zone_class };
-    // Honolulu's TOD rules only reach parcels in a TOD special district; the
-    // rest keep the baseline (the parcel table has no district yet, so for now
-    // every parcel does)
-    const pathway =
-      setup.pathway === "tod" && !parcel.tod_regime ? baselinePathway(p.locality) : setup.pathway;
-    const output = calcParcel(pathway, parcel, levers, pathway === "tod" ? { tier: setup.tod_tier } : {});
-    return { ...run, output, level: overallLevel(output) };
+    const parcel = { ...toParcel(p), zone_class, ...(cityTod && district) };
+    const pathway = setup.pathway === "tod" && !cityTod ? baselinePathway(p.locality) : setup.pathway;
+    const rule = opts.tod_benchmark ?? TOD_BENCHMARK;
+    // the benchmark near a major stop: in the other counties, where the
+    // scenario sets it; on Oʻahu only when asked, to compare the two rules
+    const benchmarkHere =
+      p.locality === "hi-honolulu" ? setup.pathway === "tod" && hnlMode === "benchmark" : !!setup.tod_benchmark;
+    const benchmark = !cityTod && benchmarkHere && benchmarkEligible(p.transit_distance_mi, rule);
+    // the benchmark sets the envelope; levers the caller set still win
+    const all = benchmark
+      ? { ...levers, ...todBenchmarkLevers(pathway, parcel, rule, opts.tod_density), ...opts.levers }
+      : levers;
+    const output = calcParcel(pathway, parcel, all, pathway === "tod" ? { tier: setup.tod_tier } : {});
+    const tod_rule: TodRuleApplied | undefined =
+      opts.scenario === "tod" ? (cityTod ? "honolulu" : benchmark ? "benchmark" : "none") : undefined;
+    return { ...run, output, level: overallLevel(output), ...(tod_rule && { tod_rule }) };
   } catch (e) {
     return { ...run, status: "error", reason: e instanceof Error ? e.message : String(e) };
   }

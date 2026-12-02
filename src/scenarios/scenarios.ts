@@ -21,6 +21,10 @@ export interface ScenarioSetup {
   levers: Partial<SliderInputs>;
   /** TOD only: the permit tier it starts at */
   tod_tier?: TodTier;
+  /** TOD only: parcels near a major stop that the pathway's own TOD rules
+   *  don't reach get the benchmark rule (src/scenarios/tod.ts) in statewide
+   *  runs */
+  tod_benchmark?: boolean;
   /** false: not defined for this county yet, so it runs the baseline */
   available: boolean;
   /** why it isn't available, or what is still a draft */
@@ -83,21 +87,27 @@ export const SCENARIOS: readonly Scenario[] = [
     id: "tod",
     label: "TOD",
     description:
-      "More height and density near frequent transit. In Honolulu, the city's TOD rules around rail stations, at full approval (PD-T and IPD-T).",
+      "More height and density near transit. In Honolulu, the city's TOD rules around rail stations, at full approval (PD-T and IPD-T). Elsewhere, a benchmark rule in the State's TOD Pilot Areas and around each county's transit hub and busiest bus stops.",
     setup: (locality) =>
       isHonolulu(locality)
         ? {
             pathway: "tod",
             levers: {},
             tod_tier: SCENARIO_TOD_TIER,
+            // Oʻahu keeps the city's own rules; no transit distance applies
+            tod_benchmark: false,
             available: true,
             note: "Approval needs a 20,000 sq ft lot; smaller lots keep their zoning, which bars most housing on industrial land. Community benefits are not priced.",
           }
         : {
             pathway: baselinePathway(locality),
             levers: {},
-            available: false,
-            note: "Needs each parcel's distance to a frequent bus stop; runs the baseline until then.",
+            tod_benchmark: true,
+            // the map's parcels carry their distance to the nearest of the
+            // county's transit hub and its all-routes stops
+            // (todScenarioStops; scripts/add-map-transit.mjs)
+            available: true,
+            note: "In the State's TOD Pilot Areas (Kaʻahumanu Avenue on Maui, Līhuʻe Town Core on Kauaʻi, Ane Keohokalole Highway in Kona), within ½ mile of the county's transit hub (Kahului, Līhuʻe or Hilo), the area Act 159 (2025) has counties designate for TOD, or within ½ mile of a bus stop where all routes together come every 15 minutes at the morning peak: height × 1.5 (at least 65 ft), density × 2 and 0.5 parking stalls per unit. The multipliers are the team's benchmark, not county law; other parcels keep today's zoning.",
           },
   },
   {
