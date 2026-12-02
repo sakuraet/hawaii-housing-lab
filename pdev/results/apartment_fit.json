@@ -1,0 +1,90 @@
+{
+ "coef": [
+  -8.683,
+  3.317,
+  1.136
+ ],
+ "halves": [
+  [
+   "2017-21 -> 2022-25",
+   {
+    "obs_proj": 27,
+    "pred_proj": 8.2,
+    "obs_units": 3887,
+    "pred_units_max": 1377,
+    "pred_units_net": 1330
+   }
+  ],
+  [
+   "2022-25 -> 2017-21",
+   {
+    "obs_proj": 15,
+    "pred_proj": 53.1,
+    "obs_units": 2647,
+    "pred_units_max": 7651,
+    "pred_units_net": 7437
+   }
+  ]
+ ],
+ "zones": [
+  [
+   "1",
+   {
+    "obs_proj": 3,
+    "pred_proj": 1.5,
+    "obs_units": 431,
+    "pred_units_max": 326,
+    "pred_units_net": 313
+   }
+  ],
+  [
+   "3",
+   {
+    "obs_proj": 0,
+    "pred_proj": 0.9,
+    "obs_units": 0,
+    "pred_units_max": 164,
+    "pred_units_net": 155
+   }
+  ],
+  [
+   "4",
+   {
+    "obs_proj": 1,
+    "pred_proj": 0.8,
+    "obs_units": 40,
+    "pred_units_max": 99,
+    "pred_units_net": 95
+   }
+  ],
+  [
+   "7",
+   {
+    "obs_proj": 4,
+    "pred_proj": 0.8,
+    "obs_units": 122,
+    "pred_units_max": 46,
+    "pred_units_net": 44
+   }
+  ],
+  [
+   "9",
+   {
+    "obs_proj": 6,
+    "pred_proj": 13.8,
+    "obs_units": 358,
+    "pred_units_max": 3542,
+    "pred_units_net": 3439
+   }
+  ]
+ ],
+ "sd": [
+  0.492,
+  1.386,
+  0.533
+ ],
+ "slope_p05_p95": [
+  1.74,
+  5.83
+ ]
+}

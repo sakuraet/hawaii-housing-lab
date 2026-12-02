@@ -1,0 +1,120 @@
+{
+ "scenarios": {
+  "baseline": {
+   "parcels": 11264,
+   "net_units_capacity": 1426880,
+   "share_R_gt_1_15": 0.357,
+   "R_median": 1.09,
+   "units_5yr": 3319,
+   "units_5yr_p5_p95": [
+    1948.0,
+    5084.0
+   ],
+   "ratio_to_its_baseline": 1.0,
+   "ratio_p5_p95": [
+    1.0,
+    1.0
+   ]
+  },
+  "parking": {
+   "parcels": 11264,
+   "net_units_capacity": 1689771,
+   "share_R_gt_1_15": 0.673,
+   "R_median": 1.214,
+   "units_5yr": 5017,
+   "units_5yr_p5_p95": [
+    2419.0,
+    8721.0
+   ],
+   "ratio_to_its_baseline": 1.512,
+   "ratio_p5_p95": [
+    1.295,
+    1.823
+   ]
+  },
+  "fees": {
+   "parcels": 11264,
+   "net_units_capacity": 1427250,
+   "share_R_gt_1_15": 0.418,
+   "R_median": 1.111,
+   "units_5yr": 3561,
+   "units_5yr_p5_p95": [
+    2008.0,
+    5587.0
+   ],
+   "ratio_to_its_baseline": 1.073,
+   "ratio_p5_p95": [
+    1.037,
+    1.129
+   ]
+  },
+  "fee_benchmark_50k": {
+   "parcels": 11264,
+   "net_units_capacity": 1426017,
+   "share_R_gt_1_15": 0.126,
+   "R_median": 1.032,
+   "units_5yr": 2679,
+   "units_5yr_p5_p95": [
+    1494.0,
+    3944.0
+   ],
+   "ratio_to_its_baseline": 0.807,
+   "ratio_p5_p95": [
+    0.691,
+    0.896
+   ]
+  },
+  "fee_benchmark_25k": {
+   "parcels": 11264,
+   "net_units_capacity": 1426821,
+   "share_R_gt_1_15": 0.324,
+   "R_median": 1.08,
+   "units_5yr": 3184,
+   "units_5yr_p5_p95": [
+    1873.0,
+    4788.0
+   ],
+   "ratio_to_its_baseline": 1.189,
+   "ratio_p5_p95": [
+    1.093,
+    1.346
+   ]
+  },
+  "tod_base_same_parcels": {
+   "parcels": 1564,
+   "net_units_capacity": 575009,
+   "share_R_gt_1_15": 0.638,
+   "R_median": 1.185,
+   "units_5yr": 1454,
+   "units_5yr_p5_p95": [
+    798.0,
+    2341.0
+   ],
+   "ratio_to_its_baseline": 1.0,
+   "ratio_p5_p95": [
+    1.0,
+    1.0
+   ]
+  },
+  "tod_full_approval": {
+   "parcels": 2046,
+   "net_units_capacity": 1364234,
+   "share_R_gt_1_15": 0.685,
+   "R_median": 1.23,
+   "units_5yr": 4204,
+   "units_5yr_p5_p95": [
+    1889.0,
+    7567.0
+   ],
+   "ratio_to_its_baseline": 2.891,
+   "ratio_p5_p95": [
+    2.477,
+    3.383
+   ]
+  }
+ },
+ "history": {
+  "2017-2025 per 5 yrs": 5249,
+  "2005-2025 per 5 yrs": 3631
+ }
+}

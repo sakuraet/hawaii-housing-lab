@@ -97,7 +97,7 @@
     "basis": "The house curve now pools 2017-2025 and its profit term follows construction costs, so no shift is applied by default. Low end: the weakest five-year stretch of 2017-2025 relative to the model (0.88, from leave-one-year-out ratios of observed to predicted permits). High end: Oahu rebuilding in 2005-2025 ran up to 1.25 times the 2017-2025 average in its 90th-percentile five-year window, a period the assessed values do not cover"
   },
   "not_covered": [
-    "apartment and commercial zones: no profit curve yet (see apartment_zones); the TOD, parking and fee scenarios currently use the single-family curves",
+    "apartment and commercial zones outside Honolulu: no curve (feasim results and permits were Honolulu only)",
     "accessory dwelling units (ADUs)",
     "which specific parcels get built: use expected units = sum of P5 x net new units"
   ],
@@ -120,10 +120,117 @@
     "201H": "Hawaii Revised Statutes chapter 201H, which lets the County Council waive zoning and other requirements for housing projects with affordable units",
     "P5": "probability of being built within 5 years; the logistic function gives an annual probability, compounded over 5 years"
   },
-  "apartment_zones": {
-    "curve": "not fitted",
-    "measured": "Oahu apartment and business-zoned lots (single-record, privately assessed, 5,000 sq ft or more), tax years 2017-2025: 29 permits for buildings of 5+ units in 59,294 lot-years. Annual rate about 0.23% for vacant or parking lots (about 1.2% in five years), 0.05% where building value is under a quarter of land value, and 0.01-0.02% for more built-up lots",
-    "held_out": "Rates from 2017-2021 predicted 7 projects for 2022-2025 against 20 observed; rates from 2022-2025 predicted 26 for 2017-2021 against 9. Too few and too volatile to fit a profit curve",
-    "note": "These rates are not conditioned on feasibility. Many large Oahu projects are on multi-record or government land and are counted under approved_project_5yr instead. With feasim's per-parcel profit for these lots, a profit slope could be tested on the same 29 projects"
+  "apartment_curve": {
+    "applies_to": "Honolulu parcels in feasim's multi-family table (apartment, mixed-use and business districts). Use instead of the house and vacant-lot curves for these parcels",
+    "formula": "P5 = 1 - (1 - 1/(1 + exp(-z)))^5, z = const + lnR*ln(R) + urban_honolulu*urban_honolulu  (annual probability of a permit for a new building of 5+ units)",
+    "R": "feasim value / (feasim cost_excl_land + parcel's assessed land value + assessed building value). Fitted with value scaled by the Honolulu house price index and cost by the construction materials price index to each year's valuation date",
+    "coef": {
+      "const": -8.683,
+      "lnR": 3.317,
+      "urban_honolulu": 1.136
+    },
+    "bootstrap_sd": {
+      "const": 0.492,
+      "lnR": 1.386,
+      "urban_honolulu": 0.533
+    },
+    "urban_honolulu": "1 if the parcel is in TMK zone 2 (urban Honolulu, Kalihi to Kahala), else 0",
+    "units": "expected units = P5 x net new units, where net = feasim max_units minus existing units (statewide dwelling-units layer, 2024)",
+    "fitted_on": "99,335 lot-years (11,268 parcels), tax years 2017-2025; 42 permits for 5+ unit buildings (6,534 units). Parcels with such a permit in the prior five years are left out of later years",
+    "valid_range_R": "lot-years span R from below 0.7 to above 1.3; 41% are above 1.15 and 25 of the 42 projects were on them, so high-R parcels are within the data",
+    "held_out": {
+      "by_plat": "5-fold by plat, 3 repeats: held-out loss 361.7 vs 370.1 for a flat rate",
+      "island_level_units": "unit-weighted check across all years: 5,955 predicted vs 6,534 observed (-9%)",
+      "by_years": "FAILS. Fitted on 2017-2021, predicts 8 projects in 2022-2025 against 27 observed; fitted on 2022-2025, predicts 53 in 2017-2021 against 15. Apartment permits come in bursts (2021-22) that profit at the time of permit doesn't explain",
+      "by_area": "Mixed. Leaving out one TMK zone at a time (urban Honolulu can't be left out because it has its own term): zones 3 and 4 are close; zone 1 (1.5 predicted vs 3 projects) and zone 7 (0.8 vs 4) are under-predicted; zone 9 is over-predicted (14 vs 6)"
+    },
+    "scenario_results_5yr_units": {
+      "baseline": {
+        "units": 3319,
+        "p5_p95": [
+          1948.0,
+          5084.0
+        ],
+        "vs_its_baseline": 1.0,
+        "vs_baseline_p5_p95": [
+          1.0,
+          1.0
+        ]
+      },
+      "parking": {
+        "units": 5017,
+        "p5_p95": [
+          2419.0,
+          8721.0
+        ],
+        "vs_its_baseline": 1.512,
+        "vs_baseline_p5_p95": [
+          1.295,
+          1.823
+        ]
+      },
+      "fees": {
+        "units": 3561,
+        "p5_p95": [
+          2008.0,
+          5587.0
+        ],
+        "vs_its_baseline": 1.073,
+        "vs_baseline_p5_p95": [
+          1.037,
+          1.129
+        ]
+      },
+      "fee_benchmark_50k": {
+        "units": 2679,
+        "p5_p95": [
+          1494.0,
+          3944.0
+        ],
+        "vs_its_baseline": 0.807,
+        "vs_baseline_p5_p95": [
+          0.691,
+          0.896
+        ]
+      },
+      "fee_benchmark_25k": {
+        "units": 3184,
+        "p5_p95": [
+          1873.0,
+          4788.0
+        ],
+        "vs_its_baseline": 1.189,
+        "vs_baseline_p5_p95": [
+          1.093,
+          1.346
+        ]
+      },
+      "tod_base_same_parcels": {
+        "units": 1454,
+        "p5_p95": [
+          798.0,
+          2341.0
+        ],
+        "vs_its_baseline": 1.0,
+        "vs_baseline_p5_p95": [
+          1.0,
+          1.0
+        ]
+      },
+      "tod_full_approval": {
+        "units": 4204,
+        "p5_p95": [
+          1889.0,
+          7567.0
+        ],
+        "vs_its_baseline": 2.891,
+        "vs_baseline_p5_p95": [
+          2.477,
+          3.383
+        ]
+      }
+    },
+    "history_5yr_units": "5+ unit permits on these parcels, rolling five-year sums 2005-2024: 795 to 5,840, median 2,853; 2017-2025 average 5,249 per five years",
+    "how_to_use": "Report the baseline as a range, and the scenarios mainly as changes from the baseline: the profit slope is better supported than the level in any one five years"
   }
 }
