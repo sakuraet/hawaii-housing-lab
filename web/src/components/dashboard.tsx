@@ -281,12 +281,14 @@ function summarize(
   );
 
   // homes expected in five years: each parcel's chance of being built
-  // (src/production/pdev.ts) times its units, the finished share
+  // (src/production/pdev.ts) times its net new units, the finished share
   const expected = expectedHomes(
     valid.map((item) => ({
       output: item.result,
       locality: county,
-      existing_use: item.parcel.existing_use,
+      tmk: item.parcel.tmk,
+      assessed_value: item.parcel.assessed_value,
+      existing_units: item.parcel.existing_units,
     }))
   );
 

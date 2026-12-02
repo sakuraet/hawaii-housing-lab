@@ -1,6 +1,7 @@
--- Assessed land and building value per lot and tax year, for the five-year
--- development curve (scripts/fit-pdev-apartments.mjs) and the map's
--- existing-use classes (scripts/add-map-existing-use.mjs).
+-- Assessed land and building value per lot and tax year, for refitting the
+-- five-year development curve (scripts/fit-pdev-apartments.mjs). The map
+-- files take their 2026 values from the counties' public rolls instead
+-- (scripts/fetch-assessments.mjs).
 --
 -- Source: UHERO's Hawaiʻi Housing Database (HHDB), table `assessments`, the
 -- counties' QPub assessment records. Read only; needs the UH VPN. The results
@@ -10,9 +11,9 @@
 --     < scripts/sql/hhdb_lot_assessments.sql > data/hhdb_lot_assessments.tsv
 --
 -- A lot is the TMK without its condominium unit code (I-Z-S-PPP-PPP), so a
--- condominium's units add up to their lot. Oʻahu for 2016-2026 (the fit),
--- Maui and Hawaiʻi County for 2026 (their map classes); Kauaʻi publishes no
--- assessed values.
+-- condominium's units add up to their lot. The fit uses Oʻahu, 2017-2025;
+-- the query also returns Maui and Hawaiʻi County for 2026. Kauaʻi publishes
+-- no assessed values.
 SET SESSION TRANSACTION READ ONLY;
 SELECT SUBSTRING(tmk, 1, 13) AS lot, tax_year, COUNT(*) AS nrec,
        SUM(COALESCE(assessed_land_value, 0)) AS land,

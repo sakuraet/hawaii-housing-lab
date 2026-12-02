@@ -1,54 +1,35 @@
 // Expected homes in five years: the chance that each parcel is built within
 // five years (probability of development, "p-dev"), from its profit ratio,
-// times the homes a project there builds. See docs/notes/PDEV.md.
+// times the homes a project there adds. See docs/notes/PDEV.md.
 //
-// Patrick Spence's p-dev work (pdev/, pdev/pdev_params.json) fitted curves on
-// single-family lots and left apartment and business zones unfitted
-// (apartment_zones: "not fitted"). This curve is that missing piece, fitted
-// the way his work does but on feasim's profit ratio for the tool's apartment
-// and mixed-use parcels, with each lot's existing use:
-// scripts/fit-pdev-apartments.mjs. It keeps his form (an annual logistic,
-// compounded over five years), his finished-per-permit share and his market
-// range.
+// The curve is Patrick Spence's apartment curve (pdev/pdev_params.json,
+// apartment_curve; pdev/code/apartments): an annual logistic on the log of
+// feasim's profit ratio with the parcel's assessed land and building as the
+// land cost, plus a term for urban Honolulu, compounded over five years,
+// times the net new units. Here it is refit, the same way, on the tool's own
+// Honolulu parcels (scripts/fit-pdev-apartments.mjs), and extended to the
+// other counties with offsets matched to their Census apartment permits.
 
 import type { ParcelOutput } from "../calculations";
 
-/** a lot's existing use, from its assessed building value over its assessed
- *  land value (the classes of Patrick's apartment-zone rates): "vacant"
- *  under 0.01%, "light" under 25%, "medium" under 75%, "built" above;
- *  "unknown" where there is no assessed value (Kauaʻi, government land) */
-export type LotUse = "vacant" | "light" | "medium" | "built" | "unknown";
-
-export const LOT_USES: readonly LotUse[] = ["vacant", "light", "medium", "built", "unknown"];
-
-/** the class of a lot's assessed land and building value; land under
- *  $20,000 (government and nominal values) is unknown */
-export function lotUseOf(land: number, building: number): LotUse {
-  if (!(land >= 20000)) return "unknown";
-  const r = building / land;
-  return r < 0.0001 ? "vacant" : r < 0.25 ? "light" : r < 0.75 ? "medium" : "built";
-}
-
 export interface PdevParams {
+  /** the annual log-odds' intercept, for an Oʻahu parcel outside urban
+   *  Honolulu */
+  intercept: number;
   /** profit slope on ln(R) */
   slope: number;
-  /** Oʻahu's intercept on the annual log-odds, for a vacant lot */
-  intercept_oahu: number;
-  /** each existing use's shift of the annual log-odds from a vacant lot;
-   *  "unknown" is the classes' average, weighted by the fitting data */
-  use_offset: Record<LotUse, number>;
+  /** urban Honolulu's shift of the annual log-odds (TMK zone 2, Kalihi to
+   *  Kahala) */
+  urban_honolulu: number;
   /** each county's intercept minus Oʻahu's. No neighbor island publishes
    *  parcel-level permits, so each is set so its Baseline matches the homes
    *  it permitted in buildings of 5+ units, 2020-2024 (Census Building
    *  Permits Survey; scripts/fit-pdev-apartments.mjs). Kauaʻi permitted none,
-   *  so it keeps Patrick's vacant-lot offset (his central value) */
+   *  so it keeps Patrick's vacant-lot difference from Oʻahu */
   island_offset: Record<string, number>;
   /** R is held to the range the curve was fitted on (1st to 99th
    *  percentile), so nothing is extrapolated */
   r_range: [number, number];
-  /** the share of a parcel's capacity a project builds: the homes permitted
-   *  over the curve's chance times capacity, on the fitting data */
-  build_share: number;
   /** permits that become finished homes within the five years
    *  (finished_per_permit_5yr) */
   finished_per_permit: number;
@@ -56,19 +37,18 @@ export interface PdevParams {
   market_range: [number, number];
 }
 
-/** fitted by scripts/fit-pdev-apartments.mjs (2026-12-01) */
+/** fitted by scripts/fit-pdev-apartments.mjs (2026-12-02) */
 export const PDEV: PdevParams = {
-  slope: 8.271,
-  intercept_oahu: -7.196,
+  intercept: -8.54,
+  slope: 3.645,
+  urban_honolulu: 0.938,
   island_offset: {
     "hi-honolulu": 0,
-    "hi-maui": 0.765, // 1,555 homes in 5+ unit buildings, 2020-24
-    "hi-hawaii": -1.361, // 54
+    "hi-maui": 0.632, // 1,555 homes in 5+ unit buildings, 2020-24
+    "hi-hawaii": -1.77, // 54
     "hi-kauai": -3.726 - -3.783, // none; Patrick's offset
   },
-  use_offset: { vacant: 0, light: -1.819, medium: -2.238, built: -2.281, unknown: -1.969 },
-  r_range: [0.74, 1.32],
-  build_share: 0.258,
+  r_range: [0.47, 1.43],
   finished_per_permit: 0.728,
   market_range: [0.88, 1.25],
 };
@@ -77,54 +57,83 @@ export const PDEV: PdevParams = {
 export const FIT_BASIS = {
   /** a panel of the tool's Honolulu Baseline lots (parcels-bill6.json) by
    *  tax year, 2017 to mid-2025, with each year's assessed land and building
-   *  value (UHERO's housing database) and Honolulu building permits adding
-   *  5+ units (Honolulu Open Data 4vab-c87q) */
-  lot_years: 79317,
-  events: 42,
-  years: 8.5,
-  /** projects by existing use: lot-years and projects */
-  by_use: {
-    vacant: [4884, 17],
-    light: [26614, 13],
-    medium: [30486, 7],
-    built: [17333, 5],
-  } as Record<string, [number, number]>,
-  /** homes the permits added on today's lots, per five years */
-  homes_permitted_5yr: 3123,
+   *  value (UHERO's housing database) and Honolulu permits for new
+   *  buildings of 5+ units (Honolulu Open Data 4vab-c87q) */
+  lot_years: 79286,
+  parcels: 8995,
+  events: 37,
+  /** 5th to 95th percentiles over 200 bootstrap fits, resampling plats */
+  bootstrap_p5_p95: { intercept: [-9.59, -8.06], slope: [1.83, 6.52], urban_honolulu: [0.23, 1.98] },
+  /** Patrick's fit on the statewide export (pdev_params.json, apartment_curve) */
+  patrick: { intercept: -8.683, slope: 3.317, urban_honolulu: 1.136 },
+  /** homes the permits added on today's lots, per five years, and what the
+   *  curve expects there at today's profit ratios */
+  homes_permitted_5yr: 2806,
+  curve_permitted_5yr: 3456,
   /** homes permitted in buildings of 5+ units, 2020-2024, each neighbor
    *  island's offset is set to (Census, pdev/results/county_table_AZ_OR_HI.csv) */
   census_5plus_2020_24: { "hi-maui": 1555, "hi-hawaii": 54, "hi-kauai": 0 } as Record<string, number>,
 };
 
-/** a project's profit ratio: its value over its total development cost (land
- *  at the county's land cost); null when nothing is built */
-export function profitRatio(o: ParcelOutput): number | null {
-  if (!(o.max_units > 0) || !(o.dev_total_dev_cost > 0) || !Number.isFinite(o.gdv)) return null;
-  return o.gdv / o.dev_total_dev_cost;
+/** urban Honolulu: an Oʻahu parcel in TMK zone 2 (Kalihi to Kahala).
+ *  Honolulu's map files write 8-digit TMKs, without the county digit */
+export function isUrbanHonolulu(tmk: string | undefined, locality = "hi-honolulu"): boolean {
+  if (locality !== "hi-honolulu" || !tmk) return false;
+  const t = tmk.replace(/\D/g, "");
+  return t.length === 8 ? t[0] === "2" : t.length === 9 ? t.startsWith("12") : false;
 }
 
-/** the chance a parcel is built within five years at profit ratio R and
- *  existing use: 1 - (1 - annual)^5,
- *  annual = 1 / (1 + exp(-(a + island + use + slope ln R))) */
-export function pdev5(
-  R: number,
-  locality = "hi-honolulu",
-  params: PdevParams = PDEV,
-  use: LotUse = "unknown"
-): number {
+/** a project's profit ratio: its value over its total development cost, with
+ *  the lot's assessed land and building value (2026 roll) as the land cost
+ *  where known, and the county's land cost otherwise; null when nothing is
+ *  built */
+export function profitRatio(o: ParcelOutput, assessed_value?: number): number | null {
+  if (!(o.max_units > 0) || !(o.dev_total_dev_cost > 0) || !Number.isFinite(o.gdv)) return null;
+  const cost =
+    assessed_value != null && assessed_value > 0
+      ? o.dev_total_dev_cost - (o.dev_land_cost ?? 0) + assessed_value
+      : o.dev_total_dev_cost;
+  return cost > 0 ? o.gdv / cost : null;
+}
+
+/** the chance a parcel is built within five years at profit ratio R:
+ *  1 - (1 - annual)^5,
+ *  annual = 1 / (1 + exp(-(intercept + island + urban + slope ln R))) */
+export function pdev5(R: number, locality = "hi-honolulu", params: PdevParams = PDEV, urban = false): number {
   const [lo, hi] = params.r_range;
   const r = Math.min(hi, Math.max(lo, R));
-  const a =
-    params.intercept_oahu + (params.island_offset[locality] ?? 0) + (params.use_offset[use] ?? params.use_offset.unknown);
-  const annual = 1 / (1 + Math.exp(-(a + params.slope * Math.log(r))));
+  const z =
+    params.intercept +
+    (params.island_offset[locality] ?? 0) +
+    (urban ? params.urban_honolulu : 0) +
+    params.slope * Math.log(r);
+  const annual = 1 / (1 + Math.exp(-z));
   return 1 - (1 - annual) ** 5;
+}
+
+/** the homes a project adds: its units minus the dwelling units already on
+ *  the lot */
+export function netNewUnits(o: ParcelOutput, existing_units = 0): number {
+  return Math.max(0, o.max_units - existing_units);
+}
+
+/** one parcel's result and what the curve needs to know about the lot */
+export interface PdevParcel {
+  output: ParcelOutput;
+  /** the county's locality id; Honolulu if unset */
+  locality?: string;
+  tmk?: string;
+  /** assessed land and building value, 2026 roll; absent where not known */
+  assessed_value?: number;
+  /** dwelling units on the lot now; absent = none known */
+  existing_units?: number;
 }
 
 export interface ExpectedHomes {
   /** expected projects (parcels) permitted in five years */
   projects: number;
-  /** expected homes permitted: each parcel's chance times the homes a
-   *  project there builds */
+  /** expected homes permitted: each parcel's chance times its net new
+   *  units */
   permitted: number;
   /** of those, finished within the five years */
   homes: number;
@@ -134,18 +143,15 @@ export interface ExpectedHomes {
 }
 
 /** expected homes in five years over a set of parcel results */
-export function expectedHomes(
-  results: Iterable<{ output: ParcelOutput; locality?: string; existing_use?: LotUse }>,
-  params: PdevParams = PDEV
-): ExpectedHomes {
+export function expectedHomes(results: Iterable<PdevParcel>, params: PdevParams = PDEV): ExpectedHomes {
   let projects = 0;
   let permitted = 0;
-  for (const { output, locality, existing_use } of results) {
-    const R = profitRatio(output);
+  for (const { output, locality = "hi-honolulu", tmk, assessed_value, existing_units } of results) {
+    const R = profitRatio(output, assessed_value);
     if (R == null) continue;
-    const p = pdev5(R, locality ?? "hi-honolulu", params, existing_use ?? "unknown");
+    const p = pdev5(R, locality, params, isUrbanHonolulu(tmk, locality));
     projects += p;
-    permitted += p * output.max_units * params.build_share;
+    permitted += p * netNewUnits(output, existing_units);
   }
   const homes = permitted * params.finished_per_permit;
   return {
