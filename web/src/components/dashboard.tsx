@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import {
   benchmarkEligible,
   calcParcel,
+  COUNTY_PERMITS_2020_24,
   expectedHomes,
   overallLevel,
   pathwayEnvelope,
@@ -282,7 +283,11 @@ function summarize(
   // homes expected in five years: each parcel's chance of being built
   // (src/production/pdev.ts) times its units, the finished share
   const expected = expectedHomes(
-    valid.map((item) => ({ output: item.result, locality: county }))
+    valid.map((item) => ({
+      output: item.result,
+      locality: county,
+      existing_use: item.parcel.existing_use,
+    }))
   );
 
   const n = valid.length;
@@ -682,8 +687,9 @@ export function PolicyGaugeDashboard() {
       expectedHigh: Math.round(summary.expected.high),
       expectedDelta:
         Math.round(summary.expected.homes) - Math.round(baseline.expected.homes),
+      countyPermits: COUNTY_PERMITS_2020_24[mapCounty],
     }),
-    [summary, baseline, areaTitle]
+    [summary, baseline, areaTitle, mapCounty]
   );
 
   const parcelCard = (compact: boolean) =>
