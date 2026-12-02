@@ -10,6 +10,12 @@ interface SummaryOverlayProps {
     strongUnits: number;
     unitsDelta: number;
     strongUnitsDelta: number;
+    /** homes expected to be finished in five years (src/production/pdev.ts),
+     *  with the low and high market range and the change from Baseline */
+    expectedHomes: number;
+    expectedLow: number;
+    expectedHigh: number;
+    expectedDelta: number;
     avgRoc: number | null;
     avgTargetRoc: number | null;
     avgRlvRatio: number | null;
@@ -86,6 +92,12 @@ export function ScenarioSummaryOverlay({
                 </span>{" "}
                 units pencil <Delta value={summary.strongUnitsDelta} short />
               </span>
+              <span>
+                <span className="font-semibold text-slate-900">
+                  {summary.expectedHomes.toLocaleString()}
+                </span>{" "}
+                homes in 5 yrs <Delta value={summary.expectedDelta} short />
+              </span>
             </div>
             {summary.pctStrong != null && (
               <div className="mt-0.5 flex gap-2 text-[11px] font-medium tabular-nums">
@@ -142,6 +154,27 @@ export function ScenarioSummaryOverlay({
           <div className="text-xs text-slate-500">units pencil</div>
         </div>
         <Delta value={summary.strongUnitsDelta} inline />
+      </div>
+
+      {/* Homes expected in five years: each parcel's chance of being built
+          times its units (probability of development) */}
+      <div
+        className="mt-3 rounded-lg bg-brand-50 px-3 py-2"
+        title="Expected homes finished in five years: each parcel's chance of being built, from how profitable the project is (Patrick Spence's probability-of-development curves, calibrated to Oʻahu's apartment-zone build rate), times its units. The range is weak to strong market conditions."
+      >
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="flex items-baseline gap-2">
+            <div className="text-lg font-semibold tabular-nums text-brand-900">
+              {summary.expectedHomes.toLocaleString()}
+            </div>
+            <div className="text-xs text-slate-600">homes in 5 years</div>
+          </div>
+          <Delta value={summary.expectedDelta} inline />
+        </div>
+        <div className="text-[11px] tabular-nums text-slate-500">
+          range {summary.expectedLow.toLocaleString()} to{" "}
+          {summary.expectedHigh.toLocaleString()} with market conditions
+        </div>
       </div>
 
       {/* Feasibility distribution pills */}

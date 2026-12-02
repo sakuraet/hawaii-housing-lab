@@ -116,5 +116,8 @@ export * from "./scenarios/tod";
 // the neighbor islands' TOD Pilot Areas
 export * from "./scenarios/tod-areas";
 
+// expected homes in five years (probability of development, pdev/)
+export * from "./production/pdev";
+
 // matching parcel data's zone names to a county's config
 export { zoneKey } from "./core/zoning";

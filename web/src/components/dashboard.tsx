@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import {
   benchmarkEligible,
   calcParcel,
+  expectedHomes,
   overallLevel,
   pathwayEnvelope,
   rlvRatio,
@@ -265,7 +266,8 @@ function todStatusOf(
 // scenario card's figures for one run
 function summarize(
   results: ParcelResult[],
-  todStatus: Map<string, Envelope["status"]>
+  todStatus: Map<string, Envelope["status"]>,
+  county: CountyId
 ) {
   // "not modeled" and "not applicable" are not infeasible: keep them out of
   // the denominator
@@ -277,9 +279,16 @@ function summarize(
     (item) => isFinite(item.result.max_units) && item.result.max_units > 0
   );
 
+  // homes expected in five years: each parcel's chance of being built
+  // (src/production/pdev.ts) times its units, the finished share
+  const expected = expectedHomes(
+    valid.map((item) => ({ output: item.result, locality: county }))
+  );
+
   const n = valid.length;
   if (n === 0) {
     return {
+      expected,
       totalUnits: 0,
       totalAffordableUnits: 0,
       strongUnits: 0,
@@ -337,6 +346,7 @@ function summarize(
   }
 
   return {
+    expected,
     totalUnits,
     totalAffordableUnits: totalAffordable,
     strongUnits,
@@ -585,8 +595,8 @@ export function PolicyGaugeDashboard() {
 
   // ── Aggregate financial metrics across all valid parcels ────────────────
   const summary = useMemo(
-    () => summarize(parcelResults, todStatus),
-    [parcelResults, todStatus]
+    () => summarize(parcelResults, todStatus, mapCounty),
+    [parcelResults, todStatus, mapCounty]
   );
 
   // the Baseline scenario on the same parcels, every lever at its default:
@@ -612,7 +622,8 @@ export function PolicyGaugeDashboard() {
     );
     return summarize(
       results,
-      todStatusOf(programIn(defaults.program, mapCounty), results, "base", "base")
+      todStatusOf(programIn(defaults.program, mapCounty), results, "base", "base"),
+      mapCounty
     );
   }, [activeParcels, mapInputs.program, mapInputs.fee_source, mapCounty]);
 
@@ -666,6 +677,11 @@ export function PolicyGaugeDashboard() {
       title: areaTitle,
       unitsDelta: summary.totalUnits - baseline.totalUnits,
       strongUnitsDelta: summary.strongUnits - baseline.strongUnits,
+      expectedHomes: Math.round(summary.expected.homes),
+      expectedLow: Math.round(summary.expected.low),
+      expectedHigh: Math.round(summary.expected.high),
+      expectedDelta:
+        Math.round(summary.expected.homes) - Math.round(baseline.expected.homes),
     }),
     [summary, baseline, areaTitle]
   );
