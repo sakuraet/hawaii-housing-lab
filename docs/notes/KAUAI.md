@@ -60,6 +60,7 @@ The ones most likely to move results come first.
 | Water facilities reserve charge | $9,880 per unit at every size | The larger of that and the meter-size charge | Smaller projects on large meters are undercharged |
 | Commercial yards | 5 ft front, no side or rear | The residential side yard and a 10 ft rear next to a residential district | The parcel data has no neighboring zone |
 | CN density | R-10's | An adjoining residential district's, where higher | Not known from the parcel data |
+| Map lots | Lots that hold 2 or more units at baseline or under TOD ([Two-unit filter](#two-unit-filter)) | Every lot in a zone that permits multi-family | 12,557 of the 16,912 lots the engine runs hold one unit, only a single-family home; Maui and Hawaiʻi County are not filtered |
 
 ## Modeling assumptions
 
@@ -124,6 +125,48 @@ Multiple-family dwellings are permitted by right in every residential district R
 | CG | 20 (R-20's) | 2,178 | 90% | 5 ft / 0 / 0 | 8-6.3, 8-6.6(b) |
 
 The commercial districts permit commercial uses, so `commercial_coverage` is 1; the residential districts' is 0.
+
+### Two-unit filter
+
+The map shows only Kauaʻi lots that can hold 2 or more units. The tool is about where multi-family housing could be built, and on Kauaʻi most lots in these zones can't hold it.
+
+**Why the zone alone isn't enough.** Kauaʻi has no multi-family districts. Multiple-family dwellings are permitted in every residential district R-1 to R-20 (Table 8-2.4(b)), and the districts differ only in density, in units per acre (8-4.2(b)). Permission to build multi-family doesn't give a lot more units. A multiple-family dwelling has two or more dwelling units (8-1.5), and a lot gets its second unit only at 1.65 times the land per unit: one unit, plus the 65% of a unit that rounds up (8-4.6(f)).
+
+| Zone | Land per unit (sqft) | Lot needed for 2 units (sqft) |
+| --- | --- | --- |
+| R-1 | 43,560 | 71,874 (about 1.65 acres) |
+| R-2 | 21,780 | 35,937 |
+| R-4 | 10,890 | 17,968 |
+| R-6 | 7,260 | 11,979 |
+| R-10, CN | 4,356 | 7,187 |
+| R-20, CG | 2,178 | 3,594 |
+
+The County's [R-6 parcel build-out guide](https://www.kauai.gov/files/assets/public/v/1/planning-department/documents/parcel-build-out-guides/r6-10.04.2023.pdf) uses the same thresholds: 11,979 sqft for 2 units, then a unit every 7,260 sqft. A typical quarter-acre R-4 or R-6 lot holds one unit, so only a single-family home fits there, not the housing the tool models.
+
+**What the filter does.** `scripts/export_map.py` keeps a Kauaʻi lot only if the engine gives it 2 or more units (`max_units`). Because this is the engine's result, density, the 65% rounding, coverage, yards and parking all count. A lot is kept if it reaches 2 units under any of these runs:
+
+- the baseline (`out/parcel-runs/runs.csv`);
+- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`).
+
+Keeping the TOD runs means lots that reach 2 units only at TOD density near transit stay on the map for that scenario. In the baseline those lots show 1 unit.
+
+Only the map is filtered. `data/parcels_statewide.csv` and `runs.csv` still have every lot, and `summary.csv`'s `multifamily` column counts the run lots with 2 or more units (`MULTIFAMILY_MIN_UNITS` in `src/scenarios/run.ts`).
+
+**Result (build of December 2, 2026).** Of the 16,912 lots the engine runs, 3,156 hold 2 or more units at baseline. Another 1,199 reach 2 under TOD, so the map has 4,355.
+
+| Zone | Lots the engine runs | 2+ units, baseline | On the map (baseline or TOD) |
+| --- | --- | --- | --- |
+| R-1 | 168 | 54 | 71 |
+| R-2 | 1,456 | 242 | 242 |
+| R-4 | 7,136 | 820 | 1,205 |
+| R-6 | 6,734 | 911 | 1,661 |
+| R-10 | 483 | 253 | 295 |
+| R-20 | 220 | 207 | 207 |
+| CN | 79 | 72 | 72 |
+| CG | 636 | 597 | 602 |
+| Total | 16,912 | 3,156 | 4,355 |
+
+**Not counted toward the 2 units:** guest houses and additional rental units, which the model doesn't build.
 
 ## Parking, loading and bicycle parking
 

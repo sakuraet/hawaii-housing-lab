@@ -121,9 +121,12 @@ describe("the sample table", () => {
     for (const s of summary) {
       expect(s.run + s.not_modeled + s.error).toBe(s.parcels);
       expect(s.strong_units).toBeLessThanOrEqual(s.units);
+      expect(s.multifamily).toBeLessThanOrEqual(s.run);
     }
     expect(summary.reduce((n, s) => n + s.parcels, 0)).toBe(parcels.length);
     const units = runs.reduce((n, r) => n + (r.output?.max_units ?? 0), 0);
     expect(summary.reduce((n, s) => n + s.units, 0)).toBe(units);
+    const multifamily = runs.filter((r) => r.status === "run" && (r.output?.max_units ?? 0) >= 2).length;
+    expect(summary.reduce((n, s) => n + s.multifamily, 0)).toBe(multifamily);
   });
 });

@@ -139,11 +139,19 @@ export interface RunSummary {
   error: number;
   /** parcels run on the engine's default land cost */
   default_land_cost: number;
+  /** run parcels that hold at least MULTIFAMILY_MIN_UNITS units: the map
+   *  shows only these on Kauaʻi (scripts/export_map.py) */
+  multifamily: number;
   /** units the run parcels could hold under current zoning */
   units: number;
   /** units on parcels whose verdict is "strong" */
   strong_units: number;
 }
+
+/** the fewest units a multi-family project holds: two or more dwelling
+ *  units. Where density leaves a lot one unit, only a single-family home
+ *  fits (docs/notes/KAUAI.md, Two-unit filter) */
+export const MULTIFAMILY_MIN_UNITS = 2;
 
 /** totals by county, in the order counties first appear */
 export function summarizeRuns(runs: ParcelRun[]): RunSummary[] {
@@ -157,6 +165,7 @@ export function summarizeRuns(runs: ParcelRun[]): RunSummary[] {
         run: 0,
         not_modeled: 0,
         error: 0,
+        multifamily: 0,
         default_land_cost: 0,
         units: 0,
         strong_units: 0,
@@ -167,6 +176,7 @@ export function summarizeRuns(runs: ParcelRun[]): RunSummary[] {
     s[r.status] += 1;
     if (r.status !== "run" || !r.output) continue;
     if (r.land_cost_source === "default") s.default_land_cost += 1;
+    if (r.output.max_units >= MULTIFAMILY_MIN_UNITS) s.multifamily += 1;
     s.units += r.output.max_units;
     if (r.level === "strong") s.strong_units += r.output.max_units;
   }

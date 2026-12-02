@@ -143,7 +143,7 @@ const runRows = runs.map((r) => [
   ...OUTPUTS.map((k) => r.output?.[k]),
 ]);
 
-const SUMMARY = ["locality", "parcels", "run", "not_modeled", "error", "default_land_cost", "units", "strong_units"];
+const SUMMARY = ["locality", "parcels", "run", "not_modeled", "error", "multifamily", "default_land_cost", "units", "strong_units"];
 
 const notRun = new Map();
 for (const r of runs) {
