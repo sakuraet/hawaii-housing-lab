@@ -9,6 +9,12 @@
 // times the net new units. Here it is refit, the same way, on the tool's own
 // Honolulu parcels (scripts/fit-pdev-apartments.mjs), and extended to the
 // other counties with offsets matched to their Census apartment permits.
+//
+// One calibration step is added on top of his curve: the curve gets the
+// number of projects right, but projects built fewer homes than the rules
+// allow, so the homes are multiplied by the share of capacity built
+// (capacity_share), measured on the same parcels' permits. It changes the
+// level only: every scenario is multiplied by it alike.
 
 import type { ParcelOutput } from "../calculations";
 
@@ -30,6 +36,11 @@ export interface PdevParams {
   /** R is held to the range the curve was fitted on (1st to 99th
    *  percentile), so nothing is extrapolated */
   r_range: [number, number];
+  /** the share of net new units a project builds: homes the 2017 to mid-2025
+   *  permits added on the tool's Honolulu parcels, per five years, over what
+   *  the curve times net new units expects there (a calibration step, not
+   *  part of Patrick's curve) */
+  capacity_share: number;
   /** permits that become finished homes within the five years
    *  (finished_per_permit_5yr) */
   finished_per_permit: number;
@@ -44,11 +55,12 @@ export const PDEV: PdevParams = {
   urban_honolulu: 0.938,
   island_offset: {
     "hi-honolulu": 0,
-    "hi-maui": 0.632, // 1,555 homes in 5+ unit buildings, 2020-24
-    "hi-hawaii": -1.77, // 54
+    "hi-maui": 0.841, // 1,555 homes in 5+ unit buildings, 2020-24
+    "hi-hawaii": -1.562, // 54
     "hi-kauai": -3.726 - -3.783, // none; Patrick's offset
   },
   r_range: [0.47, 1.43],
+  capacity_share: 0.812,
   finished_per_permit: 0.728,
   market_range: [0.88, 1.25],
 };
@@ -133,7 +145,7 @@ export interface ExpectedHomes {
   /** expected projects (parcels) permitted in five years */
   projects: number;
   /** expected homes permitted: each parcel's chance times its net new
-   *  units */
+   *  units, times the share of capacity built */
   permitted: number;
   /** of those, finished within the five years */
   homes: number;
@@ -151,7 +163,7 @@ export function expectedHomes(results: Iterable<PdevParcel>, params: PdevParams 
     if (R == null) continue;
     const p = pdev5(R, locality, params, isUrbanHonolulu(tmk, locality));
     projects += p;
-    permitted += p * netNewUnits(output, existing_units);
+    permitted += p * netNewUnits(output, existing_units) * params.capacity_share;
   }
   const homes = permitted * params.finished_per_permit;
   return {

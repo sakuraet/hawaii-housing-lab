@@ -28,6 +28,12 @@
 // county's land cost for those lots. A permit naming several lots splits its
 // homes among them, where his gives each lot all of them.
 //
+// Calibration (not part of his fit): the curve gets the number of projects
+// right but expects more homes than the permits added, as projects build less
+// than the rules allow. capacity_share = homes the 2017 to mid-2025 permits
+// added on these parcels, per five years, over the curve times net new units
+// at today's profit ratios.
+//
 // Neighbor islands: each county's offset is set so its Baseline map parcels
 // permit as many homes in 5+ unit buildings in five years as the county did
 // in 2020-2024 (Census, pdev/results/county_table_AZ_OR_HI.csv). Kauaʻi
@@ -257,10 +263,12 @@ for (const [name, train] of [["2017-21 -> 2022-25", (r) => r.Y <= 2021], ["2022-
 }
 
 // ── the level today: the dashboard's Baseline against the permits ───────
-const params = { ...PDEV, intercept: beta[0], slope: beta[1], urban_honolulu: beta[2], r_range: rRange };
+const params0 = { ...PDEV, intercept: beta[0], slope: beta[1], urban_honolulu: beta[2], r_range: rRange };
 const observed5 = (today.reduce((s, l) => s + l.homes, 0) * 5) / 8.5;
-const expected5 = today.reduce((s, l) => s + (l.R == null ? 0 : pdev5(l.R, "hi-honolulu", params, l.urban === 1) * l.net), 0);
-console.log(`Honolulu Baseline, homes permitted per five years: curve ${Math.round(expected5)}, permits 2017-mid 2025 on these lots ${Math.round(observed5)}`);
+const expected5 = today.reduce((s, l) => s + (l.R == null ? 0 : pdev5(l.R, "hi-honolulu", params0, l.urban === 1) * l.net), 0);
+const share = observed5 / expected5;
+const params = { ...params0, capacity_share: share };
+console.log(`Honolulu Baseline, homes permitted per five years: curve ${Math.round(expected5)}, permits 2017-mid 2025 on these lots ${Math.round(observed5)}; capacity_share ${share.toFixed(3)}`);
 
 // ── neighbor islands: offsets matched to Census permits ────────────────
 const table = readFileSync(join("pdev", "results", "county_table_AZ_OR_HI.csv"), "utf8").split(/\r?\n/).filter(Boolean);
@@ -281,7 +289,7 @@ for (const [locality, county] of [["hi-maui", "Maui County"], ["hi-hawaii", "Haw
   const rs = JSON.parse(readFileSync(join("web", "public", "data", `parcels-${locality}.json`), "utf8"))
     .map((p) => {
       const o = calcParcel("current", { ...p, locality });
-      return { R: profitRatio(o, p.assessed_value), net: netNewUnits(o, p.existing_units) };
+      return { R: profitRatio(o, p.assessed_value), net: netNewUnits(o, p.existing_units) * share };
     })
     .filter((r) => r.R != null);
   const permitted = (off) =>
@@ -311,6 +319,7 @@ console.log(
     urban_honolulu: r3(beta[2]),
     island_offset: { "hi-honolulu": 0, ...offsets },
     r_range: rRange,
+    capacity_share: r3(share),
   })
 );
 console.log(
@@ -325,5 +334,6 @@ console.log(
       urban_honolulu: p5p95[2].map((v) => +v.toFixed(2)),
     },
     homes_permitted_5yr: Math.round(observed5),
+    curve_permitted_5yr: Math.round(expected5),
   })
 );

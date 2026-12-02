@@ -19,8 +19,9 @@ county's total.
 The curve is **Patrick Spence's apartment curve** (`apartment_curve` in
 [`pdev/pdev_params.json`](../../pdev/pdev_params.json); his code and
 documentation are in [`pdev/`](../../pdev/README.md)). The card runs his
-specification, refit on the parcels the dashboard shows, and extends it to
-the other counties. The engine code is
+specification, refit on the parcels the dashboard shows, adds one
+calibration step (the share of capacity built, below) and extends it to the
+other counties. The engine code is
 [`src/production/pdev.ts`](../../src/production/pdev.ts); the refit is
 [`scripts/fit-pdev-apartments.mjs`](../../scripts/fit-pdev-apartments.mjs).
 
@@ -38,9 +39,12 @@ For each parcel the scenario runs:
    annual = 1 / (1 + e^−(a + island + urban + b · ln R)); urban is TMK zone 2
    (Kalihi to Kahala).
 3. **Homes** = Σ P5 × net new units: the project's units minus the dwelling
-   units on the lot now (Hawaiʻi Statewide GIS, May 2024). Then × 0.728,
-   Patrick's share of permitted homes finished within five years. The range
-   multiplies by his market conditions, 0.88 (weak) to 1.25 (strong).
+   units on the lot now (Hawaiʻi Statewide GIS, May 2024).
+4. **Share of capacity built**, × 0.812: our calibration step, not part of
+   Patrick's curve (see [Level](#level)).
+5. × 0.728, Patrick's share of permitted homes finished within five years.
+   The range multiplies by his market conditions, 0.88 (weak) to 1.25
+   (strong).
 
 The map files carry each parcel's `assessed_value` (land plus building,
 rounded to $1,000) and `existing_units`, both from public records
@@ -87,15 +91,35 @@ for 2022–25 against 23 observed, and the 2022–25 fit predicts 49 for 2017–
 against 14. Apartment permits come in bursts that profit at the time doesn't
 explain.
 
-**Level.** On today's profit ratios the curve expects 3,456 homes permitted
-on these parcels in five years; the permits of 2017 to mid-2025 added 2,806
-per five years on them. The curve is not rescaled to match, as in Patrick's
-work; the gap is within its bootstrap range.
+## Level
+
+On today's profit ratios the curve expects 3,456 homes permitted on these
+parcels in five years; the permits of 2017 to mid-2025 added 2,806 per five
+years on them. The fit gets the number of projects right (that is what it is
+fitted to); the gap is in homes per project. Net new units assume a project
+builds all the rules allow, and the projects built were smaller.
+
+So the card multiplies homes by the **share of capacity built**, 2,806 / 3,456
+= **0.812** (`capacity_share`), measured on the same parcels' permits. This is
+a calibration step on top of Patrick's curve, not part of it: his
+coefficients are unchanged, and his work reports the unscaled total. It is
+the usual second step after estimating such a model, matching the total to
+observed counts, and works like the market factor buildable-land studies
+apply to zoned capacity.
+
+It changes the level only. Every parcel and scenario is multiplied alike, so
+the chance of development and every comparison between scenarios are the
+same with or without it. Unscaled, the dashboard's Honolulu Baseline would
+be 2,517 finished homes instead of 2,044.
+
+Its limit: it is measured on one 8.5-year stretch, which mixes the 2021–22
+burst with slower years.
 
 ## Neighbor islands
 
 No neighbor island publishes parcel-level permits, so each county's offset is
-set so that its Baseline parcels on the map permit as many homes in buildings
+set so that its Baseline parcels on the map, with the share of capacity
+built, permit as many homes in buildings
 of 5+ units in five years as the county did in 2020–2024 (Census Building
 Permits Survey, from `pdev/results/county_table_AZ_OR_HI.csv`). Their
 assessed values come from the Hawaiʻi Statewide GIS Program's county parcel
@@ -103,8 +127,8 @@ layers; urban Honolulu's term is 0.
 
 | County | Census, 2020–24 | Offset |
 | --- | --- | --- |
-| Maui | 1,555 | +0.632 |
-| Hawaiʻi | 54 | −1.770 |
+| Maui | 1,555 | +0.841 |
+| Hawaiʻi | 54 | −1.562 |
 | Kauaʻi | 0 | +0.057 (Patrick's vacant-lot difference from Oʻahu, kept) |
 
 Kauaʻi permitted none; an offset matching zero would fix every Kauaʻi
@@ -117,17 +141,17 @@ Expected homes finished in five years (range in parentheses):
 
 | County | Baseline | TOD (× 2) | TOD (FAR 4.0) | Parking | Fees |
 | --- | --- | --- | --- | --- | --- |
-| Honolulu | 2,801 (2,465–3,501) | 5,088 | 5,088 | 4,284 | 3,025 |
+| Honolulu | 2,274 (2,001–2,843) | 4,131 | 4,131 | 3,478 | 2,457 |
 | Maui | 1,133 (997–1,416) | 1,486 | 1,402 | 1,408 | 1,247 |
 | Hawaiʻi | 39 (35–49) | 50 | 110 | 42 | 43 |
-| Kauaʻi | 13 (11–16) | 24 | 192 | 13 | 14 |
+| Kauaʻi | 10 (9–13) | 20 | 156 | 11 | 11 |
 
 In Honolulu, parking is ×1.53 the Baseline and fees ×1.08, against ×1.51 and
 ×1.07 in Patrick's results.
 
-On the tool's Oʻahu files the dashboard shows Baseline 2,517 (range
-2,215–3,146), TOD 5,090 (+2,445 on the TOD file's parcels), Parking 3,725
-(+1,208, ×1.48) and Developer Fees 2,721 (+204, ×1.08). The other counties
+On the tool's Oʻahu files the dashboard shows Baseline 2,044 (range
+1,798–2,555), TOD 4,133 (+1,985 on the TOD file's parcels), Parking 3,025
+(+981, ×1.48) and Developer Fees 2,209 (+165, ×1.08). The other counties
 match the table above.
 
 ## Rerunning
@@ -139,7 +163,8 @@ match the table above.
    `mysql ... < scripts/sql/hhdb_lot_assessments.sql > data/hhdb_lot_assessments.tsv`,
    then `npm run build` and `node scripts/fit-pdev-apartments.mjs` (it
    downloads the permits). Copy the `PDEV` and `FIT_BASIS` lines it prints
-   into `src/production/pdev.ts`.
+   into `src/production/pdev.ts`; `PDEV` includes `capacity_share`, and
+   `FIT_BASIS.curve_permitted_5yr` is the unscaled curve's total it prints.
 
 ## Limits
 
@@ -149,9 +174,9 @@ match the table above.
   market range (0.88–1.25) is narrower than that swing.
 - **Today's profit ratio** at today's prices stands in for the next five
   years'.
-- **Net new units** assume a project builds the capacity the rules allow; if
-  projects did not scale with it, parking and TOD would add fewer homes than
-  shown.
+- **Share of capacity built** is one number for every parcel and scenario;
+  if projects did not scale with what the rules allow, parking and TOD would
+  add fewer homes than shown.
 - **Neighbor islands** take Oʻahu's slope with a Census-matched offset;
   Hawaiʻi County's 54 homes is a small total that moves a lot from one
   five-year window to the next. Kauaʻi has no assessed values, so its profit

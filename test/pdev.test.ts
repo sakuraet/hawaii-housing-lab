@@ -100,12 +100,31 @@ describe("expected homes", () => {
     const e = expectedHomes(parcels);
     const p1 = pdev5(110 / 110, "hi-honolulu", PDEV, true);
     const p2 = pdev5(0.9, "hi-maui");
-    const permitted = p1 * 90 + p2 * 40;
+    const permitted = (p1 * 90 + p2 * 40) * PDEV.capacity_share;
     expect(e.permitted).toBeCloseTo(permitted, 9);
     expect(e.projects).toBeCloseTo(p1 + p2, 12);
     expect(e.homes).toBeCloseTo(permitted * PDEV.finished_per_permit, 9);
     expect(e.low).toBeCloseTo(e.homes * 0.88, 9);
     expect(e.high).toBeCloseTo(e.homes * 1.25, 9);
+  });
+
+  it("the share of capacity built scales the level only, never the chance or a scenario's ratio", () => {
+    const parcels = [{ output: out(105, 100, 200) }, { output: out(95, 100, 80), locality: "hi-maui" }];
+    const better = [{ output: out(110, 100, 200) }, { output: out(100, 100, 80), locality: "hi-maui" }];
+    const raw = { ...PDEV, capacity_share: 1 };
+    const e = expectedHomes(parcels);
+    expect(e.projects).toBeCloseTo(expectedHomes(parcels, raw).projects, 12);
+    expect(e.permitted).toBeCloseTo(expectedHomes(parcels, raw).permitted * PDEV.capacity_share, 9);
+    expect(expectedHomes(better).homes / e.homes).toBeCloseTo(
+      expectedHomes(better, raw).homes / expectedHomes(parcels, raw).homes,
+      12
+    );
+  });
+
+  it("the share of capacity built matches the permits on the tool's Honolulu parcels", () => {
+    expect(PDEV.capacity_share).toBeCloseTo(FIT_BASIS.homes_permitted_5yr / FIT_BASIS.curve_permitted_5yr, 3);
+    expect(PDEV.capacity_share).toBeGreaterThan(0);
+    expect(PDEV.capacity_share).toBeLessThanOrEqual(1);
   });
 
   it("a more profitable scenario expects more homes", () => {
