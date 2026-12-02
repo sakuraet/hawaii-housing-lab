@@ -6,7 +6,7 @@
 //   node scripts/run-parcels.mjs <parcels.csv> [out-dir] [--basis land|total]
 //     [--scenario baseline|tod|parking|fees] [--fee-source county|benchmark]
 //     [--tod-threshold 0.5] [--honolulu-tod districts|benchmark]
-//     [--tod-districts web/public/data/parcels-tod.json]
+//     [--tod-districts web/public/data/parcels-tod.json] [--tod-density benchmark|act159]
 //
 // TOD: Honolulu runs only the city's own rules: its TOD pathway on parcels in
 // its TOD special districts (their fields come from --tod-districts, the
@@ -18,7 +18,9 @@
 // each county's transit hub, the TOD areas of Act 159, SLH 2025, and around
 // its all-routes bus stops). --honolulu-tod benchmark instead runs the
 // benchmark on every Oʻahu parcel near a stop, districts included, only to
-// compare the two rules (scripts/tod-compare.mjs).
+// compare the two rules (scripts/tod-compare.mjs). --tod-density act159
+// raises density outside Honolulu to Act 159's FAR 4.0 instead of the
+// benchmark's FAR and density × 2 (src/scenarios/tod.ts, TodDensity).
 //
 // The table has the columns of PARCEL_COLUMNS (src/scenarios/parcels.ts);
 // extra columns are ignored. out-dir defaults to out/parcel-runs, which git
@@ -45,6 +47,12 @@ const thresholdAt = args.indexOf("--tod-threshold");
 const tod_threshold = thresholdAt >= 0 ? Number(args.splice(thresholdAt, 2)[1]) : 0.5;
 const hnlAt = args.indexOf("--honolulu-tod");
 const honolulu_tod = hnlAt >= 0 ? args.splice(hnlAt, 2)[1] : "districts";
+const densityAt = args.indexOf("--tod-density");
+const tod_density = densityAt >= 0 ? args.splice(densityAt, 2)[1] : "benchmark";
+if (!["benchmark", "act159"].includes(tod_density)) {
+  console.error("--tod-density must be benchmark or act159");
+  process.exit(1);
+}
 const districtsAt = args.indexOf("--tod-districts");
 const districtsPath =
   districtsAt >= 0 ? args.splice(districtsAt, 2)[1] : join("web", "public", "data", "parcels-tod.json");
@@ -96,6 +104,7 @@ const runs = runParcels(parcels, {
   tod_benchmark: todBenchmarkRule({ threshold_mi: tod_threshold }),
   honolulu_tod,
   tod_districts,
+  tod_density,
 });
 const summary = summarizeRuns(runs);
 
@@ -155,7 +164,7 @@ writeFileSync(join(outDir, "summary.csv"), csv(SUMMARY, summary.map((s) => SUMMA
 writeFileSync(join(outDir, "not_modeled.csv"), csv(["locality", "zone_label", "status", "reason", "parcels"], notRunRows));
 writeFileSync(join(outDir, "problems.txt"), problems.length ? problems.join("\n") + "\n" : "");
 
-console.log(`${parcels.length} parcels run from ${input} (scenario: ${scenario}, fees: ${fee_source}, land basis: ${land_basis}${scenario === "tod" ? `, TOD threshold: ${tod_threshold} mi` : ""})`);
+console.log(`${parcels.length} parcels run from ${input} (scenario: ${scenario}, fees: ${fee_source}, land basis: ${land_basis}${scenario === "tod" ? `, TOD threshold: ${tod_threshold} mi, density: ${tod_density}` : ""})`);
 if (problems.length) console.log(`${problems.length} rows left out; see problems.txt`);
 console.table(summary);
 if (scenario === "tod") {

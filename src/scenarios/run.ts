@@ -9,7 +9,7 @@ import { getLocality } from "../localities";
 import { calcParcel, type Parcel } from "../parcels";
 import { landCostPerSqft, toParcel, type LandBasis, type StatewideParcel } from "./parcels";
 import { baselinePathway, feeSourceLevers, scenarioSetup, type FeeSource, type ScenarioId } from "./scenarios";
-import { benchmarkEligible, todBenchmarkLevers, TOD_BENCHMARK, type TodBenchmarkRule } from "./tod";
+import { benchmarkEligible, todBenchmarkLevers, TOD_BENCHMARK, type TodBenchmarkRule, type TodDensity } from "./tod";
 
 /** which TOD rule a parcel ran under: Honolulu's TOD pathway (a parcel in
  *  one of its special districts), the benchmark (near a major stop), or
@@ -61,6 +61,9 @@ export interface RunOptions {
   /** TOD scenario: the benchmark rule's settings (threshold, multipliers);
    *  default TOD_BENCHMARK */
   tod_benchmark?: TodBenchmarkRule;
+  /** TOD scenario outside Honolulu: how density rises, the team's benchmark
+   *  (FAR and density × 2, default) or Act 159's FAR 4.0 */
+  tod_density?: TodDensity;
   /** TOD scenario in Honolulu: "districts" (default) runs only the city's own
    *  rules, its TOD pathway on parcels in its special districts, and the
    *  baseline everywhere else; no transit distance applies on Oʻahu.
@@ -110,7 +113,9 @@ export function runParcel(p: StatewideParcel, opts: RunOptions = {}): ParcelRun 
       p.locality === "hi-honolulu" ? setup.pathway === "tod" && hnlMode === "benchmark" : !!setup.tod_benchmark;
     const benchmark = !cityTod && benchmarkHere && benchmarkEligible(p.transit_distance_mi, rule);
     // the benchmark sets the envelope; levers the caller set still win
-    const all = benchmark ? { ...levers, ...todBenchmarkLevers(pathway, parcel, rule), ...opts.levers } : levers;
+    const all = benchmark
+      ? { ...levers, ...todBenchmarkLevers(pathway, parcel, rule, opts.tod_density), ...opts.levers }
+      : levers;
     const output = calcParcel(pathway, parcel, all, pathway === "tod" ? { tier: setup.tod_tier } : {});
     const tod_rule: TodRuleApplied | undefined =
       opts.scenario === "tod" ? (cityTod ? "honolulu" : benchmark ? "benchmark" : "none") : undefined;

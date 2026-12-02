@@ -19,6 +19,7 @@ import {
   todBenchmarkLevers,
   type Envelope,
   type SliderInputs,
+  type TodDensity,
   type TodTier,
 } from "feasim-challenge";
 import {
@@ -141,18 +142,20 @@ const nearHub = (parcel: ParcelRow) =>
   benchmarkEligible(parcel.transit_distance_mi);
 
 // a parcel's levers under current zoning in another county; in the TOD
-// scenario near a hub, the benchmark's height, FAR, unit cap and parking,
-// with the height and FAR levers' changes applied to them and a parking
-// ratio the user set kept
+// scenario near a hub, the benchmark's height, FAR, unit cap and parking
+// (its density as the TOD Density option says: FAR and density × 2, or Act
+// 159's FAR 4.0), with the height and FAR levers' changes applied to them
+// and a parking ratio the user set kept
 function currentLevers(
   row: ParcelRow,
   s: GaugeInputs,
-  county: CountyId
+  county: CountyId,
+  density: TodDensity = "benchmark"
 ): SliderInputs {
   const moved = movedLevers(s, county);
   const levers = parcelLevers("current", row, moved);
   if (s.scenario !== "tod" || !nearHub(row)) return levers;
-  const b = todBenchmarkLevers("current", { ...row, locality: county });
+  const b = todBenchmarkLevers("current", { ...row, locality: county }, undefined, density);
   const { height_delta = 0, far_delta = 0 } = moved;
   return {
     ...levers,
@@ -194,6 +197,8 @@ function runPathway(
   tierPdt: TodTier,
   tierIpdt: TodTier,
   county: CountyId,
+  /** other counties' TOD scenario: how density rises near a hub */
+  todDensity: TodDensity = "benchmark",
   /** the parcels' data file, for the cache, when it isn't the program's own
    *  (the Baseline run on the TOD scenario's parcels) */
   dataKey = dataKeyFor(program, county)
@@ -202,9 +207,9 @@ function runPathway(
   if (!isHonolulu(county)) {
     const calc = (parcel: ParcelRow, s: GaugeInputs) => {
       const row = { ...parcel, locality: county };
-      return calcParcel("current", row, currentLevers(row, s, county));
+      return calcParcel("current", row, currentLevers(row, s, county, todDensity));
     };
-    return runGauge(dataKey, parcels, sliders, calc);
+    return runGauge(`${dataKey}|${todDensity}`, parcels, sliders, calc);
   }
   const pathway = pathwayOf(program);
   const calc = (parcel: ParcelRow, s: GaugeInputs) => {
@@ -401,6 +406,9 @@ export function PolicyGaugeDashboard() {
   // scenario's (full approval)
   const [todTierPdt, setTodTierPdt] = useState<TodTier>(SCENARIO_TOD_TIER);
   const [todTierIpdt, setTodTierIpdt] = useState<TodTier>(SCENARIO_TOD_TIER);
+  // the other counties' TOD scenario: the team's benchmark (FAR and density
+  // × 2) or Act 159's FAR 4.0
+  const [todDensity, setTodDensity] = useState<TodDensity>("benchmark");
 
   const [selectedParcelId, setSelectedParcelId] = useState<string | null>(null);
   // Whether the user has clicked a parcel since this pathway loaded. Until
@@ -487,9 +495,10 @@ export function PolicyGaugeDashboard() {
         mapInputs,
         todTierPdt,
         todTierIpdt,
-        mapCounty
+        mapCounty,
+        todDensity
       ),
-    [activeParcels, mapInputs, todTierPdt, todTierIpdt, mapCounty]
+    [activeParcels, mapInputs, todTierPdt, todTierIpdt, mapCounty, todDensity]
   );
 
   // TOD only: each parcel's envelope status at its regime's tier
@@ -530,12 +539,16 @@ export function PolicyGaugeDashboard() {
       const row = { ...parcel, locality: mapCounty };
       const env = pathwayEnvelope("current", row);
       if (mapInputs.scenario !== "tod" || !nearHub(parcel)) return env;
-      const b = todBenchmarkLevers("current", row);
+      const b = todBenchmarkLevers("current", row, undefined, todDensity);
+      // Act 159 lifts the unit cap (Infinity): FAR 4.0 sets the size
+      const uncapped: Envelope = { ...env };
+      delete uncapped.max_units;
       return {
-        ...env,
+        ...(b.max_units === Infinity ? uncapped : env),
         height_limit: b.height_limit ?? env.height_limit,
         max_far: b.max_far ?? env.max_far,
-        ...(b.max_units !== undefined && { max_units: b.max_units }),
+        ...(b.max_units !== undefined &&
+          Number.isFinite(b.max_units) && { max_units: b.max_units }),
       };
     }
     const pathway = pathwayFor(mapInputs.program, mapCounty);
@@ -553,6 +566,7 @@ export function PolicyGaugeDashboard() {
     todTierPdt,
     todTierIpdt,
     mapCounty,
+    todDensity,
   ]);
 
 
@@ -591,6 +605,7 @@ export function PolicyGaugeDashboard() {
       "base",
       "base",
       mapCounty,
+      "benchmark",
       // the cache key says whose parcels these are (the TOD scenario's
       // include parcels the Baseline file doesn't)
       `${dataKeyFor(mapInputs.program, mapCounty)}|baseline|${mapInputs.fee_source}`
@@ -612,7 +627,11 @@ export function PolicyGaugeDashboard() {
       nearHub(selectedParcel.parcel)
     ) {
       const { transit_stop, transit_distance_mi } = selectedParcel.parcel;
-      return `TOD: ${transit_distance_mi} mi from ${transit_stop ?? "a bus hub"}`;
+      const where =
+        transit_distance_mi === 0
+          ? `in ${transit_stop ?? "a TOD area"}`
+          : `${transit_distance_mi} mi from ${transit_stop ?? "a bus hub"}`;
+      return `TOD${todDensity === "act159" ? " (FAR 4.0)" : ""}: ${where}`;
     }
     if (programIn(mapInputs.program, mapCounty) !== "tod" || !selectedParcel)
       return undefined;
@@ -622,7 +641,7 @@ export function PolicyGaugeDashboard() {
     return todStatus.get(selectedParcel.parcel.tmk) === "not_applicable"
       ? `${name}: Not Applicable`
       : name;
-  }, [mapInputs.program, mapInputs.scenario, selectedParcel, todStatus, mapCounty]);
+  }, [mapInputs.program, mapInputs.scenario, selectedParcel, todStatus, mapCounty, todDensity]);
 
   // a parking lever set below the legal minimum needs a variance, except in
   // the Parking scenario, which removes the minimums
@@ -707,6 +726,8 @@ export function PolicyGaugeDashboard() {
             onTodTierPdtChange={setTodTierPdt}
             todTierIpdt={todTierIpdt}
             onTodTierIpdtChange={setTodTierIpdt}
+            todDensity={todDensity}
+            onTodDensityChange={setTodDensity}
             onTourStart={handleTourStart}
             county={county}
             onCountyChange={selectCounty}

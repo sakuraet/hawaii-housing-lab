@@ -92,20 +92,48 @@ export function benchmarkEligible(
   return withinTod(transit_distance_mi, rule.threshold_mi);
 }
 
+/** How the TOD rule raises density:
+ *  "benchmark": the team's benchmark, FAR × 2 and a lot-area-per-unit cap
+ *    × 2 (TOD_BENCHMARK);
+ *  "act159": Hawaiʻi's "transit-supportive density" (Act 159, SLH 2025, HRS
+ *    § 226-63(d)), development standards that allow an FAR of at least 4.0
+ *    in a county-designated TOD area: the FAR is 4.0, or today's where that
+ *    is higher, and the unit cap gives way to it, so a zone that caps units
+ *    by lot area builds whatever FAR 4.0 holds.
+ *  Height and parking follow the benchmark either way. */
+export type TodDensity = "benchmark" | "act159";
+
+export const TOD_DENSITIES: readonly TodDensity[] = ["benchmark", "act159"];
+
+/** Act 159's transit-supportive FAR in a county-designated TOD area (the
+ *  higher figures it sets near mass transit stations do not apply off Oʻahu) */
+export const ACT159_MIN_FAR = 4.0;
+
 /** The levers that turn a parcel's baseline envelope into the benchmark's:
- *  its baseline height, FAR and density cap, multiplied. Pass them to
+ *  its baseline height multiplied, and its FAR and density cap multiplied
+ *  ("benchmark") or raised to Act 159's FAR 4.0 ("act159"). Pass them to
  *  calcParcel with the same baseline pathway. Assumes the parcel is eligible
  *  and its zone allows multi-family housing (runParcel checks both). */
 export function todBenchmarkLevers(
   pathway: ProgramId,
   parcel: Parcel,
-  rule: TodBenchmarkRule = TOD_BENCHMARK
+  rule: TodBenchmarkRule = TOD_BENCHMARK,
+  density: TodDensity = "benchmark"
 ): Partial<SliderInputs> {
   const envelope = pathwayEnvelope(pathway, parcel);
   const levers: Partial<SliderInputs> = {
     height_limit: Math.max(rule.min_height_ft, envelope.height_limit * rule.height_multiplier),
     parking_ratio: rule.parking_ratio,
   };
+  if (density === "act159") {
+    // at least 4.0; a zone that sets no FAR (Infinity) gets 4.0 in place of
+    // its unit cap
+    levers.max_far = Number.isFinite(envelope.max_far)
+      ? Math.max(ACT159_MIN_FAR, envelope.max_far)
+      : ACT159_MIN_FAR;
+    levers.max_units = Infinity;
+    return levers;
+  }
   // Infinity: the code sets no FAR, so there is nothing to multiply
   if (Number.isFinite(envelope.max_far)) levers.max_far = envelope.max_far * rule.far_multiplier;
   const limits = currentLimits(getLocality(parcel.locality), parcel.zone_class, parcel.lot_sqft);

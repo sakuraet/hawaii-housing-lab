@@ -416,6 +416,37 @@ public parcel layer, which differ by more than 1% on 861 of the district
 parcels, and 4 district parcels are not in it; the map uses UHERO's Oʻahu
 files.
 
+**Two density options outside Honolulu** (`TodDensity` in
+`src/scenarios/tod.ts`; the dashboard's TOD Density control,
+`run-parcels.mjs --tod-density`):
+
+- *FAR & density × 2* (default): the team's benchmark above.
+- *FAR 4.0 (Act 159)*: Hawaiʻi's "transit-supportive density", development
+  standards that allow an FAR of at least 4.0 in a county-designated TOD
+  area (Act 159, SLH 2025; HRS § 226-63(d)). The FAR becomes 4.0, or today's
+  where that is higher, and the unit cap gives way to it, so a zone that
+  caps units by lot area (every Hawaiʻi County and Kauaʻi zone here) builds
+  whatever FAR 4.0 holds. Act 159's higher figures near mass transit
+  stations (6.0 and 7.0) do not apply off Oʻahu.
+
+Height × 1.5 (at least 65 ft) and parking at 0.5 per unit are the same in
+both. The two differ most where zones cap units rather than FAR. On Maui,
+whose zones near the hubs set an FAR (B-2 2.0, A-2 0.9, B-3 4.0), FAR 4.0 is
+the same as × 2 for B-2 and gives less than × 2 on the 13 B-3 lots.
+
+Statewide (2026-12-01), each county's total units:
+
+| County | Baseline | FAR & density × 2 | FAR 4.0 (Act 159) |
+| --- | --- | --- | --- |
+| Maui | 328,642 | 393,054 (+64,412) | 375,795 (+47,153) |
+| Hawaiʻi | 157,439 | 180,772 (+23,333) | 382,025 (+224,586) |
+| Kauaʻi | 43,700 | 51,134 (+7,434) | 179,561 (+135,861) |
+
+Strong parcels barely move between the two (Hawaiʻi 483 and 485, Maui 515
+and 515, Kauaʻi none): the extra capacity is mostly on lots that do not
+pencil either way. No parcel gets fewer units than its baseline under
+either option.
+
 **In the web map** the TOD scenario differs by county:
 
 - **Honolulu** keeps the city's own TOD rules: PD-T and IPD-T at full

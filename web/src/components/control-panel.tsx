@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SCENARIOS, scenarioSetup, type TodTier } from "feasim-challenge";
+import { SCENARIOS, scenarioSetup, type TodDensity, type TodTier } from "feasim-challenge";
 
 import {
   Select,
@@ -38,6 +38,9 @@ interface Props {
   onTodTierPdtChange?: (tier: TodTier) => void;
   todTierIpdt?: TodTier;
   onTodTierIpdtChange?: (tier: TodTier) => void;
+  /** TOD outside Honolulu: how density rises near a hub or in a TOD area */
+  todDensity?: TodDensity;
+  onTodDensityChange?: (density: TodDensity) => void;
   /** the county on the map */
   county: CountyId;
   onCountyChange: (county: CountyId) => void;
@@ -521,6 +524,13 @@ const PDT_TIER_OPTIONS = tierOptions("pdt");
 const IPDT_TIER_OPTIONS = tierOptions("ipdt");
 const PDT_TIER_INFO =
   "Base: underlying zoning. Minor / Major Permit: FAR 3.5 in B-2 and BMX-3, else 1.2x base; height +60 / +120 ft, up to the map's bonus height. PD-T Approval: FAR 7.0 or 2x base, up to the map's bonus height. Above Base, community benefits are not priced.";
+// the other counties' TOD density options (src/scenarios/tod.ts, TodDensity)
+const TOD_DENSITY_OPTIONS = [
+  { value: "benchmark", label: "FAR & density × 2" },
+  { value: "act159", label: "FAR 4.0 (Act 159)" },
+];
+const TOD_DENSITY_INFO =
+  "How the TOD rule raises density near a transit hub or in a TOD area. FAR & density × 2: the team's benchmark, twice today's FAR and twice the units the lot area allows. FAR 4.0 (Act 159): Hawaiʻi's transit-supportive density, an FAR of at least 4.0 (today's if higher) in place of the unit cap. Either way, height × 1.5 (at least 65 ft) and 0.5 parking stalls per unit.";
 const IPDT_TIER_INFO =
   "Base: underlying zoning plus the open-space bonus. IPD-T Approval: 2x FAR (max 7.5) and height (max 450 ft), or the station plan's; needs a 20,000 sqft lot. Community benefits are not priced.";
 
@@ -722,6 +732,8 @@ export function ControlPanel({
   onTodTierPdtChange,
   todTierIpdt,
   onTodTierIpdtChange,
+  todDensity,
+  onTodDensityChange,
   onTourStart,
   county,
   onCountyChange,
@@ -880,6 +892,17 @@ export function ControlPanel({
                     onChange={(v) => onTodTierPdtChange(v as TodTier)}
                   />
                 )}
+                {inputs.scenario === "tod" &&
+                  county !== "hi-honolulu" &&
+                  onTodDensityChange && (
+                    <OptionSelect
+                      label="TOD Density"
+                      value={todDensity ?? "benchmark"}
+                      info={TOD_DENSITY_INFO}
+                      options={TOD_DENSITY_OPTIONS}
+                      onChange={(v) => onTodDensityChange(v as TodDensity)}
+                    />
+                  )}
                 {inputs.program === "tod" && onTodTierIpdtChange && (
                   <OptionSelect
                     label="IPD-T Standard"

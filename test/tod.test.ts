@@ -11,6 +11,7 @@ import type { StatewideParcel } from "../src/scenarios/parcels";
 import { runParcel, type TodDistrictFields } from "../src/scenarios/run";
 import { SCENARIO_PARKING_RATIO } from "../src/scenarios/scenarios";
 import {
+  ACT159_MIN_FAR,
   benchmarkEligible,
   todBenchmarkLevers,
   todBenchmarkRule,
@@ -154,5 +155,43 @@ describe("the TOD scenario in statewide runs", () => {
   it("skips zones that do not allow multi-family housing", () => {
     const r = runParcel(near({ ...HNL, zone_class: "R-5", height: 30 }), { scenario: "tod" });
     expect(r.status).toBe("not_modeled");
+  });
+});
+
+describe("the TOD density option: the benchmark or Act 159's FAR 4.0", () => {
+  // a Maui B-2 lot (FAR 2.0) and a Hawaiʻi County RM-1 lot (1,000 sqft per
+  // unit, no FAR)
+  const MAUI: StatewideParcel = { locality: "hi-maui", tmk: "T-MAUI", lot_sqft: 20000, zone_class: "B-2", height: 60 };
+  const HILO: StatewideParcel = { locality: "hi-hawaii", tmk: "T-HILO", lot_sqft: 20000, zone_class: "RM-1", height: 45 };
+
+  it("Act 159 sets FAR 4.0 where the zone's is lower and keeps a higher one", () => {
+    expect(todBenchmarkLevers("current", MAUI, TOD_BENCHMARK, "act159").max_far).toBe(ACT159_MIN_FAR);
+    const b3 = { ...MAUI, zone_class: "B-3" };
+    const far = pathwayEnvelope("current", b3).max_far;
+    expect(todBenchmarkLevers("current", b3, TOD_BENCHMARK, "act159").max_far).toBe(Math.max(ACT159_MIN_FAR, far));
+  });
+
+  it("Act 159 lifts a lot-area unit cap and gives a no-FAR zone FAR 4.0", () => {
+    const levers = todBenchmarkLevers("current", HILO, TOD_BENCHMARK, "act159");
+    expect(levers.max_far).toBe(4);
+    expect(levers.max_units).toBe(Infinity);
+    // height and parking are the benchmark's either way
+    const bench = todBenchmarkLevers("current", HILO);
+    expect(levers.height_limit).toBe(bench.height_limit);
+    expect(levers.parking_ratio).toBe(bench.parking_ratio);
+  });
+
+  it("on a capped lot, Act 159 builds more than the benchmark, and both more than today", () => {
+    const today = runParcel(near(HILO)).output!.max_units;
+    const bench = runParcel(near(HILO), { scenario: "tod" }).output!.max_units;
+    const act = runParcel(near(HILO), { scenario: "tod", tod_density: "act159" }).output!.max_units;
+    expect(bench).toBe(today * 2);
+    expect(act).toBeGreaterThan(bench);
+  });
+
+  it("does not reach Honolulu, which keeps the city's rules", () => {
+    const tod = runParcel(near(HNL), { scenario: "tod", tod_density: "act159" });
+    expect(tod.tod_rule).toBe("none");
+    expect(tod.output).toEqual(runParcel(near(HNL)).output);
   });
 });
