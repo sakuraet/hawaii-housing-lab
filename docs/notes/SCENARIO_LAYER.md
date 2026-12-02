@@ -214,7 +214,7 @@ Engine changes:
 
 ### 4. Transit-oriented density
 
-The transit stops, parcel distances, benchmark rule and comparison page are Phillip Lee's work.
+The transit stops, parcel distances and benchmark rule are Phillip Lee's work.
 
 - **Major transit stop:** a rail station, or a bus stop with service every
   15 minutes or better at peak. Only Oʻahu has rail; on the neighbor islands
@@ -282,7 +282,8 @@ The transit stops, parcel distances, benchmark rule and comparison page are Phil
 
 In the TOD scenario, Honolulu runs only the city's own TOD rules (PD-T and
 IPD-T); the benchmark applies to the other counties (see below). On Oʻahu
-the benchmark runs only in the comparison page, as a policy variant.
+the benchmark runs only when asked (`--honolulu-tod benchmark`), for testing
+locally.
 
 Parcel data needs a distance to the nearest major stop. This is in place for
 rail and bus:
@@ -388,7 +389,7 @@ Community College on Kauaʻi. In Hilo, Moʻoheau is both.
 Each run records which rule applied (`tod_rule`). `--tod-threshold 0.25` runs
 the sensitivity case. `--honolulu-tod benchmark` runs the benchmark on every
 Oʻahu parcel near a stop instead, districts included; it is only for
-comparing the two rules (`scripts/tod-compare.mjs`).
+comparing the two rules when testing locally.
 
 Statewide run (2026-12-01), on `data/parcels_statewide_scenario_tod.csv`:
 

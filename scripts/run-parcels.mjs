@@ -18,7 +18,7 @@
 // each county's transit hub, the TOD areas of Act 159, SLH 2025, and around
 // its all-routes bus stops). --honolulu-tod benchmark instead runs the
 // benchmark on every Oʻahu parcel near a stop, districts included, only to
-// compare the two rules (scripts/tod-compare.mjs). --tod-density act159
+// compare the two rules when testing locally. --tod-density act159
 // raises density outside Honolulu to Act 159's FAR 4.0 instead of the
 // benchmark's FAR and density × 2 (src/scenarios/tod.ts, TodDensity).
 //

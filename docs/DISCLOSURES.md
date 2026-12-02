@@ -31,7 +31,7 @@ with their coefficients written in the source:
 
 | Service | Used for | Cost and access | Terms to note |
 | ------- | -------- | --------------- | ------------- |
-| Esri World Light Gray Canvas basemap (`server.arcgisonline.com`) | The map's background tiles (`web/src/components/map.tsx`) and the TOD comparison page's | Free, no API key | Esri's terms of use require the attribution the map shows; Esri may require an ArcGIS account or limit use for production or high-traffic deployments. To confirm before a public launch. The map works without tiles (parcels still draw) and another tile service can be swapped in at one line |
+| Esri World Light Gray Canvas basemap (`server.arcgisonline.com`) | The map's background tiles (`web/src/components/map.tsx`) | Free, no API key | Esri's terms of use require the attribution the map shows; Esri may require an ArcGIS account or limit use for production or high-traffic deployments. To confirm before a public launch. The map works without tiles (parcels still draw) and another tile service can be swapped in at one line |
 
 Everything else the tool shows is computed in the browser from its own data
 files. The Rubik font is downloaded once when the tool is built and served with

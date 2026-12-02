@@ -68,8 +68,8 @@ export interface RunOptions {
    *  rules, its TOD pathway on parcels in its special districts, and the
    *  baseline everywhere else; no transit distance applies on Oʻahu.
    *  "benchmark" instead runs the benchmark on every Oʻahu parcel near a major
-   *  stop, districts included, only to compare the two rules
-   *  (scripts/tod-compare.mjs) */
+   *  stop, districts included, only to compare the two rules when testing
+   *  locally */
   honolulu_tod?: "districts" | "benchmark";
   /** TOD scenario: Honolulu's TOD special district parcels by TMK; without
    *  them no Honolulu parcel is in a district, and TOD matches the baseline
