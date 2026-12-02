@@ -12,28 +12,45 @@ should still be noted if its terms affect your submission.
 | ---- | -------- |
 | Claude Code | Restructuring the model so each county's rules and assumptions live in a config file (`src/core/`, `src/localities/`) instead of the calculation code; porting the team's later model changes from `@uhero/feasim` 0.2.1; writing the tests that check the config against the original model (`test/honolulu-config.test.ts`, `test/schedule.test.ts`, `test/zoning.test.ts`, `test/parking.test.ts`, `test/fees.test.ts`, `test/market.test.ts`, `test/locality.test.ts`); drafting documentation |
 | Claude (Anthropic) | The probability-of-development analysis in `pdev/`: assembling the data, writing the Python research scripts, fitting and testing the curves, and drafting its documentation, under Patrick Spence's direction and review. Every number in `pdev/pdev_params.json` traces to a script in `pdev/code` and a dataset in `pdev/DATA_SOURCES.md` |
+| Claude Code | Under Sakura Takahashi's direction and review: the engine fixes and scenario work after the first release (the neighbor-island side yards sized to the building built; the TOD scenario's Honolulu district fields, neighbor-island transit hubs, TOD Pilot Areas and the Act 159 density option, `src/scenarios/`); the five-year expected-homes model for apartment zones (`src/production/pdev.ts`) and its fit (`scripts/fit-pdev-apartments.mjs`, `scripts/sql/hhdb_lot_assessments.sql`); the local-centroid and Hele-On timetable steps (`scripts/parcel-centroids.py`, `scripts/heleon-timetables.py`), the map-file steps (`scripts/add-map-transit.mjs`, `scripts/add-map-existing-use.mjs`); the dashboard's TOD density control, homes-in-five-years card and county-switch fix; their tests; and drafting documentation. Every fitted number in `PDEV` is printed by the fit script from the inputs `docs/notes/PDEV.md` lists |
 
 # Pretrained Models, Weights, and Embeddings
 
-[List any pretrained models, model weights, embeddings, or model libraries your
-tool incorporates or requires. For each, give the name, source, and the license
-or terms that govern it. Flag any noncommercial, field-of-use, or
-acceptable-use restrictions.]
+None. The tool incorporates no pretrained models, model weights, embeddings or
+machine-learning libraries. Its statistical pieces are small fitted equations
+with their coefficients written in the source:
 
 | Model / asset | Source | License / terms | Restrictions |
 | ------------- | ------ | --------------- | ------------ |
-| [name] | [URL] | [license] | [none / noncommercial / etc.] |
+| Probability-of-development curves (`pdev/pdev_params.json`) | Fitted by the team (Patrick Spence) on public permit, assessment and hazard data; see `pdev/DATA_SOURCES.md` | Apache-2.0, as this repository | None |
+| Five-year development curve for apartment zones (`PDEV` in `src/production/pdev.ts`) | Fitted by the team on Honolulu building permits (Honolulu Open Data) and UHERO's Hawaiʻi Housing Database; see `docs/notes/PDEV.md` | Apache-2.0, as this repository | None: only the coefficients are in the repository, not the data they were fitted on |
 
 # External APIs and Hosted Services
 
-[List any API or hosted service your tool needs to function. Note whether there
-is a free tier, whether access could lapse, and any terms limiting commercial,
-government, or downstream use. Reviewers prioritize tools whose data and services
-remain freely available to end users.]
+**The tool at runtime** needs one hosted service:
+
+| Service | Used for | Cost and access | Terms to note |
+| ------- | -------- | --------------- | ------------- |
+| Esri World Light Gray Canvas basemap (`server.arcgisonline.com`) | The map's background tiles (`web/src/components/map.tsx`) and the TOD comparison page's | Free, no API key | Esri's terms of use require the attribution the map shows; Esri may require an ArcGIS account or limit use for production or high-traffic deployments. To confirm before a public launch. The map works without tiles (parcels still draw) and another tile service can be swapped in at one line |
+
+Everything else the tool shows is computed in the browser from its own data
+files. The Rubik font is downloaded once when the tool is built and served with
+it, so browsers don't call Google.
+
+**Building the data** (not needed to run the tool, which reads the built files)
+calls free public services, any of which could change or lapse:
+
+| Service | Used by | Access |
+| ------- | ------- | ------ |
+| Hawaiʻi Statewide GIS Program file downloads and map services (`files.hawaii.gov`, `geodata.hawaii.gov`) | `scripts/fetch_data.py`; `scripts/transit-distances.mjs` without `--centroids` | Free, public |
+| City and County of Honolulu HOLIS feature service (`services.arcgis.com`) | `scripts/fetch_data.py` (zoning height map) | Free, public |
+| Honolulu Open Data (Socrata API, `data.honolulu.gov`, dataset 4vab-c87q) | `scripts/fit-pdev-apartments.mjs` (building permits) | Free, public, no key |
+| TheBus, Maui Bus and Kauaʻi Bus GTFS feeds | `scripts/bus-stops.mjs` | Free, public; no license stated (see [DATA_PROVENANCE.md](DATA_PROVENANCE.md)) |
+| UHERO's Hawaiʻi Housing Database | `scripts/sql/hhdb_lot_assessments.sql`, for refitting the five-year curve and classing parcels' existing use | Not public: UHERO staff on the UH VPN. The tool and its tests don't need it; the fitted coefficients and the map's existing-use classes are what ship |
 
 # Dependency Licenses
 
-[Confirm that your runtime dependencies are permissively licensed and compatible with closed-source downstream integration. Copyleft (GPL, AGPL, LGPL, MPL, EUPL), source-available-but-not-open-source, noncommercial, or unknown-license dependencies must be flagged here and resolved. Your SBOM (exported from GitHub's dependency graph) is the source of truth; summarize any exceptions.]
+Runtime dependencies are permissively licensed and compatible with closed-source downstream integration, with the exceptions flagged and resolved below. The SBOM from GitHub's dependency graph is the source of truth.
 
 | Dependency | License | Runtime or dev-only | Notes |
 | ---------- | ------- | ------------------- | ----- |
@@ -46,6 +63,7 @@ remain freely available to end users.]
 | [Rubik](https://fonts.google.com/specimen/Rubik) (the tool's font) | SIL Open Font License 1.1 | Runtime | ok: OSI-approved and can be bundled. `next/font` downloads it from Google Fonts when the tool is built and serves it with the tool, so it isn't in the repository and browsers don't call Google |
 | Python data scripts (`scripts/requirements.txt`): pandas, geopandas, shapely, numpy | BSD-3-Clause | Data build only | ok: permissive |
 | pyogrio, pyproj, GDAL (`libgdal-core`) | MIT | Data build only | ok: permissive |
+| `pdftotext` (xpdf or Poppler), called by `scripts/heleon-timetables.py` | GPL-2.0 or GPL-3.0 | Data build only, optional | Flagged, resolved: an external program the script runs to read Hele-On's PDF timetables, installed separately; it is not linked into, copied into or shipped with the tool, and its output (stop counts) is data |
 
 The license scan read every package in `package-lock.json` (Nov. 10, 2026). Only the packages flagged above aren't permissive:
 
@@ -57,7 +75,13 @@ The MPL-2.0 is a file-level copyleft: it would apply only to changes made to tho
 
 # Generated or Copied Code
 
-[Note any code copied or adapted from external sources, and the license it came under. Ensure attribution requirements (e.g., an entry in NOTICE) are met.]
+No code was copied from outside sources other than UHERO's model package,
+below. Formulas taken from published methods are written fresh and cited where
+they are used: the polygon centroid (shoelace formula) in
+`src/scenarios/transit.ts`, the great-circle distance, and Patrick Spence's
+probability-of-development form in `src/production/pdev.ts`. The transit and
+TOD code (`src/scenarios/transit.ts`, `gtfs.ts`, `tod.ts` and the transit
+scripts) was written by a team member (Phillip Lee).
 
 ## Important Notice (WIP) 
 Note: imported unchanged in commit `b29c53c` this is from @uhero/policy-simulator which is OSI compliant.
