@@ -77,9 +77,10 @@ The ones most likely to move results come first.
 ## Known limitations
 
 - Hard cost and sale prices are Honolulu engine defaults, and the market estimates are Honolulu's; only AMI and rent growth are the county's own. Land cost ($50/sqft) is Kauaʻi's own, a team estimate.
-- Height comes from each parcel's `height`, so the parcel data must carry the right limit:
-    - 40 ft and 4 stories for multiple-family in residential districts, and no more than 10 ft above a residence within 30 ft (8-4.5(b)(2));
+- Height in feet comes from each parcel's `height`, so the parcel data must carry the right limit; the story caps are in `zones.ts` (`max_stories`):
+    - 40 ft and 4 stories for multiple-family in residential districts, and no more than 10 ft above a residence within 30 ft (8-4.5(b)(2)). The 10 ft step-down isn't modeled, since the parcel data has no neighboring buildings;
     - 35 ft and 2 stories in CN; 50 ft in CG (8-6.3(f)).
+- Whether an apartment building in CG takes CG's 50 ft (8-6.3(f)(1)) or the residential 40 ft and 4 stories (8-4.8, which sends residential development in other districts to Article 4's standards) isn't settled; the model uses 50 ft. At baseline no CG lot builds above one story, so it doesn't change results today.
 - Side and rear yards are taken at the full height, so shorter buildings get slightly less floor area than they could.
 - Retail parking leaves out the 1 stall per 3 employees and the minimum of 4.
 - The workforce housing rule is not applied anywhere, though R-1 to R-6, CN and CG projects of more than 10 units may owe 20%.
@@ -305,19 +306,20 @@ The model builds R-10 and R-20 to the maximum density, so those projects qualify
 
 ## Engine changes
 
-Two optional fields, so Honolulu, Maui and Hawaiʻi County are unchanged:
+Three optional fields, so Honolulu, Maui and Hawaiʻi County are unchanged:
 
 | Change | File | Why |
 | --- | --- | --- |
 | `CurrentZoningRules.units_round_up_at`: a fractional unit at or above this share counts | `core/locality.ts`, `core/zoning.ts` | Kauaʻi counts a fraction of 65% or more (8-4.6(f)) |
 | `YardRules.side_rear_height_fraction`: side and rear yards are at least this share of the building's height | `core/locality.ts`, `calc-bill6.ts` | Kauaʻi's 5 ft or half the wall height (8-4.3(b)) |
+| `CurrentZoningRules.max_stories`: the most stories, on top of the parcel's height in feet | `core/locality.ts`, `core/zoning.ts`, `calc-bill6.ts` | Kauaʻi caps stories as well as height: 4 in the residential districts (8-4.5(b)(2)) and 2 in CN, whose 35 ft would otherwise allow 3 floors at 10 ft (8-6.3(f)(2)). Without the cap, a lower floor height lever would add stories |
 
-`checkLocality` checks that both are shares (0 to 1). The template and [ADDING_A_COUNTY.md](ADDING_A_COUNTY.md) describe both.
+`checkLocality` checks that the first two are shares (0 to 1) and that `max_stories` is a whole number of 1 or more. The `max_stories` lever (`SliderInputs.max_stories`) overrides the zone's cap. The TOD benchmark sets it to Infinity, since the benchmark's height (the baseline × 1.5, at least 65 ft) replaces the zone's height limits. The template and [ADDING_A_COUNTY.md](ADDING_A_COUNTY.md) describe all three.
 
 ## Tests
 
 - `test/kauai-config.test.ts`:
-    - zoning: density and rounding, coverage, yards, districts left out;
+    - zoning: density and rounding, coverage, yards, story caps (and the TOD benchmark lifting them), districts left out;
     - parking and loading;
     - fees: building permit, plan review, grading, sewer, park land;
     - water, tax, income limits and rents, the workforce exemption;

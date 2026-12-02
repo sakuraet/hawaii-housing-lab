@@ -78,6 +78,8 @@ export interface CurrentLimits {
   yards?: YardRules;
   /** the zone's own housing parking minimum, stalls per unit */
   residential_stalls_per_unit?: number;
+  /** most stories; absent where the code caps height only */
+  max_stories?: number;
 }
 
 /** whole units from a density calculation: rounded down, or up where the
@@ -113,6 +115,7 @@ export function currentLimits(
     ...(current.residential_stalls_per_unit != null && {
       residential_stalls_per_unit: current.residential_stalls_per_unit,
     }),
+    ...(current.max_stories != null && { max_stories: current.max_stories }),
   };
 }
 

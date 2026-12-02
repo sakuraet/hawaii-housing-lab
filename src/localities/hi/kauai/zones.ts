@@ -16,7 +16,8 @@
 // Height is not set here; it comes from each parcel's `height`. Multiple-
 // family buildings: 4 stories and 40 ft to the wall plate, and no more than
 // 10 ft above a residence within 30 ft (8-4.5(b)(2)); CN 35 ft and 2 stories, CG
-// 50 ft (8-6.3(f)).
+// 50 ft (8-6.3(f)). The story caps are `max_stories` (R-1 to R-20: 4; CN: 2),
+// so a lower floor height can't add a story.
 //
 // Multiple-family dwellings are permitted in every residential district
 // R-1 to R-20 (Table 8-2.4(b)), in CN (8-2.4(j)(9)) and in CG (8-2.4(k)(22)).
@@ -66,6 +67,8 @@ function residential(units_per_acre: number, coverage: number): ZoneRules {
       units_round_up_at: ROUND_UP_AT,
       lot_coverage: flat(coverage, "CZO 8-4.3(d)(3) (buildings and pavement)"),
       yards: RESIDENTIAL_YARDS,
+      // multiple-family buildings: 4 stories as well as 40 ft (8-4.5(b)(2))
+      max_stories: 4,
     },
     commercial_coverage: 0,
     // no bicycle parking minimum found in the CZO
@@ -80,7 +83,9 @@ function commercial(
   name: string,
   units_per_acre: number,
   coverage: number,
-  density_source: string
+  density_source: string,
+  // a story cap as well as the height (CN: 2 stories, 8-6.3(f)(2))
+  max_stories?: number
 ): ZoneRules {
   return {
     name,
@@ -89,6 +94,7 @@ function commercial(
       units_round_up_at: ROUND_UP_AT,
       lot_coverage: flat(coverage, "CZO 8-6.3(g) (buildings and pavement)"),
       yards: COMMERCIAL_YARDS,
+      ...(max_stories != null && { max_stories }),
     },
     // commercial uses are permitted; no share is required
     commercial_coverage: 1,
@@ -108,6 +114,6 @@ export const zones: Record<string, ZoneRules> = {
   "R-10": residential(10, 0.8),
   "R-20": residential(20, 0.9),
   // commercial districts (CZO Article 6)
-  CN: commercial("Neighborhood Commercial", 10, 0.8, "CZO 8-2.4(j)(9), 8-6.6(a) (R-10 density)"),
+  CN: commercial("Neighborhood Commercial", 10, 0.8, "CZO 8-2.4(j)(9), 8-6.6(a) (R-10 density)", 2),
   CG: commercial("General Commercial", 20, 0.9, "CZO 8-2.4(k)(22), 8-6.6(b) (R-20 density)"),
 };

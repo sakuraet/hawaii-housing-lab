@@ -59,6 +59,9 @@ export interface CurrentZoningRules {
   /** housing parking minimum in this zone, stalls per unit, in place of the
    *  locality's (Hawaiʻi County CDH: 1) */
   residential_stalls_per_unit?: number;
+  /** most stories a building may have, where the code caps stories as well
+   *  as height (Kauaʻi CN: 2); absent = height alone sets the floors */
+  max_stories?: number;
 }
 
 /** one zoning district's rules */
