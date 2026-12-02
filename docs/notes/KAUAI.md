@@ -60,7 +60,7 @@ The ones most likely to move results come first.
 | Water facilities reserve charge | $9,880 per unit at every size | The larger of that and the meter-size charge | Smaller projects on large meters are undercharged |
 | Commercial yards | 5 ft front, no side or rear | The residential side yard and a 10 ft rear next to a residential district | The parcel data has no neighboring zone |
 | CN density | R-10's | An adjoining residential district's, where higher | Not known from the parcel data |
-| Map lots | Lots that hold 2 or more units at baseline or under TOD ([Two-unit filter](#two-unit-filter)) | Every lot in a zone that permits multi-family | 12,557 of the 16,912 lots the engine runs hold one unit, only a single-family home; Maui and Hawaiʻi County are not filtered |
+| Map lots | Lots that hold 2 or more units at baseline or under TOD ([Two-unit filter](#two-unit-filter)) | Every lot in a zone that permits multi-family | 12,557 of the 16,912 lots the engine runs hold one unit, only a single-family home; Hawaiʻi County is filtered at 3 units, its code's multi-family minimum ([HAWAII_COUNTY.md](HAWAII_COUNTY.md#three-unit-filter)); Maui is not filtered |
 
 ## Modeling assumptions
 

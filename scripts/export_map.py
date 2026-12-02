@@ -12,11 +12,13 @@ allowing multi-family housing. Honolulu is limited further to its apartment, mix
 districts (MAP_ZONES): B-1, B-2 and ResMix run in the engine but are left off the map, as in the
 tool's Honolulu pathway files. R-5 and the other single-family districts don't run.
 
-Kauai is limited further to lots that hold at least 2 units (MIN_UNITS): its code allows multi-family
-housing in every residential district, but density is per acre, so most lots hold one unit, only a
-single-family home (docs/notes/KAUAI.md, Two-unit filter). A lot is kept if the engine gives it 2 or
-more units (max_units) in runs.csv or in any table given with --also-runs. Pass the TOD scenario's
-run there, so lots that reach 2 units only near transit stay on the map for that scenario.
+Kauai and Hawaii County are limited further to lots that hold a multi-family project (MIN_UNITS):
+2 or more units on Kauai, whose code allows multi-family housing in every residential district but
+sets density per acre, so most lots hold one unit (docs/notes/KAUAI.md, Two-unit filter); 3 or more
+in Hawaii County, whose code defines multiple-family as three or more units, two being double-family
+(docs/notes/HAWAII_COUNTY.md, Three-unit filter). A lot is kept if the engine gives it that many
+units (max_units) in runs.csv or in any table given with --also-runs. Pass the TOD scenario's run
+there, so lots that reach the minimum only near transit stay on the map for that scenario.
 
 Each row has tmk (9 digits), locality, zone_class (the config zone the
 engine matched, e.g. Kauai "R-20/ST-P" runs as "R-20"), zone_label (the code's name), lot_sqft, height,
@@ -49,8 +51,9 @@ from common import JOINED, MAP_DATA, PARCEL_TABLE, RUNS  # noqa: E402
 COUNTIES = ["hi-honolulu", "hi-hawaii", "hi-kauai", "hi-maui"]
 # the zones a county's map shows, where narrower than every zone the engine runs
 MAP_ZONES = {"hi-honolulu": {"A-1", "A-2", "A-3", "AMX-1", "AMX-2", "AMX-3", "BMX-3", "BMX-4", "Apart", "ApartMix"}}
-# the fewest units a county's map lot must hold (MULTIFAMILY_MIN_UNITS in src/scenarios/run.ts)
-MIN_UNITS = {"hi-kauai": 2}
+# the fewest units a county's map lot must hold: its code's multi-family minimum
+# (MULTIFAMILY_MIN_UNITS in src/scenarios/run.ts)
+MIN_UNITS = {"hi-kauai": 2, "hi-hawaii": 3}
 ISLAND = {"OAH": "Oʻahu", "HAW": "Hawaiʻi", "MAU": "Maui", "MOL": "Molokaʻi", "LAN": "Lānaʻi",
           "KAH": "Kahoʻolawe", "KAU": "Kauaʻi", "NII": "Niʻihau"}
 SIMPLIFY_M = 1.0   # outline accuracy, in metres (the layer's CRS, EPSG:3750, is in metres)

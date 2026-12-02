@@ -79,6 +79,7 @@ These are judgment calls with a realistic alternative. The ones most likely to m
 | Excavation depth | 4 ft everywhere (Honolulu's default) | Depth by density | Honolulu's depths are by FAR, which these districts don't have |
 | AMI growth | 4.7% a year (2013 to 2025) | A shorter base period | HHFDC's 2013 and 2025 100% rows may be defined differently (see [Estimates](#estimates)) |
 | State parking cap (HB 1919, 2026) | Not modeled | 0.5 stalls per unit from 7/1/2027, as an optional state rule | Passed the House 58–1; no sign it became law |
+| Map lots | Lots that hold 3 or more units at baseline or under TOD ([Three-unit filter](#three-unit-filter)) | 2 or more units, as for Kauaʻi | 543 of the 3,823 lots the engine runs hold fewer than 3 units; 190 of them hold 2, a double-family dwelling under the code |
 
 ## Modeling assumptions
 
@@ -173,6 +174,44 @@ Only density, coverage and yards are in the config (`current` in `zones.ts`). He
 | MCX Industrial-Commercial Mixed Use | Multiple-family dwellings need a use permit (25-5-132(b)), so they aren't by right |
 | Bare V, CV and MCX codes | No number on the GIS list, so no density |
 | RS, RD, RA, A and other districts | Single-family, duplex or agricultural |
+
+### Three-unit filter
+
+The map shows only Hawaiʻi County lots that can hold 3 or more units. The tool is about where multi-family housing could be built, and in Hawaiʻi County that means three or more units.
+
+**Why 3, not 2.** The County Code defines a multiple-family dwelling as one with three or more dwelling units, and a building with two as a double-family dwelling (HCC 25-1-5). The code also has separate districts for these: RD for double-family and RM for multiple-family (see [Left out](#left-out)). A lot in one of these zones whose density allows only 1 or 2 units can hold a single-family home or a duplex, not multi-family housing. Kauaʻi defines multiple-family as two or more units, so its filter is set at 2 ([KAUAI.md, Two-unit filter](KAUAI.md#two-unit-filter)).
+
+Units are the lot area over the land per unit, rounded down, so a lot needs 3 times its district's land per unit:
+
+| District | Lot needed for 3 units |
+| --- | --- |
+| RM, RCX, V | 3 × the designation × 1,000 sqft (RM-2: 6,000 sqft; RM-10: 30,000) |
+| CN, CG, CV | 3,750 sqft (1,250 per unit) |
+| CDH | 1,500 sqft (500 per unit) |
+
+The minimum building site isn't checked (see [Not modeled](#not-modeled)), so a commercial lot under 7,500 sqft can still pass.
+
+**What the filter does.** `scripts/export_map.py` keeps a Hawaiʻi County lot only if the engine gives it 3 or more units (`max_units`). Because this is the engine's result, density, coverage, yards and parking all count. A lot is kept if it reaches 3 units under any of these runs:
+
+- the baseline;
+- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`).
+
+Keeping the TOD runs means lots that reach 3 units only at TOD density near transit stay on the map for that scenario.
+
+Only the map is filtered. `data/parcels_statewide.csv` and `runs.csv` still have every lot. `summary.csv`'s `multifamily` column counts the run lots at or above the county's minimum (`MULTIFAMILY_MIN_UNITS` in `src/scenarios/run.ts`).
+
+**Result (build of December 2, 2026).** Of the 3,823 lots the engine runs, 3,239 hold 3 or more units at baseline. Another 41 reach 3 under TOD, so the map has 3,280. At baseline, 144 of the left-out lots hold no unit, 250 hold 1 and 190 hold 2.
+
+| District | Lots the engine runs | 3+ units, baseline | On the map (baseline or TOD) |
+| --- | --- | --- | --- |
+| RM | 1,367 | 963 | 966 |
+| RCX | 5 | 1 | 1 |
+| V | 693 | 632 | 634 |
+| CN | 259 | 252 | 256 |
+| CG | 382 | 346 | 360 |
+| CV | 854 | 805 | 805 |
+| CDH | 263 | 240 | 258 |
+| Total | 3,823 | 3,239 | 3,280 |
 
 ## Parking, loading and bicycle parking
 

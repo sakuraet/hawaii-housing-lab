@@ -139,8 +139,9 @@ export interface RunSummary {
   error: number;
   /** parcels run on the engine's default land cost */
   default_land_cost: number;
-  /** run parcels that hold at least MULTIFAMILY_MIN_UNITS units: the map
-   *  shows only these on Kauaʻi (scripts/export_map.py) */
+  /** run parcels that hold at least the county's multi-family minimum
+   *  (multifamilyMinUnits): the map shows only these on Kauaʻi and Hawaiʻi
+   *  County (scripts/export_map.py) */
   multifamily: number;
   /** units the run parcels could hold under current zoning */
   units: number;
@@ -148,10 +149,21 @@ export interface RunSummary {
   strong_units: number;
 }
 
-/** the fewest units a multi-family project holds: two or more dwelling
- *  units. Where density leaves a lot one unit, only a single-family home
- *  fits (docs/notes/KAUAI.md, Two-unit filter) */
-export const MULTIFAMILY_MIN_UNITS = 2;
+/** the fewest units a multi-family project holds, by county, where the
+ *  county code defines it: Kauaʻi's multiple-family dwelling has two or more
+ *  units (docs/notes/KAUAI.md, Two-unit filter); Hawaiʻi County's has three
+ *  or more, two being a double-family dwelling (docs/notes/HAWAII_COUNTY.md,
+ *  Three-unit filter). Where density leaves a lot fewer, only a single- or
+ *  double-family home fits */
+export const MULTIFAMILY_MIN_UNITS: Readonly<Record<string, number>> = {
+  "hi-kauai": 2,
+  "hi-hawaii": 3,
+};
+
+/** a county's multi-family minimum: two units where the code sets none */
+export function multifamilyMinUnits(locality: string): number {
+  return MULTIFAMILY_MIN_UNITS[locality] ?? 2;
+}
 
 /** totals by county, in the order counties first appear */
 export function summarizeRuns(runs: ParcelRun[]): RunSummary[] {
@@ -176,7 +188,7 @@ export function summarizeRuns(runs: ParcelRun[]): RunSummary[] {
     s[r.status] += 1;
     if (r.status !== "run" || !r.output) continue;
     if (r.land_cost_source === "default") s.default_land_cost += 1;
-    if (r.output.max_units >= MULTIFAMILY_MIN_UNITS) s.multifamily += 1;
+    if (r.output.max_units >= multifamilyMinUnits(r.locality)) s.multifamily += 1;
     s.units += r.output.max_units;
     if (r.level === "strong") s.strong_units += r.output.max_units;
   }
