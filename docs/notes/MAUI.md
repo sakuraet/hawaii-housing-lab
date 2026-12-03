@@ -79,6 +79,15 @@ These are judgment calls made to fit Maui's rules into the model. The ones most 
 - Workforce housing (MCC 2.96) is always built on site at 25% of market units. The 20% conveyance option, the in-lieu fee, the Wailuku Redevelopment Area exemption and adjusted AMI for Hāna, Lānaʻi and Molokaʻi aren't modeled, and workforce units get full fee and park relief under the fee toggle where Maui gives only partial relief.
 - Setbacks and minimum lot sizes aren't checked; every zone uses the model's default 10 ft setback.
 - B-1, B-CT, SBR and the Wailuku Redevelopment Area districts aren't configured, so parcels there stop with an error.
+- **B-CT is a gap.** It allows multifamily housing by right, except on Lānaʻi and Molokaʻi (MCC 19.15.020), but it isn't modeled.
+    - **How many lots:** 243 zoned lots; 121 on Maui island could hold multifamily, while the 94 on Molokaʻi and 28 on Lānaʻi can't.
+    - **Why it's left out:** B-CT sets no FAR or lot coverage limit. Its envelope comes from height, setbacks and the community design guidelines (MCC 19.15.040). The engine doesn't apply Maui's setbacks yet, so without an FAR it would fill the lot to the height limit and overstate housing.
+    - **What modeling it needs:** Maui's B-CT setbacks in the engine, or an FAR the team chooses as an assumption, with the Lānaʻi and Molokaʻi exclusion by island.
+- **Molokaʻi and Lānaʻi are modeled on zoning alone.** The 47 Molokaʻi lots and 8 Lānaʻi lots on the map are in A, H and B-2 districts, which allow multifamily housing by right on every island. They take the county's rules and Honolulu's market estimates. What the model leaves out there:
+    - land ownership: most of Lānaʻi is owned by one company;
+    - water and sewer service from small or private systems;
+    - island costs, since hard cost and shipping are county-wide;
+    - the adjusted AMI 2.96 allows there.
 - Height comes from each parcel's `height`, so the parcel data must carry the right limit for its community plan area.
 - The school impact fee is $0, and property tax uses the Apartment class only (no Long-Term Rental tiers).
 - Only the current-zoning pathway runs; 201H and the MCC 2.97 workforce fast track aren't modeled for Maui.
@@ -127,7 +136,7 @@ Only FAR and lot coverage are in the config. Height comes from the parcel; minim
 | District | Why |
 | --- | --- |
 | B-1 Neighborhood Business | No FAR or coverage limit (the envelope is height and setbacks only), and dwellings are allowed only above or below a business use (MCC 19.16.030) |
-| B-CT Country Town Business | No FAR or coverage limit; follows community design guidelines; multifamily allowed except on Lānaʻi and Molokaʻi (MCC 19.15.020, 19.15.040) |
+| B-CT Country Town Business | No FAR or coverage limit; follows community design guidelines; multifamily allowed except on Lānaʻi and Molokaʻi (MCC 19.15.020, 19.15.040). A known gap: see [Known limitations](#known-limitations) |
 | SBR Service Business Residential | Single-family, duplex and mixed use only (MCC 19.11.020) |
 | R, D | Single-family and duplex only |
 | Wailuku Redevelopment Area districts | Their own height, yard and parking rules (MCC 19.39); not researched |

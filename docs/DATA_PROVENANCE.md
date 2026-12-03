@@ -81,7 +81,7 @@ The transit stops and distances were built by Phillip Lee. The local-centroid op
 
 These steps are separate from `build_data.py` for now. From the repo root, after `npm run build`:
 
-1. `node scripts/bus-stops.mjs --date 2026-11-18` writes `data/bus_stop_frequency.csv`, adding the hand-counted Hele-On stops in `scripts/inputs/heleon_peak_stops.csv`.
+1. `node scripts/bus-stops.mjs` writes `data/bus_stop_frequency.csv` for the next weekday, adding the hand-counted Hele-On stops in `scripts/inputs/heleon_peak_stops.csv`. The runs reported here used `--date 2026-11-18`; Maui Bus replaced its feed on 2026-12-02 (Kahana Bridge detour), so that date no longer finds Maui service, and a current weekday gives the same five Maui stops.
 2. `python scripts/parcel-centroids.py` writes every parcel's centroid to `data/parcel_centroids.csv` from the downloaded parcel layer.
 3. `node scripts/transit-distances.mjs --centroids data/parcel_centroids.csv --parcels data/parcels_statewide.csv` writes `data/transit_distances.csv` and the parcel table with `transit_distance_mi` filled in, `data/parcels_statewide_tod.csv`. Without `--centroids` the script queries the State's map service instead, which gives the same parcels but often fails large queries and can take hours.
 4. For the all-routes rule, copy the parcel table to `data/parcels_statewide_combined.csv` and run step 3 again with `--bus-rule combined --out data/transit_distances_combined.csv --parcels data/parcels_statewide_combined.csv`.
