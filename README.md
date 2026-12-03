@@ -1,17 +1,3 @@
-<!--
-==============================================================================
-HOW TO USE THIS TEMPLATE (delete this comment block once you've read it)
-
-1. Click "Use this template" on GitHub to create your own PUBLIC repository.
-2. Read docs/REPO_SETUP_GUIDE.md and turn on the repository security settings (secret scanning, push protection, code scanning). These are settings, not files, so the template cannot enable them for you.
-3. Replace every [bracketed placeholder] below with your project's details.
-4. Fill in the "Command contract" so anyone can set up, run, and test your tool with the exact commands you list.
-5. Work through SUBMISSION_CHECKLIST.md before you submit.
-
-This template is language-agnostic. Use Python, JavaScript, Go, R, or anything else. The files here are configuration and documentation only; nothing forces a particular language or framework on you.
-==============================================================================
--->
-
 # Feasim: Hawaii Housing Lab
 
 Give it a lot (its size, zoning and height limit) and a policy pathway, such as current zoning, Bill 7 or a transit-oriented development (TOD) permit. It works out what a developer could build there, then runs the project's pro forma: units, parking, costs, rents and sales, financing, residual land value and developer returns. It finishes with a verdict: is the project strong, marginal or poor?
@@ -62,14 +48,17 @@ python scripts/build_data.py
 
 Nothing it downloads or builds is committed. Full provenance goes in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
 
-## Documentation (WIP)
+## Documentation
 
+[docs/README.md](docs/README.md) lists every document. The main ones:
+
+- [Running the tool](docs/RUNNING.md) — from a clean checkout to a working dashboard
 - [Model & Assumptions Overview](docs/MODEL_AND_ASSUMPTIONS.md) — how the tool works and what it assumes
 - [Model documentation](docs/model/README.md) — the pipeline every pathway runs, each Honolulu pathway, and every variable with its source
 - [Policy Scenario Comparison](docs/POLICY_SCENARIO_COMPARISON.md) — scenario ranking and drivers
 - [Data Provenance](docs/DATA_PROVENANCE.md) — sources, licenses, and cleaning steps
 - [Disclosures](docs/DISCLOSURES.md) — AI tools, pretrained models, and external services
-- [Presentation Guide](docs/PRESENTATION_GUIDE.md) — slide deck and demo video guidance
+- [Presentation Guide](docs/challenge/PRESENTATION_GUIDE.md) — slide deck and demo video guidance
 
 ## License (WIP)
 
