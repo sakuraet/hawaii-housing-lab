@@ -64,6 +64,7 @@ Runtime dependencies are permissively licensed and compatible with closed-source
 | [Rubik](https://fonts.google.com/specimen/Rubik) (the tool's font) | SIL Open Font License 1.1 | Runtime | ok: OSI-approved and can be bundled. `next/font` downloads it from Google Fonts when the tool is built and serves it with the tool, so it isn't in the repository and browsers don't call Google |
 | Python data scripts (`scripts/requirements.txt`): pandas, geopandas, shapely, numpy | BSD-3-Clause | Data build only | ok: permissive |
 | pyogrio, pyproj, GDAL (`libgdal-core`) | MIT | Data build only | ok: permissive |
+| Probability-of-development analysis (`pdev/requirements.txt`): scipy, statsmodels, matplotlib, with pandas, numpy and shapely as above | BSD-3-Clause (scipy, statsmodels); Matplotlib License, PSF-based (matplotlib) | Analysis only | ok: permissive. Used to fit the curves in `pdev/`; the tool reads only the fitted coefficients |
 | `pdftotext` (xpdf or Poppler), called by `scripts/heleon-timetables.py` | GPL-2.0 or GPL-3.0 | Data build only, optional | Flagged, resolved: an external program the script runs to read Hele-On's PDF timetables, installed separately; it is not linked into, copied into or shipped with the tool, and its output (stop counts) is data |
 
 The license scan read every package in `package-lock.json` (Nov. 10, 2026). Only the packages flagged above aren't permissive:
