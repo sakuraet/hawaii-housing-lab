@@ -140,8 +140,8 @@ export interface RunSummary {
   /** parcels run on the engine's default land cost */
   default_land_cost: number;
   /** run parcels that hold at least the county's multi-family minimum
-   *  (multifamilyMinUnits): the map shows only these on Kauaʻi and Hawaiʻi
-   *  County (scripts/export_map.py) */
+   *  (multifamilyMinUnits): the map shows only these on Kauaʻi, Hawaiʻi
+   *  County and Maui (scripts/export_map.py) */
   multifamily: number;
   /** units the run parcels could hold under current zoning */
   units: number;
@@ -153,11 +153,13 @@ export interface RunSummary {
  *  county code defines it: Kauaʻi's multiple-family dwelling has two or more
  *  units (docs/notes/KAUAI.md, Two-unit filter); Hawaiʻi County's has three
  *  or more, two being a double-family dwelling (docs/notes/HAWAII_COUNTY.md,
- *  Three-unit filter). Where density leaves a lot fewer, only a single- or
- *  double-family home fits */
+ *  Three-unit filter); Maui's has three or more, two being a duplex
+ *  (docs/notes/MAUI.md, Three-unit filter). Where density leaves a lot
+ *  fewer, only a single- or two-family home fits */
 export const MULTIFAMILY_MIN_UNITS: Readonly<Record<string, number>> = {
   "hi-kauai": 2,
   "hi-hawaii": 3,
+  "hi-maui": 3,
 };
 
 /** a county's multi-family minimum: two units where the code sets none */

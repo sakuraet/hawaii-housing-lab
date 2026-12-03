@@ -45,6 +45,7 @@ These are judgment calls made to fit Maui's rules into the model. The ones most 
 | Choice | Current value | Alternative | Why it matters |
 | --- | --- | --- | --- |
 | Market estimates (cap rate, vacancy, cost escalation, opex and assessment growth, parking costs, timing) | Honolulu's figures | Maui-specific sources | These drive land value directly; none have a Maui source yet |
+| Map lots | Lots that hold 3 or more units at baseline or under TOD ([Three-unit filter](#three-unit-filter)) | 2 or more units, as for Kauaʻi | 38 of the 1,133 lots the engine runs hold fewer than 3 units; 11 of them hold 2, a duplex under the code |
 | Land cost and unit mix | $75/sqft land, all studios (`assumptions.lever_defaults`) | The original model's $130 and half studios, half one-bedrooms; each parcel's assessed value | Team estimates. The land cost is in line with Title Guaranty ($72.70) and QPub ($81.37) land sales in these zones, 2020–2025 (see the [land cost note](LAND_COST.md)). Together they move a 20,000 sqft A-2 lot from 5.06% to 6.39% return on cost (2026 income limits); see [Estimates](#estimates) |
 | Engine defaults: hard cost, sale prices | $450/sqft hard cost, Honolulu HHFDC sale tables | Maui figures (post-fire rebuilding may push costs up) | They live in the engine, not the county config, so Maui inherits Honolulu's. See the [cost cross-check](#cost-cross-check-november-2026) |
 | Workforce housing: how it's met | On-site rentals, 25% of market units, rents at the 80/100/120% AMI caps | 20% if conveyed to a qualified provider in perpetuity; or the in-lieu fee | The in-lieu fee may be cheaper than building the units; the model doesn't compare them |
@@ -132,6 +133,39 @@ Only FAR and lot coverage are in the config. Height comes from the parcel; minim
 | Wailuku Redevelopment Area districts | Their own height, yard and parking rules (MCC 19.39); not researched |
 
 **Not modeled:** Maui's open-space incentive bonus (MCC 19.56). The engine's bonus formula is Honolulu's, so applying it to Maui would be wrong.
+
+### Three-unit filter
+
+The map shows only Maui lots that can hold 3 or more units. The tool is about where multi-family housing could be built, and on Maui that means three or more units.
+
+**Why 3, not 2.** The County Code defines a multifamily dwelling as a building of three or more dwelling units, and a duplex (two-family dwelling) as a building of only two (MCC 19.04.040). An apartment house means the same as a multifamily dwelling. The code also lists the two separately: B-2 and B-3 permit multifamily dwellings, duplexes and bungalow courts as separate uses. So a lot the model gives 1 or 2 units can hold a home or a duplex, not multi-family housing.
+
+This is the same rule as Hawaiʻi County's ([HAWAII_COUNTY.md, Three-unit filter](HAWAII_COUNTY.md#three-unit-filter)). Kauaʻi defines multiple-family as two or more units, so its filter is set at 2 ([KAUAI.md, Two-unit filter](KAUAI.md#two-unit-filter)).
+
+**How units are counted.** No Maui district caps units per acre. Units are the floor area the FAR, coverage and height allow, divided by the unit size (all studios by default). So a lot falls short where its envelope fits fewer than 3 units, usually a small lot or one where coverage or parking leaves little room.
+
+**What the filter does.** `scripts/export_map.py` keeps a Maui lot only if the engine gives it 3 or more units (`max_units`). A lot is kept if it reaches 3 units under any of these runs:
+
+- the baseline;
+- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`).
+
+Only the map is filtered. `data/parcels_statewide.csv` and `runs.csv` still have every lot, and `summary.csv`'s `multifamily` column counts the run lots with 3 or more units (`MULTIFAMILY_MIN_UNITS` in `src/scenarios/run.ts`).
+
+**Result (build of December 2, 2026).** Of the 1,133 lots the engine runs, 1,095 hold 3 or more units. No other lot reaches 3 under TOD, so the map has 1,095. Of the 38 left out, 27 fit no unit at all and 11 fit 2.
+
+| District | Lots the engine runs | On the map (3+ units) |
+| --- | --- | --- |
+| A-1 | 331 | 315 |
+| A-2 | 292 | 288 |
+| H-1 | 34 | 34 |
+| H-M | 94 | 90 |
+| H-2 | 32 | 31 |
+| Hotel | 9 | 9 |
+| B-2 | 326 | 314 |
+| B-3 | 15 | 14 |
+| Total | 1,133 | 1,095 |
+
+The definition was read from a third-party copy of Title 19, so check MCC 19.04.040 against the official Municode text before citing it.
 
 ## Parking, loading and bicycle parking
 

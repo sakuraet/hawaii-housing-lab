@@ -132,9 +132,10 @@ describe("the sample table", () => {
     expect(summary.reduce((n, s) => n + s.multifamily, 0)).toBe(multifamily);
   });
 
-  it("multi-family minimum: Hawaiʻi County 3 units, Kauaʻi 2, 2 elsewhere", () => {
+  it("multi-family minimum: Hawaiʻi County and Maui 3 units, Kauaʻi 2, 2 elsewhere", () => {
     expect(multifamilyMinUnits("hi-hawaii")).toBe(3);
     expect(multifamilyMinUnits("hi-kauai")).toBe(2);
-    expect(multifamilyMinUnits("hi-maui")).toBe(2);
+    expect(multifamilyMinUnits("hi-maui")).toBe(3);
+    expect(multifamilyMinUnits("hi-honolulu")).toBe(2);
   });
 });
