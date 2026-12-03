@@ -2,6 +2,16 @@
 
 import { useState } from "react";
 
+/** one part of the change from Baseline: the user's levers, a scenario
+ *  alone, or (interaction) what the stack adds beyond the sum of each alone */
+export interface BreakdownRow {
+  label: string;
+  units: number;
+  strong: number;
+  homes: number;
+  interaction?: boolean;
+}
+
 interface SummaryOverlayProps {
   summary: {
     title: string;
@@ -19,6 +29,11 @@ interface SummaryOverlayProps {
     /** the county's homes permitted in five years (2020-24), all types and
      *  in buildings of 5+ units, for context */
     countyPermits?: { all: number; five_plus: number };
+    /** the scenarios checked, e.g. "TOD + Parking" */
+    stack?: string;
+    /** the change from Baseline in parts, which add up to it; only for a
+     *  stack of scenarios, or one with moved levers */
+    breakdown?: BreakdownRow[];
     avgRoc: number | null;
     avgTargetRoc: number | null;
     avgRlvRatio: number | null;
@@ -87,6 +102,11 @@ export function ScenarioSummaryOverlay({
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold tracking-tight">
               {summary.title}
+              {summary.stack && (
+                <span className="ml-1.5 text-xs font-normal text-slate-500">
+                  {summary.stack}
+                </span>
+              )}
             </div>
             {/* the desktop card's two counts, each with its change */}
             <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 text-xs tabular-nums text-slate-500">
@@ -127,6 +147,7 @@ export function ScenarioSummaryOverlay({
         </button>
         {expanded && (
           <div className="border-t border-slate-200/70 px-3 pb-2">
+            {summary.breakdown && <ChangeParts rows={summary.breakdown} />}
             <UnitSplit
               affordable={summary.totalAffordableUnits}
               market={summary.totalUnits - summary.totalAffordableUnits}
@@ -144,6 +165,9 @@ export function ScenarioSummaryOverlay({
       <div className="text-lg font-semibold tracking-tight text-slate-900">
         {summary.title}
       </div>
+      {summary.stack && (
+        <div className="text-xs text-slate-500">{summary.stack}</div>
+      )}
 
       {/* Total units */}
       <div className="mt-3 flex items-baseline gap-2">
@@ -195,6 +219,9 @@ export function ScenarioSummaryOverlay({
         )}
       </div>
 
+      {/* the change from Baseline, scenario by scenario */}
+      {summary.breakdown && <ChangeParts rows={summary.breakdown} />}
+
       {/* Feasibility distribution pills */}
       {summary.pctStrong != null && (
         <div className="mt-3 flex flex-wrap gap-2 whitespace-nowrap">
@@ -233,6 +260,53 @@ export function ScenarioSummaryOverlay({
         </>
       )}
     </div>
+  );
+}
+
+// The change from Baseline in parts: the user's levers, each checked
+// scenario alone, and what they add together beyond the sum of each alone.
+// The rows add up to the card's change
+function ChangeParts({ rows }: { rows: BreakdownRow[] }) {
+  const signed = (v: number) => {
+    const r = Math.round(v);
+    return r > 0 ? `+${r.toLocaleString()}` : r < 0 ? `−${Math.abs(r).toLocaleString()}` : "0";
+  };
+  const tone = (v: number) =>
+    Math.round(v) > 0
+      ? "text-emerald-700"
+      : Math.round(v) < 0
+        ? "text-rose-700"
+        : "text-slate-500";
+  return (
+    <table
+      className="mt-3 w-full text-[11px]"
+      title="Each scenario alone is measured with your levers. Together is what the scenarios add when stacked beyond the sum of each alone: TOD's bigger buildings, for example, need fewer stalls with Parking checked. The rows add up to the change from Baseline."
+    >
+      <caption className="mb-1 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+        Change from Baseline, by part
+      </caption>
+      <thead>
+        <tr className="text-right text-[10px] text-slate-500">
+          <th className="pb-1 text-left font-medium" />
+          <th className="pb-1 font-medium">Units</th>
+          <th className="pb-1 font-medium">Pencil</th>
+          <th className="pb-1 font-medium">Homes 5 yrs</th>
+        </tr>
+      </thead>
+      <tbody className="tabular-nums">
+        {rows.map((r) => (
+          <tr
+            key={r.label}
+            className={`border-t border-slate-200/70 ${r.interaction ? "italic" : ""}`}
+          >
+            <td className="py-1 text-slate-600">{r.label}</td>
+            <td className={`py-1 text-right font-medium ${tone(r.units)}`}>{signed(r.units)}</td>
+            <td className={`py-1 text-right font-medium ${tone(r.strong)}`}>{signed(r.strong)}</td>
+            <td className={`py-1 text-right font-medium ${tone(r.homes)}`}>{signed(r.homes)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

@@ -147,13 +147,14 @@ The County's [R-6 parcel build-out guide](https://www.kauai.gov/files/assets/pub
 **What the filter does.** `scripts/export_map.py` keeps a Kauaʻi lot only if the engine gives it 2 or more units (`max_units`). Because this is the engine's result, density, the 65% rounding, coverage, yards and parking all count. A lot is kept if it reaches 2 units under any of these runs:
 
 - the baseline (`out/parcel-runs/runs.csv`);
-- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`).
+- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`);
+- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [SCENARIO_LAYER.md, Stacking scenarios](SCENARIO_LAYER.md#stacking-scenarios)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
 
 Keeping the TOD runs means lots that reach 2 units only at TOD density near transit stay on the map for that scenario. In the baseline those lots show 1 unit.
 
 Only the map is filtered. `data/parcels_statewide.csv` and `runs.csv` still have every lot, and `summary.csv`'s `multifamily` column counts the run lots with 2 or more units (`MULTIFAMILY_MIN_UNITS` in `src/scenarios/run.ts`).
 
-**Result (build of December 2, 2026).** Of the 16,912 lots the engine runs, 3,156 hold 2 or more units at baseline. Another 1,199 reach 2 under TOD, so the map has 4,355.
+**Result (build of December 2, 2026).** Of the 16,912 lots the engine runs, 3,156 hold 2 or more units at baseline. Another 1,199 reach 2 under TOD, so the map has 4,355. The stacked runs add no other lot.
 
 | Zone | Lots the engine runs | 2+ units, baseline | On the map (baseline or TOD) |
 | --- | --- | --- | --- |

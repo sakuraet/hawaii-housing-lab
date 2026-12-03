@@ -186,12 +186,12 @@ Lots smaller than their district's minimum building site stay in the model. The 
 
 Honolulu's undersized lots are kept on the same reasoning ([simulator logic](../model/simulator-logic.md)).
 
-**How many.** In the build of December 2, 2026, 685 of the 3,280 lots on the map are under their district's minimum:
+**How many.** In the build of December 2, 2026, 687 of the 3,282 lots on the map are under their district's minimum:
 
 | District | Under the minimum |
 | --- | --- |
 | RM | 116 |
-| V | 207 |
+| V | 209 |
 | CN | 38 |
 | CG | 81 |
 | CV | 113 |
@@ -221,24 +221,25 @@ The minimum building site isn't checked, so a lot under its district's minimum c
 **What the filter does.** `scripts/export_map.py` keeps a Hawaiʻi County lot only if the engine gives it 3 or more units (`max_units`). Because this is the engine's result, density, coverage, yards and parking all count. A lot is kept if it reaches 3 units under any of these runs:
 
 - the baseline;
-- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`).
+- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`);
+- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [SCENARIO_LAYER.md, Stacking scenarios](SCENARIO_LAYER.md#stacking-scenarios)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
 
 Keeping the TOD runs means lots that reach 3 units only at TOD density near transit stay on the map for that scenario.
 
 Only the map is filtered. `data/parcels_statewide.csv` and `runs.csv` still have every lot. `summary.csv`'s `multifamily` column counts the run lots at or above the county's minimum (`MULTIFAMILY_MIN_UNITS` in `src/scenarios/run.ts`).
 
-**Result (build of December 2, 2026).** Of the 3,823 lots the engine runs, 3,239 hold 3 or more units at baseline. Another 41 reach 3 under TOD, so the map has 3,280. At baseline, 144 of the left-out lots hold no unit, 250 hold 1 and 190 hold 2.
+**Result (build of December 2, 2026).** Of the 3,823 lots the engine runs, 3,239 hold 3 or more units at baseline. Another 41 reach 3 under TOD, and 2 more only with the scenarios stacked (two small V-.75 lots in Hilo, where Parking's lower ratio frees room for a third unit), so the map has 3,282. At baseline, 144 of the left-out lots hold no unit, 250 hold 1 and 190 hold 2.
 
-| District | Lots the engine runs | 3+ units, baseline | On the map (baseline or TOD) |
+| District | Lots the engine runs | 3+ units, baseline | On the map (baseline, TOD or stacked) |
 | --- | --- | --- | --- |
 | RM | 1,367 | 963 | 966 |
 | RCX | 5 | 1 | 1 |
-| V | 693 | 632 | 634 |
+| V | 693 | 632 | 636 |
 | CN | 259 | 252 | 256 |
 | CG | 382 | 346 | 360 |
 | CV | 854 | 805 | 805 |
 | CDH | 263 | 240 | 258 |
-| Total | 3,823 | 3,239 | 3,280 |
+| Total | 3,823 | 3,239 | 3,282 |
 
 ## Parking, loading and bicycle parking
 

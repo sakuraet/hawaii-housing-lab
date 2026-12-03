@@ -8,7 +8,7 @@ import { overallLevel, type Level } from "../feasibility";
 import { getLocality } from "../localities";
 import { calcParcel, type Parcel } from "../parcels";
 import { landCostPerSqft, toParcel, type LandBasis, type StatewideParcel } from "./parcels";
-import { baselinePathway, feeSourceLevers, scenarioSetup, type FeeSource, type ScenarioId } from "./scenarios";
+import { baselinePathway, feeSourceLevers, hasScenario, scenarioSetup, type FeeSource, type ScenarioStack } from "./scenarios";
 import { benchmarkEligible, todBenchmarkLevers, TOD_BENCHMARK, type TodBenchmarkRule, type TodDensity } from "./tod";
 
 /** which TOD rule a parcel ran under: Honolulu's TOD pathway (a parcel in
@@ -49,8 +49,9 @@ export interface ParcelRun {
 }
 
 export interface RunOptions {
-  /** the scenario to run; default "baseline" */
-  scenario?: ScenarioId;
+  /** the scenario to run, or several stacked (["tod", "parking"],
+   *  combineScenarios); default "baseline" */
+  scenario?: ScenarioStack;
   /** whose fees: each county's schedules (default) or the challenge's
    *  $50,000 per unit */
   fee_source?: FeeSource;
@@ -112,13 +113,22 @@ export function runParcel(p: StatewideParcel, opts: RunOptions = {}): ParcelRun 
     const benchmarkHere =
       p.locality === "hi-honolulu" ? setup.pathway === "tod" && hnlMode === "benchmark" : !!setup.tod_benchmark;
     const benchmark = !cityTod && benchmarkHere && benchmarkEligible(p.transit_distance_mi, rule);
-    // the benchmark sets the envelope; levers the caller set still win
-    const all = benchmark
-      ? { ...levers, ...todBenchmarkLevers(pathway, parcel, rule, opts.tod_density), ...opts.levers }
+    // the benchmark sets the envelope; levers the caller set still win. A
+    // stacked scenario's lower parking ratio (Parking) is kept
+    const bench = benchmark ? todBenchmarkLevers(pathway, parcel, rule, opts.tod_density) : undefined;
+    const stackParking = setup.levers.parking_ratio;
+    const all = bench
+      ? {
+          ...levers,
+          ...bench,
+          ...(stackParking !== undefined &&
+            bench.parking_ratio !== undefined && { parking_ratio: Math.min(stackParking, bench.parking_ratio) }),
+          ...opts.levers,
+        }
       : levers;
     const output = calcParcel(pathway, parcel, all, pathway === "tod" ? { tier: setup.tod_tier } : {});
     const tod_rule: TodRuleApplied | undefined =
-      opts.scenario === "tod" ? (cityTod ? "honolulu" : benchmark ? "benchmark" : "none") : undefined;
+      hasScenario(opts.scenario, "tod") ? (cityTod ? "honolulu" : benchmark ? "benchmark" : "none") : undefined;
     return { ...run, output, level: overallLevel(output), ...(tod_rule && { tod_rule }) };
   } catch (e) {
     return { ...run, status: "error", reason: e instanceof Error ? e.message : String(e) };

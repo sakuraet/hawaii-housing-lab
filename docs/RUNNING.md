@@ -108,14 +108,22 @@ node scripts/run-parcels.mjs data/parcels_statewide_scenario_tod.csv out/tod-act
 ```
 
 ```bash
-python scripts/export_map.py --also-runs out/tod/runs.csv out/tod-act159/runs.csv
+node scripts/run-parcels.mjs data/parcels_statewide_scenario_tod.csv out/stack --scenario tod,parking,fees
+```
+
+```bash
+node scripts/run-parcels.mjs data/parcels_statewide_scenario_tod.csv out/stack-act159 --scenario tod,parking,fees --tod-density act159
+```
+
+```bash
+python scripts/export_map.py --also-runs out/tod/runs.csv out/tod-act159/runs.csv out/stack/runs.csv out/stack-act159/runs.csv
 ```
 
 ```bash
 node scripts/add-map-transit.mjs
 ```
 
-The last command should report 161 of 1,095 Maui parcels, 532 of 3,280
+The last command should report 161 of 1,106 Maui parcels, 532 of 3,282
 Hawaiʻi County parcels and 1,604 of 4,355 Kauaʻi parcels within 0.5 mi of
 a major stop.
 

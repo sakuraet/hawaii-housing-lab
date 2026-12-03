@@ -4,7 +4,7 @@
 //
 // Usage (from the repo root, after npm run build):
 //   node scripts/run-parcels.mjs <parcels.csv> [out-dir] [--basis land|total]
-//     [--scenario baseline|tod|parking|fees] [--fee-source county|benchmark]
+//     [--scenario baseline|tod|parking|fees[,...]] [--fee-source county|benchmark]
 //     [--tod-threshold 0.5] [--honolulu-tod districts|benchmark]
 //     [--tod-districts web/public/data/parcels-tod.json] [--tod-density benchmark|act159]
 //
@@ -22,6 +22,10 @@
 // raises density outside Honolulu to Act 159's FAR 4.0 instead of the
 // benchmark's FAR and density × 2 (src/scenarios/tod.ts, TodDensity).
 //
+// --scenario takes several scenarios at once, comma-separated
+// (--scenario tod,parking,fees), and runs them stacked (combineScenarios in
+// src/scenarios/scenarios.ts).
+//
 // The table has the columns of PARCEL_COLUMNS (src/scenarios/parcels.ts);
 // extra columns are ignored. out-dir defaults to out/parcel-runs, which git
 // ignores. It writes:
@@ -33,13 +37,17 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { SCENARIOS, parseParcelCsv, runParcels, summarizeRuns, todBenchmarkRule } from "../dist/index.js";
+import { SCENARIOS, parseParcelCsv, scenarioIds, stackLabel, runParcels, summarizeRuns, todBenchmarkRule } from "../dist/index.js";
 
 const args = process.argv.slice(2);
 const basisAt = args.indexOf("--basis");
 const land_basis = basisAt >= 0 ? args.splice(basisAt, 2)[1] : "land";
 const scenarioAt = args.indexOf("--scenario");
-const scenario = scenarioAt >= 0 ? args.splice(scenarioAt, 2)[1] : "baseline";
+const scenarioArg = scenarioAt >= 0 ? args.splice(scenarioAt, 2)[1] : "baseline";
+// one scenario, or several stacked
+const scenarioList = scenarioArg.split(",").map((s) => s.trim());
+const scenario = scenarioIds(scenarioList);
+const withTod = scenario.includes("tod");
 // whose fees: each county's schedules, or the challenge's $50,000 per unit
 const feeAt = args.indexOf("--fee-source");
 const fee_source = feeAt >= 0 ? args.splice(feeAt, 2)[1] : "county";
@@ -60,13 +68,13 @@ const [input, outDir = join("out", "parcel-runs")] = args;
 if (
   !input ||
   (land_basis !== "land" && land_basis !== "total") ||
-  !SCENARIOS.some((s) => s.id === scenario) ||
+  !scenarioList.every((id) => SCENARIOS.some((s) => s.id === id)) ||
   (fee_source !== "county" && fee_source !== "benchmark") ||
   !(tod_threshold > 0) ||
   (honolulu_tod !== "districts" && honolulu_tod !== "benchmark")
 ) {
   console.error(
-    "usage: node scripts/run-parcels.mjs <parcels.csv> [out-dir] [--basis land|total] [--scenario baseline|tod|parking|fees] [--fee-source county|benchmark] [--tod-threshold mi] [--honolulu-tod districts|benchmark]"
+    "usage: node scripts/run-parcels.mjs <parcels.csv> [out-dir] [--basis land|total] [--scenario baseline|tod|parking|fees[,...]] [--fee-source county|benchmark] [--tod-threshold mi] [--honolulu-tod districts|benchmark]"
   );
   process.exit(1);
 }
@@ -76,7 +84,7 @@ const { parcels, problems } = parseParcelCsv(readFileSync(input, "utf8"));
 // Honolulu's TOD special district parcels; the Oʻahu files write TMKs
 // without the county digit (1)
 let tod_districts;
-if (scenario === "tod") {
+if (withTod) {
   if (existsSync(districtsPath)) {
     tod_districts = new Map(
       JSON.parse(readFileSync(districtsPath, "utf8"))
@@ -164,10 +172,10 @@ writeFileSync(join(outDir, "summary.csv"), csv(SUMMARY, summary.map((s) => SUMMA
 writeFileSync(join(outDir, "not_modeled.csv"), csv(["locality", "zone_label", "status", "reason", "parcels"], notRunRows));
 writeFileSync(join(outDir, "problems.txt"), problems.length ? problems.join("\n") + "\n" : "");
 
-console.log(`${parcels.length} parcels run from ${input} (scenario: ${scenario}, fees: ${fee_source}, land basis: ${land_basis}${scenario === "tod" ? `, TOD threshold: ${tod_threshold} mi, density: ${tod_density}` : ""})`);
+console.log(`${parcels.length} parcels run from ${input} (scenario: ${stackLabel(scenario)}, fees: ${fee_source}, land basis: ${land_basis}${withTod ? `, TOD threshold: ${tod_threshold} mi, density: ${tod_density}` : ""})`);
 if (problems.length) console.log(`${problems.length} rows left out; see problems.txt`);
 console.table(summary);
-if (scenario === "tod") {
+if (withTod) {
   const rules = {};
   for (const r of runs) if (r.status === "run") rules[`${r.locality} ${r.tod_rule}`] = (rules[`${r.locality} ${r.tod_rule}`] ?? 0) + 1;
   console.log(`TOD rule by parcel (threshold ${tod_threshold} mi, Honolulu: ${honolulu_tod}):`);

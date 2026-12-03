@@ -83,7 +83,7 @@ These are judgment calls made to fit Maui's rules into the model. The ones most 
     - **How many lots:** 243 zoned lots; 121 on Maui island could hold multifamily, while the 94 on Molokaʻi and 28 on Lānaʻi can't.
     - **Why it's left out:** B-CT sets no FAR or lot coverage limit. Its envelope comes from height, setbacks and the community design guidelines (MCC 19.15.040). The engine doesn't apply Maui's setbacks yet, so without an FAR it would fill the lot to the height limit and overstate housing.
     - **What modeling it needs:** Maui's B-CT setbacks in the engine, or an FAR the team chooses as an assumption, with the Lānaʻi and Molokaʻi exclusion by island.
-- **Molokaʻi and Lānaʻi are modeled on zoning alone.** The 47 Molokaʻi lots and 8 Lānaʻi lots on the map are in A, H and B-2 districts, which allow multifamily housing by right on every island. They take the county's rules and Honolulu's market estimates. What the model leaves out there:
+- **Molokaʻi and Lānaʻi are modeled on zoning alone.** The 47 Molokaʻi lots and 9 Lānaʻi lots on the map are in A, H and B-2 districts, which allow multifamily housing by right on every island. They take the county's rules and Honolulu's market estimates. What the model leaves out there:
     - land ownership: most of Lānaʻi is owned by one company;
     - water and sewer service from small or private systems;
     - island costs, since hard cost and shipping are county-wide;
@@ -156,15 +156,16 @@ This is the same rule as Hawaiʻi County's ([HAWAII_COUNTY.md, Three-unit filter
 **What the filter does.** `scripts/export_map.py` keeps a Maui lot only if the engine gives it 3 or more units (`max_units`). A lot is kept if it reaches 3 units under any of these runs:
 
 - the baseline;
-- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`).
+- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`);
+- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [SCENARIO_LAYER.md, Stacking scenarios](SCENARIO_LAYER.md#stacking-scenarios)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
 
 Only the map is filtered. `data/parcels_statewide.csv` and `runs.csv` still have every lot, and `summary.csv`'s `multifamily` column counts the run lots with 3 or more units (`MULTIFAMILY_MIN_UNITS` in `src/scenarios/run.ts`).
 
-**Result (build of December 2, 2026).** Of the 1,133 lots the engine runs, 1,095 hold 3 or more units. No other lot reaches 3 under TOD, so the map has 1,095. Of the 38 left out, 27 fit no unit at all and 11 fit 2.
+**Result (build of December 2, 2026).** Of the 1,133 lots the engine runs, 1,095 hold 3 or more units at baseline. No other lot reaches 3 under TOD alone, but 11 A-1 lots that fit 2 reach 3 or 4 with the scenarios stacked, where Parking's 0.5 stalls per unit frees room on the lot, so the map has 1,106. The 27 left out fit no unit under any run.
 
-| District | Lots the engine runs | On the map (3+ units) |
+| District | Lots the engine runs | On the map (3+ units, any run) |
 | --- | --- | --- |
-| A-1 | 331 | 315 |
+| A-1 | 331 | 326 |
 | A-2 | 292 | 288 |
 | H-1 | 34 | 34 |
 | H-M | 94 | 90 |
@@ -172,7 +173,7 @@ Only the map is filtered. `data/parcels_statewide.csv` and `runs.csv` still have
 | Hotel | 9 | 9 |
 | B-2 | 326 | 314 |
 | B-3 | 15 | 14 |
-| Total | 1,133 | 1,095 |
+| Total | 1,133 | 1,106 |
 
 The definition was read from a third-party copy of Title 19, so check MCC 19.04.040 against the official Municode text before citing it.
 

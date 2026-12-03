@@ -181,3 +181,18 @@ match the table above.
   Hawaiʻi County's 54 homes is a small total that moves a lot from one
   five-year window to the next. Kauaʻi has no assessed values, so its profit
   ratios use the county's land cost.
+
+## Future work: single-family homes
+
+The card leaves out single-family homes, which are most of the new housing
+outside Honolulu (see the county context above). Adding them needs a
+**for-sale pro forma**: in Hawaiʻi new houses are built to sell or to live
+in, rarely to rent, and at today's rents and cap rates a rental pro forma
+would show almost none penciling. Patrick's single-family curves are ready in
+[`pdev/`](../../pdev/README.md): rebuilding on a lot with a house (fitted on
+Oʻahu, borrowed for the other islands) and building on a vacant lot (Oʻahu,
+Maui and Hawaiʻi County, with Kauaʻi estimated). They compare a new house's
+value with its cost in the same way. The other pieces are each county's single-family
+zoning rules, a public source of sale prices, and a map that can hold
+several hundred thousand lots. The work would also be the base for ADU and
+missing-middle scenarios, which add homes on single-family lots.

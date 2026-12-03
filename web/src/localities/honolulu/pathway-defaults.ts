@@ -2,13 +2,14 @@
 // has React hooks).
 
 import {
+  combineScenarios,
   countyLeverDefaults,
   pathwayEnvelope,
   feeSourceLevers,
-  scenarioOf,
-  scenarioSetup,
+  scenarioIds,
   type FeeSource,
   type ScenarioId,
+  type ScenarioStack,
   type Envelope,
   type ProgramId,
   type SliderInputs,
@@ -19,8 +20,9 @@ import type { ParcelRow } from "@/lib/parcels";
 // the model's levers, plus the two the citywide view adds: changes to each
 // parcel's own height (ft) and FAR, in place of one value for every parcel
 export interface GaugeInputs extends SliderInputs {
-  /** the scenario the levers start from; it picks the pathway (`program`) */
-  scenario?: ScenarioId;
+  /** the scenarios the levers start from, stacked (combineScenarios); none
+   *  is the baseline. They pick the pathway (`program`) */
+  scenarios?: ScenarioId[];
   /** whose fees: each county's schedules, or the challenge's $50,000 per
    *  unit (the model's fee_per_unit) */
   fee_source?: FeeSource;
@@ -35,7 +37,7 @@ export interface GaugeInputs extends SliderInputs {
 
 export const BILL6_DEFAULTS: GaugeInputs = {
   program: "bill6",
-  scenario: "baseline",
+  scenarios: [],
   height_delta: 0,
   far_delta: 0,
   unit_type: "studio50_1br50",
@@ -79,21 +81,50 @@ export const PROGRAM_DEFAULTS: Record<string, GaugeInputs> = {
 };
 
 /**
- * a scenario's lever defaults in a county: the pathway it runs (Honolulu's
- * Standard or TOD), the county's own lever defaults (land: Honolulu $170, Maui
- * $75, Hawaiʻi $55, Kauaʻi $50; Maui's unit mix), outside Honolulu no fixed
- * parking (the county's legal minimum applies, which follows the unit mix),
- * then the scenario's own levers (parking 0.5, fees halved)
+ * the lever defaults in a county for a scenario, or several stacked
+ * (combineScenarios): the pathway they run (Honolulu's Standard or TOD), the
+ * county's own lever defaults (land: Honolulu $170, Maui $75, Hawaiʻi $55,
+ * Kauaʻi $50; Maui's unit mix), outside Honolulu no fixed parking (the
+ * county's legal minimum applies, which follows the unit mix), then the
+ * scenarios' own levers (parking 0.5, fees halved)
  */
-export function defaultsFor(scenario: string, county?: string): GaugeInputs {
-  const { id } = scenarioOf(scenario);
-  const setup = scenarioSetup(id, county);
+export function defaultsFor(stack: ScenarioStack | undefined, county?: string): GaugeInputs {
+  const scenarios = scenarioIds(stack);
+  const setup = combineScenarios(scenarios, county);
   const base = PROGRAM_DEFAULTS[setup.pathway] ?? BILL6_DEFAULTS;
   const local =
     county === undefined || county === "hi-honolulu"
       ? countyLeverDefaults("hi-honolulu")
       : { ...countyLeverDefaults(county), parking_ratio: undefined };
-  return { ...base, ...local, ...setup.levers, scenario: id };
+  return { ...base, ...local, ...setup.levers, scenarios };
+}
+
+/** whether two stacks are the same scenarios */
+export const sameStack = (a: ScenarioStack | undefined, b: ScenarioStack | undefined) =>
+  scenarioIds(a).join() === scenarioIds(b).join();
+
+/**
+ * the levers as they would be under another stack: each lever still at
+ * `inputs`' stack's default takes the other stack's default, and a lever the
+ * user moved keeps its value (as a scenario switch does). For the summary's
+ * breakdown of what each scenario adds
+ */
+export function rebaseLevers(
+  inputs: GaugeInputs,
+  to: ScenarioStack,
+  county?: string
+): GaugeInputs {
+  const from = defaultsFor(inputs.scenarios, county);
+  const next = defaultsFor(to, county);
+  const out = { ...inputs, program: next.program, scenarios: next.scenarios };
+  for (const key of new Set([...Object.keys(from), ...Object.keys(next)]) as Set<
+    keyof GaugeInputs
+  >) {
+    if (key === "program" || key === "scenarios") continue;
+    if (JSON.stringify(inputs[key]) === JSON.stringify(from[key]))
+      out[key] = next[key] as never;
+  }
+  return out;
 }
 
 // TOD parcels with no housing or no recorded height have no limit to change

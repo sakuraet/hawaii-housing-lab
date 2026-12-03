@@ -18,8 +18,12 @@ import {
   feeSourceLevers,
   SCENARIO_PARKING_RATIO,
   baselinePathway,
+  combineScenarios,
+  hasScenario,
+  scenarioIds,
   scenarioOf,
   scenarioSetup,
+  stackLabel,
 } from "../src/scenarios/scenarios";
 
 const COUNTIES = ["hi-honolulu", "hi-maui", "hi-hawaii", "hi-kauai"];
@@ -244,5 +248,65 @@ describe("the parcel runner with a scenario", () => {
       if (r.status !== "run" || !r.output) continue;
       expect(r.output.parking_stalls).toBeGreaterThanOrEqual(r.output.max_units - 1);
     }
+  });
+});
+
+describe("stacked scenarios", () => {
+  const { parcels } = parseParcelCsv(sample);
+  const base = runParcels(parcels);
+
+  it("a stack's ids: each once, in the scenarios' order, without the baseline", () => {
+    expect(scenarioIds(["fees", "tod", "fees", "baseline", "bill7"])).toEqual(["tod", "fees"]);
+    expect(scenarioIds("parking")).toEqual(["parking"]);
+    expect(scenarioIds(undefined)).toEqual([]);
+    expect(hasScenario(["parking", "fees"], "fees")).toBe(true);
+    expect(hasScenario("tod", "fees")).toBe(false);
+    expect(stackLabel(["fees", "tod"])).toBe("TOD + Developer Fees");
+    expect(stackLabel([])).toBe("Baseline");
+  });
+
+  it("none, or one, is that scenario's own setup", () => {
+    for (const c of COUNTIES) {
+      expect(combineScenarios([], c)).toEqual(scenarioSetup("baseline", c));
+      for (const s of SCENARIOS) expect(combineScenarios([s.id], c)).toEqual(scenarioSetup(s.id, c));
+    }
+  });
+
+  it("all three: TOD's pathway and benchmark, Parking's ratio and the fee cut", () => {
+    for (const c of COUNTIES) {
+      const all = combineScenarios(["tod", "parking", "fees"], c);
+      const tod = scenarioSetup("tod", c);
+      expect(all.pathway).toBe(tod.pathway);
+      expect(all.tod_tier).toBe(tod.tod_tier);
+      expect(all.tod_benchmark).toBe(tod.tod_benchmark);
+      expect(all.levers).toEqual({ parking_ratio: SCENARIO_PARKING_RATIO, fee_scale: SCENARIO_FEE_SCALE });
+      expect(all.available).toBe(true);
+      // the order picked doesn't matter
+      expect(combineScenarios(["fees", "parking", "tod"], c)).toEqual(all);
+    }
+  });
+
+  it("parking and fees together: both levers on the baseline pathway", () => {
+    const pf = scenarioSetup(["parking", "fees"], "hi-maui");
+    expect(pf.pathway).toBe("current");
+    expect(pf.levers).toEqual({ parking_ratio: SCENARIO_PARKING_RATIO, fee_scale: SCENARIO_FEE_SCALE });
+  });
+
+  it("the runner: a one-scenario stack matches that scenario", () => {
+    for (const s of SCENARIOS) {
+      expect(runParcels(parcels, { scenario: [s.id] })).toEqual(runParcels(parcels, { scenario: s.id }));
+    }
+  });
+
+  it("the runner: the full stack never builds fewer units, and parks at 0.5", () => {
+    const all = runParcels(parcels, { scenario: ["tod", "parking", "fees"] });
+    all.forEach((r, i) => {
+      const b = base[i];
+      if (r.status !== "run" || !r.output || !b.output) return;
+      expect(r.output.max_units).toBeGreaterThanOrEqual(b.output.max_units);
+      expect(r.output.parking_stalls).toBe(Math.ceil(r.output.max_units * SCENARIO_PARKING_RATIO));
+      // TOD is in the stack, so each parcel says which TOD rule it ran under
+      expect(r.tod_rule).toBeDefined();
+    });
   });
 });
