@@ -102,12 +102,15 @@ function bill6Hard(
   parking_exempt = false,
   loc: Locality = honolulu,
   // a cap on dwelling units from the inputs; else current zoning's own
-  unit_cap?: number
+  unit_cap?: number,
+  // a cap on stories from the inputs; else current zoning's own, if any
+  story_cap?: number
 ) {
-  const floors = Math.floor(height_limit / floor_height);
-
   // current zoning's FAR, unit density and coverage for this lot
   const limits = currentLimits(loc, zone_class, lot_sqft);
+  // floors the height allows, and no more than the stories the code allows
+  // (Kauaʻi CN: 35 ft and 2 stories)
+  const floors = Math.min(Math.floor(height_limit / floor_height), story_cap ?? limits.max_stories ?? Infinity);
   const far = max_far ?? limits.far + open_space_bonus;
   const coverage = limits.lot_coverage;
   // the zone's yards unless the lever is set
@@ -729,7 +732,8 @@ export function calcbill6Single(sliders: SliderInputs): ParcelOutput {
     sliders.open_space_bonus ?? 0,
     sliders.parking_exempt ?? false,
     loc,
-    sliders.max_units
+    sliders.max_units,
+    sliders.max_stories
   );
   if (hard.max_units <= 0)
     return zeroOutput("hypothetical", zone_class, lot_sqft, height_limit);

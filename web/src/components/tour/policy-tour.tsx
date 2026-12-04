@@ -32,7 +32,7 @@ function Level({ tone, children }: { tone: string; children: string }) {
 
 const PROGRAM_STEP: TourStep = {
   target: "scenario-selector",
-  title: "Pick a scenario",
+  title: "Pick scenarios",
   body: (
     <>
       <p>
@@ -41,15 +41,17 @@ const PROGRAM_STEP: TourStep = {
         minimums, and lower developer fees.
       </p>
       <p>
-        Switching scenarios reloads that scenario&apos;s defaults, and the
-        summary shows the change from the Baseline.
+        Check one or more to stack them: TOD, Parking and Fees change
+        different rules, so they combine. The levers reload the
+        scenarios&apos; defaults, and the summary shows the change from the
+        Baseline, with what each scenario adds alone and together.
       </p>
     </>
   ),
   placement: "bottom",
   task: {
-    prompt: "Try it: click a different scenario.",
-    done: "Scenario switched. Every result now follows its rules.",
+    prompt: "Try it: check a scenario.",
+    done: "Scenario checked. Every result now follows its rules.",
   },
 };
 

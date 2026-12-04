@@ -79,6 +79,7 @@ These are judgment calls with a realistic alternative. The ones most likely to m
 | Excavation depth | 4 ft everywhere (Honolulu's default) | Depth by density | Honolulu's depths are by FAR, which these districts don't have |
 | AMI growth | 4.7% a year (2013 to 2025) | A shorter base period | HHFDC's 2013 and 2025 100% rows may be defined differently (see [Estimates](#estimates)) |
 | State parking cap (HB 1919, 2026) | Not modeled | 0.5 stalls per unit from 7/1/2027, as an optional state rule | Passed the House 58–1; no sign it became law |
+| Map lots | Lots that hold 3 or more units at baseline or under TOD ([Three-unit filter](#three-unit-filter)) | 2 or more units, as for Kauaʻi | 543 of the 3,823 lots the engine runs hold fewer than 3 units; 190 of them hold 2, a double-family dwelling under the code |
 
 ## Modeling assumptions
 
@@ -117,7 +118,7 @@ Places where the model is approximate:
 
 | Rule or cost | Source | Why not |
 | --- | --- | --- |
-| Minimum building site (7,500 sqft; V 15,000; commercial: the district number × 1,000) and average width (60 ft; V 90 ft) | HCC 25-5-34, 25-5-35 and matching sections | No lot-size check in the engine, as for Maui |
+| Minimum building site (7,500 sqft; V 15,000; commercial: the district number × 1,000) and average width (60 ft; V 90 ft) | HCC 25-5-34, 25-5-35 and matching sections | A lot under the minimum can still be a legal building site if its owner owns no adjoining property (25-4-31(b)), so undersized lots are kept; see [Undersized lots](#undersized-lots). The ownership condition can't be checked without owner data |
 | Side yards next to a residential district in CN, CG, CV | HCC 25-5-106, 25-5-116, 25-5-126 | The parcel data has no neighboring zone |
 | 15 ft separation between main buildings | HCC 25-5-38(b) | The model builds one building |
 | Planned unit developments | HCC 25-5-38(d), Art. 6 | Discretionary (Planning Commission) |
@@ -151,7 +152,7 @@ Hawaiʻi County limits density by land area per unit, not FAR, so every zone use
 | CV Village Commercial | 1,250 sqft | 100% | Front 15, rear 15, side 0 | 30 ft | District no. × 1,000 sqft (at least 7,500), 60 ft wide | HCC 25-5-120 to 25-5-128 |
 | CDH Downtown Hilo Commercial | 500 sqft | 100% | None (set at plan approval) | 120 ft | 7,500 sqft, 60 ft wide | HCC 25-7-20 to 25-7-27 |
 
-Only density, coverage and yards are in the config (`current` in `zones.ts`). Height comes from the parcel, and the minimum site isn't checked.
+Only density, coverage and yards are in the config (`current` in `zones.ts`). Height comes from the parcel, and the minimum site isn't checked: undersized lots can still be built on (see [Undersized lots](#undersized-lots)).
 
 ### Why it's set up this way
 
@@ -173,6 +174,72 @@ Only density, coverage and yards are in the config (`current` in `zones.ts`). He
 | MCX Industrial-Commercial Mixed Use | Multiple-family dwellings need a use permit (25-5-132(b)), so they aren't by right |
 | Bare V, CV and MCX codes | No number on the GIS list, so no density |
 | RS, RD, RA, A and other districts | Single-family, duplex or agricultural |
+
+### Undersized lots
+
+Lots smaller than their district's minimum building site stay in the model. The minimums are 7,500 sqft in RM, RCX and CDH, 15,000 in V, and the district number × 1,000 (at least 7,500) in CN, CG and CV.
+
+**Why.** Each main building must be on a site of at least the district's minimum, "unless otherwise specified in this chapter" (25-4-31(a)). The chapter does specify otherwise: a building site with less area or width than its district requires "may be used as a legal building site", as long as the owner of the site owns no adjoining property at the same time (25-4-31(b)).
+
+- **Not limited to one use.** The exception isn't limited to single-family homes, so district density, yards, height and parking still apply. The engine already applies them.
+- **Can't shrink further.** An undersized site can't be reduced further (25-4-32(a)).
+
+Honolulu's undersized lots are kept on the same reasoning ([simulator logic](../model/simulator-logic.md)).
+
+**How many.** In the build of December 2, 2026, 687 of the 3,282 lots on the map are under their district's minimum:
+
+| District | Under the minimum |
+| --- | --- |
+| RM | 116 |
+| V | 209 |
+| CN | 38 |
+| CG | 81 |
+| CV | 113 |
+| CDH | 130 |
+
+**What the model can't check:**
+
+- **Adjoining ownership.** The parcel data keeps no owner names, so the adjoining-ownership condition can't be tested. A lot whose owner also owns the lot next door is counted on its own, which may slightly overstate lots.
+- **Lawful creation.** The lot must be a legal building site. A parcel doesn't become one just by being sold at a delinquent tax sale or recorded at the Bureau of Conveyances (25-4-33), and the data can't tell these parcels apart.
+
+### Three-unit filter
+
+The map shows only Hawaiʻi County lots that can hold 3 or more units. The tool is about where multi-family housing could be built, and in Hawaiʻi County that means three or more units.
+
+**Why 3, not 2.** The County Code defines a multiple-family dwelling as one with three or more dwelling units, and a building with two as a double-family dwelling (HCC 25-1-5). The code also has separate districts for these: RD for double-family and RM for multiple-family (see [Left out](#left-out)). A lot in one of these zones whose density allows only 1 or 2 units can hold a single-family home or a duplex, not multi-family housing. Kauaʻi defines multiple-family as two or more units, so its filter is set at 2 ([KAUAI.md, Two-unit filter](KAUAI.md#two-unit-filter)).
+
+Units are the lot area over the land per unit, rounded down, so a lot needs 3 times its district's land per unit:
+
+| District | Lot needed for 3 units |
+| --- | --- |
+| RM, RCX, V | 3 × the designation × 1,000 sqft (RM-2: 6,000 sqft; RM-10: 30,000) |
+| CN, CG, CV | 3,750 sqft (1,250 per unit) |
+| CDH | 1,500 sqft (500 per unit) |
+
+The minimum building site isn't checked, so a lot under its district's minimum can still pass. The code allows that (see [Undersized lots](#undersized-lots)).
+
+**What the filter does.** `scripts/export_map.py` keeps a Hawaiʻi County lot only if the engine gives it 3 or more units (`max_units`). Because this is the engine's result, density, coverage, yards and parking all count. A lot is kept if it reaches 3 units under any of these runs:
+
+- the baseline;
+- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`);
+- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [SCENARIO_LAYER.md, Stacking scenarios](SCENARIO_LAYER.md#stacking-scenarios)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
+
+Keeping the TOD runs means lots that reach 3 units only at TOD density near transit stay on the map for that scenario.
+
+Only the map is filtered. `data/parcels_statewide.csv` and `runs.csv` still have every lot. `summary.csv`'s `multifamily` column counts the run lots at or above the county's minimum (`MULTIFAMILY_MIN_UNITS` in `src/scenarios/run.ts`).
+
+**Result (build of December 2, 2026).** Of the 3,823 lots the engine runs, 3,239 hold 3 or more units at baseline. Another 41 reach 3 under TOD, and 2 more only with the scenarios stacked (two small V-.75 lots in Hilo, where Parking's lower ratio frees room for a third unit), so the map has 3,282. At baseline, 144 of the left-out lots hold no unit, 250 hold 1 and 190 hold 2.
+
+| District | Lots the engine runs | 3+ units, baseline | On the map (baseline, TOD or stacked) |
+| --- | --- | --- | --- |
+| RM | 1,367 | 963 | 966 |
+| RCX | 5 | 1 | 1 |
+| V | 693 | 632 | 636 |
+| CN | 259 | 252 | 256 |
+| CG | 382 | 346 | 360 |
+| CV | 854 | 805 | 805 |
+| CDH | 263 | 240 | 258 |
+| Total | 3,823 | 3,239 | 3,282 |
 
 ## Parking, loading and bicycle parking
 
@@ -348,7 +415,7 @@ Every row of the team's Hawaiʻi County Rule Sheet against the config. **Same** 
 | Densest designation | .75, steps of 0.5 (RM, RCX); V steps of 0.25 | Same (25-5-31(c)(d), 25-5-91(c)(d)) | Same |
 | Multifamily in commercial zones | CN, CG, CV at 1,250 sqft; CDH 500; MCX unclear | Same; MCX needs a use permit (25-5-132(b)) | Updated (MCX) |
 | Height limit | RM, V, CG 45 / 120 in Hilo; CN 40; CV 30; MCX 45; CDH 120; a V exception not captured | Same; the V exception is Keauhou and Kahaluʻu Bays at 90 ft (25-5-93(c)). From the parcel | Updated (V exception) |
-| Minimum building site | 7,500; V 15,000; MCX 20,000; commercial: district number × 1,000 | Same | Not modeled |
+| Minimum building site | 7,500; V 15,000; MCX 20,000; commercial: district number × 1,000 | Same; undersized lots can be legal building sites (25-4-31(b)) | Not modeled; undersized lots kept |
 | Minimum average width | 60 ft; V and MCX 90 ft | Same | Not modeled |
 | Yards | RM, RCX, V 20 / 20 / 8 + 2 per story; commercial 15 / 15 / 0; MCX front 20; CDH none | Same; modeled with `yards` | Same |
 | Lot coverage cap | None | No cap; 80% from the landscaping rule (RM, RCX, V), 100% elsewhere | Same |
@@ -403,6 +470,7 @@ Every row of the team's Hawaiʻi County Rule Sheet against the config. **Same** 
 | Source | Used for | How it was read |
 | --- | --- | --- |
 | [Hawaiʻi County Code](https://hawaiicounty.gov/our-county/legislative/office-of-the-county-clerk/county-code), Chapter 25 Zoning, Supp. 20 (7-2026), advance sheet updated Aug 5, 2026 | Districts, density, height, sites, yards, landscaping, parking, loading, exemptions, filing fees (25-2-52, 25-2-62, 25-4-51 to 25-4-59.2, 25-5-30 to 25-5-138, 25-7-20 to 25-7-27) | Full PDF, downloaded by the team |
+| [Zoning code update, Development Regulations board](https://cohzoningupdate.konveio.com/sites/cohzoningupdate.konveio.com/files/u2/5%20Development%20Regs.pdf) (County of Hawaiʻi, 2023), quoting HCC 25-4-31 to 25-4-34 (Ord. 96-160, ratified 1999) | Undersized building sites (25-4-31(b), 25-4-32(a), 25-4-33) | Quoted text, read December 2, 2026; to check against Supp. 20 |
 | Hawaiʻi County Code Chapter 5, Construction Administrative Code | Building permit, plan review and occupancy certificate fees (5-7-1 to 5-7-6) | Full PDF, downloaded by the team |
 | Hawaiʻi County Code Chapter 8, Dedication of Land | Park dedication (8-2 to 8-8) | Full PDF, downloaded by the team |
 | Hawaiʻi County Code Chapter 10, Erosion and Sedimentation Control | Grading, grubbing and stockpiling fees (10-11) | Full PDF, downloaded by the team |

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SCENARIOS, scenarioSetup, type TodDensity, type TodTier } from "feasim-challenge";
+import { SCENARIOS, combineScenarios, hasScenario, scenarioIds, scenarioOf, scenarioSetup, type TodDensity, type TodTier } from "feasim-challenge";
 
 import {
   Select,
@@ -435,10 +435,11 @@ const BILL6_FACTORS: FactorConfig[] = [...STANDARD_FACTORS];
 // PROGRAM REGISTRY
 // =========================================================
 
-// The scenario cards, the same in every county. Each runs one of
-// Honolulu's two pathways there (Standard for the baseline, parking and fees;
-// TOD for TOD) and current zoning in the other counties, so the lever sets
-// below are by pathway
+// The scenario cards, the same in every county. Any of TOD, Parking and Fees
+// can be checked at once (combineScenarios). Each stack runs one of
+// Honolulu's two pathways there (TOD with TOD checked, Standard otherwise) and
+// current zoning in the other counties, so the lever sets below are by
+// pathway
 const SCENARIO_OPTIONS = SCENARIOS.map((s) => ({ id: s.id, label: s.label }));
 
 const PROGRAM_FACTORS: Record<string, FactorConfig[]> = {
@@ -744,15 +745,16 @@ export function ControlPanel({
   tourAutoStart = true,
 }: Props) {
   const factors = PROGRAM_FACTORS[inputs.program] ?? [];
-  const scenario = inputs.scenario ?? "baseline";
-  // what the scenario does here, and what it still lacks in this county
-  const setup = scenarioSetup(scenario, county);
+  // the scenarios checked; none is the baseline
+  const stack = scenarioIds(inputs.scenarios);
+  // what the stack does here, and what it still lacks in this county
+  const setup = combineScenarios(stack, county);
   // scenarios not defined in this county yet (TOD off Oʻahu)
   const unavailable = new Set(
     SCENARIOS.filter((s) => !scenarioSetup(s.id, county).available).map((s) => s.id)
   );
   const scenarioNote = [
-    SCENARIOS.find((s) => s.id === scenario)?.description,
+    ...(stack.length ? stack : ["baseline"]).map((id) => scenarioOf(id).description),
     setup.note,
   ]
     .filter(Boolean)
@@ -768,11 +770,11 @@ export function ControlPanel({
     : 0;
 
   function set<K extends keyof GaugeInputs>(key: K, value: GaugeInputs[K]) {
-    // `scenario` and `program` are not levers and must never be locked: a
-    // scenario switch goes through onChange so the dashboard rebuilds that
-    // scenario's defaults and re-applies the surviving locks. Everything else
-    // is a lever and routes to the key-aware handler.
-    if (key !== "program" && key !== "scenario" && onFactorChange)
+    // `scenarios` and `program` are not levers and must never be locked: a
+    // scenario checked or unchecked goes through onChange so the dashboard
+    // rebuilds the stack's defaults and re-applies the surviving locks.
+    // Everything else is a lever and routes to the key-aware handler.
+    if (key !== "program" && key !== "scenarios" && onFactorChange)
       onFactorChange(key, value);
     else onChange((prev) => ({ ...prev, [key]: value }));
   }
@@ -831,8 +833,8 @@ export function ControlPanel({
           {/* the scenarios, the same in every county */}
           <ScenarioPicker
             scenarios={SCENARIO_OPTIONS}
-            value={scenario}
-            onChange={(id) => set("scenario", id)}
+            value={stack}
+            onChange={(ids) => set("scenarios", ids)}
             unavailable={unavailable}
             note={scenarioNote}
           />
@@ -892,7 +894,7 @@ export function ControlPanel({
                     onChange={(v) => onTodTierPdtChange(v as TodTier)}
                   />
                 )}
-                {inputs.scenario === "tod" &&
+                {hasScenario(inputs.scenarios, "tod") &&
                   county !== "hi-honolulu" &&
                   onTodDensityChange && (
                     <OptionSelect

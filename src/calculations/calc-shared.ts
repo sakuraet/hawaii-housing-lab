@@ -1771,6 +1771,9 @@ export interface SliderInputs {
   front_no_parking_ft?: number;
   // a legal cap on dwelling units (TOD: IMX-1 under PD-T)
   max_units?: number;
+  // a cap on stories in place of the zone's (current zoning: Kauaʻi CN 2,
+  // R districts 4); Infinity = none (the TOD benchmark sets its own height)
+  max_stories?: number;
   // height step-back; off unless stepback_trigger_ft is set
   stepback_trigger_ft?: number;
   stepback_above_ft?: number;

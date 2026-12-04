@@ -60,6 +60,7 @@ The ones most likely to move results come first.
 | Water facilities reserve charge | $9,880 per unit at every size | The larger of that and the meter-size charge | Smaller projects on large meters are undercharged |
 | Commercial yards | 5 ft front, no side or rear | The residential side yard and a 10 ft rear next to a residential district | The parcel data has no neighboring zone |
 | CN density | R-10's | An adjoining residential district's, where higher | Not known from the parcel data |
+| Map lots | Lots that hold 2 or more units at baseline or under TOD ([Two-unit filter](#two-unit-filter)) | Every lot in a zone that permits multi-family | 12,557 of the 16,912 lots the engine runs hold one unit, only a single-family home; Hawaiʻi County is filtered at 3 units, its code's multi-family minimum ([HAWAII_COUNTY.md](HAWAII_COUNTY.md#three-unit-filter)), and so is Maui ([MAUI.md](MAUI.md#three-unit-filter)) |
 
 ## Modeling assumptions
 
@@ -76,9 +77,10 @@ The ones most likely to move results come first.
 ## Known limitations
 
 - Hard cost and sale prices are Honolulu engine defaults, and the market estimates are Honolulu's; only AMI and rent growth are the county's own. Land cost ($50/sqft) is Kauaʻi's own, a team estimate.
-- Height comes from each parcel's `height`, so the parcel data must carry the right limit:
-    - 40 ft and 4 stories for multiple-family in residential districts, and no more than 10 ft above a residence within 30 ft (8-4.5(b)(2));
+- Height in feet comes from each parcel's `height`, so the parcel data must carry the right limit; the story caps are in `zones.ts` (`max_stories`):
+    - 40 ft and 4 stories for multiple-family in residential districts, and no more than 10 ft above a residence within 30 ft (8-4.5(b)(2)). The 10 ft step-down isn't modeled, since the parcel data has no neighboring buildings;
     - 35 ft and 2 stories in CN; 50 ft in CG (8-6.3(f)).
+- Whether an apartment building in CG takes CG's 50 ft (8-6.3(f)(1)) or the residential 40 ft and 4 stories (8-4.8, which sends residential development in other districts to Article 4's standards) isn't settled; the model uses 50 ft. At baseline no CG lot builds above one story, so it doesn't change results today.
 - Side and rear yards are taken at the full height, so shorter buildings get slightly less floor area than they could.
 - Retail parking leaves out the 1 stall per 3 employees and the minimum of 4.
 - The workforce housing rule is not applied anywhere, though R-1 to R-6, CN and CG projects of more than 10 units may owe 20%.
@@ -124,6 +126,49 @@ Multiple-family dwellings are permitted by right in every residential district R
 | CG | 20 (R-20's) | 2,178 | 90% | 5 ft / 0 / 0 | 8-6.3, 8-6.6(b) |
 
 The commercial districts permit commercial uses, so `commercial_coverage` is 1; the residential districts' is 0.
+
+### Two-unit filter
+
+The map shows only Kauaʻi lots that can hold 2 or more units. The tool is about where multi-family housing could be built, and on Kauaʻi most lots in these zones can't hold it.
+
+**Why the zone alone isn't enough.** Kauaʻi has no multi-family districts. Multiple-family dwellings are permitted in every residential district R-1 to R-20 (Table 8-2.4(b)), and the districts differ only in density, in units per acre (8-4.2(b)). Permission to build multi-family doesn't give a lot more units. A multiple-family dwelling has two or more dwelling units (8-1.5), and a lot gets its second unit only at 1.65 times the land per unit: one unit, plus the 65% of a unit that rounds up (8-4.6(f)).
+
+| Zone | Land per unit (sqft) | Lot needed for 2 units (sqft) |
+| --- | --- | --- |
+| R-1 | 43,560 | 71,874 (about 1.65 acres) |
+| R-2 | 21,780 | 35,937 |
+| R-4 | 10,890 | 17,968 |
+| R-6 | 7,260 | 11,979 |
+| R-10, CN | 4,356 | 7,187 |
+| R-20, CG | 2,178 | 3,594 |
+
+The County's [R-6 parcel build-out guide](https://www.kauai.gov/files/assets/public/v/1/planning-department/documents/parcel-build-out-guides/r6-10.04.2023.pdf) uses the same thresholds: 11,979 sqft for 2 units, then a unit every 7,260 sqft. A typical quarter-acre R-4 or R-6 lot holds one unit, so only a single-family home fits there, not the housing the tool models.
+
+**What the filter does.** `scripts/export_map.py` keeps a Kauaʻi lot only if the engine gives it 2 or more units (`max_units`). Because this is the engine's result, density, the 65% rounding, coverage, yards and parking all count. A lot is kept if it reaches 2 units under any of these runs:
+
+- the baseline (`out/parcel-runs/runs.csv`);
+- the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`);
+- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [SCENARIO_LAYER.md, Stacking scenarios](SCENARIO_LAYER.md#stacking-scenarios)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
+
+Keeping the TOD runs means lots that reach 2 units only at TOD density near transit stay on the map for that scenario. In the baseline those lots show 1 unit.
+
+Only the map is filtered. `data/parcels_statewide.csv` and `runs.csv` still have every lot, and `summary.csv`'s `multifamily` column counts the run lots with 2 or more units (`MULTIFAMILY_MIN_UNITS` in `src/scenarios/run.ts`).
+
+**Result (build of December 2, 2026).** Of the 16,912 lots the engine runs, 3,156 hold 2 or more units at baseline. Another 1,199 reach 2 under TOD, so the map has 4,355. The stacked runs add no other lot.
+
+| Zone | Lots the engine runs | 2+ units, baseline | On the map (baseline or TOD) |
+| --- | --- | --- | --- |
+| R-1 | 168 | 54 | 71 |
+| R-2 | 1,456 | 242 | 242 |
+| R-4 | 7,136 | 820 | 1,205 |
+| R-6 | 6,734 | 911 | 1,661 |
+| R-10 | 483 | 253 | 295 |
+| R-20 | 220 | 207 | 207 |
+| CN | 79 | 72 | 72 |
+| CG | 636 | 597 | 602 |
+| Total | 16,912 | 3,156 | 4,355 |
+
+**Not counted toward the 2 units:** guest houses and additional rental units, which the model doesn't build.
 
 ## Parking, loading and bicycle parking
 
@@ -262,19 +307,20 @@ The model builds R-10 and R-20 to the maximum density, so those projects qualify
 
 ## Engine changes
 
-Two optional fields, so Honolulu, Maui and Hawaiʻi County are unchanged:
+Three optional fields, so Honolulu, Maui and Hawaiʻi County are unchanged:
 
 | Change | File | Why |
 | --- | --- | --- |
 | `CurrentZoningRules.units_round_up_at`: a fractional unit at or above this share counts | `core/locality.ts`, `core/zoning.ts` | Kauaʻi counts a fraction of 65% or more (8-4.6(f)) |
 | `YardRules.side_rear_height_fraction`: side and rear yards are at least this share of the building's height | `core/locality.ts`, `calc-bill6.ts` | Kauaʻi's 5 ft or half the wall height (8-4.3(b)) |
+| `CurrentZoningRules.max_stories`: the most stories, on top of the parcel's height in feet | `core/locality.ts`, `core/zoning.ts`, `calc-bill6.ts` | Kauaʻi caps stories as well as height: 4 in the residential districts (8-4.5(b)(2)) and 2 in CN, whose 35 ft would otherwise allow 3 floors at 10 ft (8-6.3(f)(2)). Without the cap, a lower floor height lever would add stories |
 
-`checkLocality` checks that both are shares (0 to 1). The template and [ADDING_A_COUNTY.md](ADDING_A_COUNTY.md) describe both.
+`checkLocality` checks that the first two are shares (0 to 1) and that `max_stories` is a whole number of 1 or more. The `max_stories` lever (`SliderInputs.max_stories`) overrides the zone's cap. The TOD benchmark sets it to Infinity, since the benchmark's height (the baseline × 1.5, at least 65 ft) replaces the zone's height limits. The template and [ADDING_A_COUNTY.md](ADDING_A_COUNTY.md) describe all three.
 
 ## Tests
 
 - `test/kauai-config.test.ts`:
-    - zoning: density and rounding, coverage, yards, districts left out;
+    - zoning: density and rounding, coverage, yards, story caps (and the TOD benchmark lifting them), districts left out;
     - parking and loading;
     - fees: building permit, plan review, grading, sewer, park land;
     - water, tax, income limits and rents, the workforce exemption;

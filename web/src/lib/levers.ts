@@ -14,6 +14,7 @@ import {
   BILL6_DEFAULTS,
   defaultsFor,
   PROGRAM_DEFAULTS,
+  sameStack,
   type GaugeInputs,
 } from "@/localities/honolulu/pathway-defaults";
 
@@ -24,7 +25,8 @@ export { BILL6_DEFAULTS, defaultsFor, PROGRAM_DEFAULTS };
 const statutoryGrantFor = (s: GaugeInputs) =>
   s.grant_type === "pre_construct" ? GRANT.pre_construct : GRANT.post_construct;
 
-const scenarioIn = (s: GaugeInputs) => s.scenario ?? "baseline";
+// the scenarios checked; none is the baseline
+const scenarioIn = (s: GaugeInputs) => s.scenarios ?? [];
 
 const defaultValueFor = <K extends keyof GaugeInputs>(
   key: K,
@@ -55,7 +57,7 @@ function locksIn(inputs: GaugeInputs, county?: string): Partial<GaugeInputs> {
  */
 export function useLevers(initial?: GaugeInputs, county?: string) {
   const [inputs, setInputs] = useState<GaugeInputs>(
-    () => initial ?? defaultsFor("baseline", county)
+    () => initial ?? defaultsFor([], county)
   );
 
   // levers moved off their default: shown orange and kept across scenario
@@ -94,7 +96,8 @@ export function useLevers(initial?: GaugeInputs, county?: string) {
     });
   };
 
-  // scenario switch: load its defaults (which pick its pathway), then reapply
+  // scenarios checked or unchecked: load the stack's defaults (which pick its
+  // pathway), then reapply
   // the locks it shows (locks are kept until reset, even for levers a pathway
   // hides)
   const handleInputsChange: React.Dispatch<
@@ -102,7 +105,7 @@ export function useLevers(initial?: GaugeInputs, county?: string) {
   > = (action) => {
     setInputs((prev) => {
       const next = typeof action === "function" ? action(prev) : action;
-      if (scenarioIn(next) !== scenarioIn(prev)) {
+      if (!sameStack(scenarioIn(next), scenarioIn(prev))) {
         const defaults = defaultsFor(scenarioIn(next), county);
         const keys = factorKeysFor(defaults.program);
         const carried: Partial<GaugeInputs> = {};

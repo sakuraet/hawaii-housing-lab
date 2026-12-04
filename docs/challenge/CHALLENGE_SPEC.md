@@ -59,7 +59,7 @@ A submission must pass all of these before it is scored. They are pass/fail; a f
 1. **Security scanning configured.** Dependabot alerts and CodeQL code scanning are enabled, with no unaddressed critical/high findings (or a documented justification for any that remain).
 1. **OSI-compliant license.** The repository includes an approved license (see Licensing), and dependencies are permissively licensed.
 
-See docs/REPO_SETUP_GUIDE.md to enable the repository security settings. These features are free for public GitHub repositories; enabling them is your responsibility.
+See docs/challenge/REPO_SETUP_GUIDE.md to enable the repository security settings. These features are free for public GitHub repositories; enabling them is your responsibility.
 
 # Licensing
 

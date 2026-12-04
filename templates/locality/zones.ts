@@ -55,6 +55,9 @@ export const zones: Record<string, ZoneRules> = {
       // optional: a housing parking minimum for this zone only, stalls per
       // unit, in place of the county's (rules.ts)
       // residential_stalls_per_unit: TODO,
+      // optional: most stories, where the code caps stories as well as
+      // height (Kauaʻi CN: 35 ft and 2 stories); height is the parcel's
+      // max_stories: TODO,
     },
     // ground-floor commercial as a share of lot area, 0 to 1; 0 if the
     // district does not allow ground-floor retail

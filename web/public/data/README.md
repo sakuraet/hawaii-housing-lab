@@ -12,5 +12,10 @@ everything here except this README.
   script builds these; they are supplied with the submission. Put them here
   before running `npm run dev`.
 
+For the homes-in-five-years card, `node scripts/add-map-pdev-fields.mjs`
+then adds each parcel's 2026 assessed value and existing units from public
+county records (step 8 in
+[DATA_PROVENANCE.md](../../../docs/DATA_PROVENANCE.md)).
+
 The sources of both are in
 [docs/DATA_PROVENANCE.md](../../../docs/DATA_PROVENANCE.md).

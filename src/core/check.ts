@@ -89,6 +89,9 @@ export function checkLocality(loc: Locality): string[] {
       share(`rules.zones.${zone}.current.units_round_up_at`, z.current.units_round_up_at);
     if (z.current?.yards?.side_rear_height_fraction != null)
       share(`rules.zones.${zone}.current.yards.side_rear_height_fraction`, z.current.yards.side_rear_height_fraction);
+    const stories = z.current?.max_stories;
+    if (stories != null && !(Number.isInteger(stories) && stories >= 1))
+      add(`rules.zones.${zone}.current.max_stories`, "must be a whole number of 1 or more");
     // a divisor and sizes, so they must be more than 0
     const overZero = (key: string, v: number | undefined) => {
       if (v != null && Number.isFinite(v) && v <= 0) add(`rules.zones.${zone}.${key}`, "must be more than 0");

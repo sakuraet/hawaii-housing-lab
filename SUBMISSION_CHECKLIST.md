@@ -10,7 +10,7 @@ This checklist is advisory and is not a guarantee that a submission will be deem
 - [ ] Dependabot alerts and CodeQL enabled; no unaddressed critical/high findings
 - [ ] Approved OSI-compliant license (Apache-2.0 default; MIT/BSD-2/BSD-3 allowed)
 
-See docs/REPO_SETUP_GUIDE.md for turning on the repository security settings.
+See docs/challenge/REPO_SETUP_GUIDE.md for turning on the repository security settings.
 
 ## Deliverables
 

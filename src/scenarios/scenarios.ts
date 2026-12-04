@@ -142,6 +142,71 @@ export const DEFAULT_SCENARIO: ScenarioId = "baseline";
 export const scenarioOf = (id: string): Scenario =>
   SCENARIOS.find((s) => s.id === id) ?? SCENARIOS[0];
 
-/** a scenario's pathway and levers in a county */
-export const scenarioSetup = (id: string, locality?: string): ScenarioSetup =>
-  scenarioOf(id).setup(locality ?? HONOLULU);
+/** one scenario, or several stacked (["tod", "parking"]); none or
+ *  ["baseline"] is the baseline */
+export type ScenarioStack = string | readonly string[];
+
+/**
+ * the policy scenarios in a stack, each once, in the order of SCENARIOS (so
+ * a stack's name and setup don't depend on the order it was picked in);
+ * unknown ids and the baseline drop out, so an empty list is the baseline
+ */
+export function scenarioIds(stack: ScenarioStack | undefined): ScenarioId[] {
+  const ids = new Set(typeof stack === "string" ? [stack] : (stack ?? []));
+  return SCENARIOS.filter((s) => s.id !== "baseline" && ids.has(s.id)).map((s) => s.id);
+}
+
+/** whether a stack includes a scenario */
+export const hasScenario = (stack: ScenarioStack | undefined, id: ScenarioId): boolean =>
+  scenarioIds(stack).includes(id);
+
+/** a stack's name: "Baseline", "TOD" or "TOD + Parking" */
+export const stackLabel = (stack: ScenarioStack | undefined): string => {
+  const ids = scenarioIds(stack);
+  return ids.length === 0 ? scenarioOf("baseline").label : ids.map((id) => scenarioOf(id).label).join(" + ");
+};
+
+/**
+ * several scenarios at once in a county. They change different things (TOD
+ * the envelope near transit, Parking the parking ratio, Fees the fees), so
+ * they stack:
+ * - the pathway is TOD's (Honolulu's TOD pathway); the others run the
+ *   baseline's;
+ * - the levers are merged; where two set the same lever, the parking ratio
+ *   takes the lowest (none does today, but TOD's benchmark sets 0.5 near
+ *   transit at run time, see runParcel), and any other lever the later
+ *   scenario's;
+ * - the TOD tier and benchmark come from TOD;
+ * - available only if every scenario is; the notes are joined.
+ * A lever the user or the run sets still wins over all of them.
+ */
+export function combineScenarios(stack: ScenarioStack | undefined, locality?: string): ScenarioSetup {
+  const ids = scenarioIds(stack);
+  const base = scenarioOf("baseline").setup(locality ?? HONOLULU);
+  if (ids.length === 0) return base;
+  if (ids.length === 1) return scenarioOf(ids[0]).setup(locality ?? HONOLULU);
+  const setups = ids.map((id) => scenarioOf(id).setup(locality ?? HONOLULU));
+  const levers: Partial<SliderInputs> = {};
+  for (const s of setups) {
+    for (const [key, value] of Object.entries(s.levers) as [keyof SliderInputs, never][]) {
+      const prev = levers[key];
+      levers[key] =
+        key === "parking_ratio" && typeof prev === "number" ? (Math.min(prev, value) as never) : value;
+    }
+  }
+  const tod = setups.find((s) => s.tod_tier !== undefined || s.tod_benchmark !== undefined);
+  const note = setups.map((s) => s.note).filter(Boolean).join(" ");
+  return {
+    pathway: setups.find((s) => s.pathway !== base.pathway)?.pathway ?? base.pathway,
+    levers,
+    ...(tod?.tod_tier !== undefined && { tod_tier: tod.tod_tier }),
+    ...(tod?.tod_benchmark !== undefined && { tod_benchmark: tod.tod_benchmark }),
+    available: setups.every((s) => s.available),
+    ...(note && { note }),
+  };
+}
+
+/** a scenario's pathway and levers in a county; a stack of several is
+ *  combined (combineScenarios) */
+export const scenarioSetup = (id: ScenarioStack, locality?: string): ScenarioSetup =>
+  typeof id === "string" ? scenarioOf(id).setup(locality ?? HONOLULU) : combineScenarios(id, locality);

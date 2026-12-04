@@ -14,10 +14,14 @@ import {
   calcParcel,
   COUNTY_PERMITS_2020_24,
   expectedHomes,
+  hasScenario,
   overallLevel,
   pathwayEnvelope,
   rlvRatio,
   SCENARIO_TOD_TIER,
+  scenarioIds,
+  scenarioOf,
+  stackLabel,
   todBenchmarkLevers,
   type Envelope,
   type SliderInputs,
@@ -62,8 +66,10 @@ import {
   maxFarFor,
   parcelLevers,
   pathwayOf,
+  rebaseLevers,
   type GaugeInputs,
 } from "@/localities/honolulu/pathway-defaults";
+import type { BreakdownRow } from "@/components/summary";
 
 const ParcelMap = dynamic(
   () => import("@/components/map").then((m) => m.ParcelMap),
@@ -118,13 +124,13 @@ const pathwayFor = (program: string, county: CountyId): ProgramId =>
   isHonolulu(county) ? pathwayOf(program) : "current";
 
 // the levers that differ from the county's baseline: the other counties run
-// on their own defaults, so only a scenario's levers (parking, fees) and the
-// user's moved levers carry over
+// on their own defaults, so only the checked scenarios' levers (parking,
+// fees) and the user's moved levers carry over
 function movedLevers(sliders: GaugeInputs, county: CountyId): GaugeInputs {
-  const defaults = defaultsFor("baseline", county);
+  const defaults = defaultsFor([], county);
   const moved = { program: "current" } as GaugeInputs;
   for (const key of Object.keys(sliders) as (keyof GaugeInputs)[]) {
-    if (key === "program" || key === "scenario") continue;
+    if (key === "program" || key === "scenarios") continue;
     if (JSON.stringify(sliders[key]) !== JSON.stringify(defaults[key]))
       moved[key] = sliders[key] as never;
   }
@@ -143,11 +149,11 @@ const inTodDistrict = (parcel: ParcelRow) => Boolean(parcel.tod_regime);
 const nearHub = (parcel: ParcelRow) =>
   benchmarkEligible(parcel.transit_distance_mi);
 
-// a parcel's levers under current zoning in another county; in the TOD
-// scenario near a hub, the benchmark's height, FAR, unit cap and parking
-// (its density as the TOD Density option says: FAR and density × 2, or Act
-// 159's FAR 4.0), with the height and FAR levers' changes applied to them
-// and a parking ratio the user set kept
+// a parcel's levers under current zoning in another county; with TOD checked
+// near a hub, the benchmark's height, FAR, unit cap and parking (its density
+// as the TOD Density option says: FAR and density × 2, or Act 159's FAR
+// 4.0), with the height and FAR levers' changes applied to them and a parking
+// ratio the user or the Parking scenario set kept
 function currentLevers(
   row: ParcelRow,
   s: GaugeInputs,
@@ -156,7 +162,7 @@ function currentLevers(
 ): SliderInputs {
   const moved = movedLevers(s, county);
   const levers = parcelLevers("current", row, moved);
-  if (s.scenario !== "tod" || !nearHub(row)) return levers;
+  if (!hasScenario(s.scenarios, "tod") || !nearHub(row)) return levers;
   const b = todBenchmarkLevers("current", { ...row, locality: county }, undefined, density);
   const { height_delta = 0, far_delta = 0 } = moved;
   return {
@@ -174,21 +180,16 @@ function currentLevers(
   };
 }
 
-// a TOD-scenario lever still at the TOD default goes back to the Baseline's
-// (parking 0.9 to 0.95, 10 ft floors to the Standard pathway's); a lever the
-// user moved stays
+// Honolulu outside a TOD district: the levers as if TOD were unchecked. A
+// lever still at the TOD stack's default goes back to the stack's without
+// TOD (parking 0.9 to 0.95, 10 ft floors to the Standard pathway's); the
+// other checked scenarios' levers (Parking's 0.5, the fee cut) and a lever
+// the user moved stay
 function outsideTodLevers(s: GaugeInputs): GaugeInputs {
-  const tod = defaultsFor("tod");
-  const base = defaultsFor("baseline");
-  const out = { ...s, program: base.program } as GaugeInputs;
-  for (const key of new Set([...Object.keys(tod), ...Object.keys(base)]) as Set<
-    keyof GaugeInputs
-  >) {
-    if (key === "program" || key === "scenario") continue;
-    if (JSON.stringify(s[key]) === JSON.stringify(tod[key]))
-      out[key] = base[key] as never;
-  }
-  return out;
+  return rebaseLevers(
+    s,
+    scenarioIds(s.scenarios).filter((id) => id !== "tod")
+  );
 }
 
 // one pathway's results for every parcel cached (run-parcels.ts)
@@ -281,12 +282,14 @@ function summarize(
   );
 
   // homes expected in five years: each parcel's chance of being built
-  // (src/production/pdev.ts) times its units, the finished share
+  // (src/production/pdev.ts) times its net new units, the finished share
   const expected = expectedHomes(
     valid.map((item) => ({
       output: item.result,
       locality: county,
-      existing_use: item.parcel.existing_use,
+      tmk: item.parcel.tmk,
+      assessed_value: item.parcel.assessed_value,
+      existing_units: item.parcel.existing_units,
     }))
   );
 
@@ -553,7 +556,7 @@ export function PolicyGaugeDashboard() {
     if (!isHonolulu(mapCounty)) {
       const row = { ...parcel, locality: mapCounty };
       const env = pathwayEnvelope("current", row);
-      if (mapInputs.scenario !== "tod" || !nearHub(parcel)) return env;
+      if (!hasScenario(mapInputs.scenarios, "tod") || !nearHub(parcel)) return env;
       const b = todBenchmarkLevers("current", row, undefined, todDensity);
       // Act 159 lifts the unit cap (Infinity): FAR 4.0 sets the size
       const uncapped: Envelope = { ...env };
@@ -577,7 +580,7 @@ export function PolicyGaugeDashboard() {
   }, [
     selectedParcel,
     mapInputs.program,
-    mapInputs.scenario,
+    mapInputs.scenarios,
     todTierPdt,
     todTierIpdt,
     mapCounty,
@@ -610,7 +613,7 @@ export function PolicyGaugeDashboard() {
   const baseline = useMemo(() => {
     // on the same fee basis as the scenario, so the fee cut is all that differs
     const defaults = {
-      ...defaultsFor("baseline", mapCounty),
+      ...defaultsFor([], mapCounty),
       fee_source: mapInputs.fee_source,
     };
     const results = runPathway(
@@ -632,13 +635,95 @@ export function PolicyGaugeDashboard() {
     );
   }, [activeParcels, mapInputs.program, mapInputs.fee_source, mapCounty]);
 
+  // The summary's change from Baseline in parts, when it has more than one:
+  // what the user's own levers add on today's rules, what each checked
+  // scenario adds alone on top of them, and what they add together beyond
+  // the sum of each alone (the interaction: e.g. TOD's bigger buildings and
+  // Parking's fewer stalls). The parts add up to the card's change. Each
+  // part is a run of every parcel, so this runs only for a stack, or a
+  // scenario with moved levers
+  const breakdown = useMemo((): BreakdownRow[] | undefined => {
+    const stack = scenarioIds(mapInputs.scenarios);
+    if (stack.length === 0) return undefined;
+    // today's rules with the user's levers, on the fee basis the baseline
+    // uses too
+    const leversOnly = rebaseLevers(mapInputs, [], mapCounty);
+    const base = { ...defaultsFor([], mapCounty), fee_source: mapInputs.fee_source };
+    const keys = new Set([...Object.keys(leversOnly), ...Object.keys(base)]) as Set<
+      keyof GaugeInputs
+    >;
+    const moved = [...keys].some(
+      (k) => JSON.stringify(leversOnly[k]) !== JSON.stringify(base[k])
+    );
+    if (stack.length === 1 && !moved) return undefined;
+    // the parcels are the loaded pathway's file (the TOD file includes
+    // parcels the Baseline file doesn't); the inputs say how they run
+    const dataKey = `${dataKeyFor(mapInputs.program, mapCounty)}|part`;
+    const runAs = (s: GaugeInputs) => {
+      const results = runPathway(
+        s.program,
+        activeParcels,
+        s,
+        todTierPdt,
+        todTierIpdt,
+        mapCounty,
+        todDensity,
+        dataKey
+      );
+      return summarize(
+        results,
+        todStatusOf(programIn(s.program, mapCounty), results, todTierPdt, todTierIpdt),
+        mapCounty
+      );
+    };
+    type Summary = ReturnType<typeof summarize>;
+    const change = (a: Summary, b: Summary) => ({
+      units: a.totalUnits - b.totalUnits,
+      strong: a.strongUnits - b.strongUnits,
+      homes: Math.round(a.expected.homes) - Math.round(b.expected.homes),
+    });
+    const start = moved ? runAs(leversOnly) : baseline;
+    const rows: BreakdownRow[] = [];
+    if (moved) rows.push({ label: "Your levers", ...change(start, baseline) });
+    for (const id of stack) {
+      const alone =
+        stack.length === 1
+          ? summary
+          : runAs(rebaseLevers(mapInputs, [id], mapCounty));
+      rows.push({ label: `${scenarioOf(id).label} alone`, ...change(alone, start) });
+    }
+    // one scenario is measured on top of the levers, so it has no
+    // interaction row (it would always be 0)
+    if (stack.length === 1) return rows;
+    const total = change(summary, baseline);
+    const sum = (k: "units" | "strong" | "homes") =>
+      rows.reduce((acc, r) => acc + r[k], 0);
+    rows.push({
+      label: "Together",
+      units: total.units - sum("units"),
+      strong: total.strong - sum("strong"),
+      homes: total.homes - sum("homes"),
+      interaction: true,
+    });
+    return rows;
+  }, [
+    mapInputs,
+    activeParcels,
+    todTierPdt,
+    todTierIpdt,
+    mapCounty,
+    todDensity,
+    summary,
+    baseline,
+  ]);
+
   // TOD only: the selected parcel's regime for its card, and whether housing
   // is not applicable there at its tier
   const todLabel = useMemo(() => {
     // other counties: the bus hub that brings the benchmark rule
     if (
       !isHonolulu(mapCounty) &&
-      mapInputs.scenario === "tod" &&
+      hasScenario(mapInputs.scenarios, "tod") &&
       selectedParcel &&
       nearHub(selectedParcel.parcel)
     ) {
@@ -657,12 +742,12 @@ export function PolicyGaugeDashboard() {
     return todStatus.get(selectedParcel.parcel.tmk) === "not_applicable"
       ? `${name}: Not Applicable`
       : name;
-  }, [mapInputs.program, mapInputs.scenario, selectedParcel, todStatus, mapCounty, todDensity]);
+  }, [mapInputs.program, mapInputs.scenarios, selectedParcel, todStatus, mapCounty, todDensity]);
 
-  // a parking lever set below the legal minimum needs a variance, except in
-  // the Parking scenario, which removes the minimums
+  // a parking lever set below the legal minimum needs a variance, except with
+  // the Parking scenario checked, which removes the minimums
   const parkingWarning =
-    mapInputs.scenario !== "parking" &&
+    !hasScenario(mapInputs.scenarios, "parking") &&
     derived.parking_ratio !== undefined &&
     mapInputs.parking_ratio !== undefined &&
     mapInputs.parking_ratio < derived.parking_ratio - 1e-9
@@ -688,8 +773,10 @@ export function PolicyGaugeDashboard() {
       expectedDelta:
         Math.round(summary.expected.homes) - Math.round(baseline.expected.homes),
       countyPermits: COUNTY_PERMITS_2020_24[mapCounty],
+      stack: stackLabel(mapInputs.scenarios),
+      breakdown,
     }),
-    [summary, baseline, areaTitle, mapCounty]
+    [summary, baseline, areaTitle, mapCounty, mapInputs.scenarios, breakdown]
   );
 
   const parcelCard = (compact: boolean) =>
@@ -741,7 +828,7 @@ export function PolicyGaugeDashboard() {
             onChange={handleInputsChange}
             onFactorChange={setFactor}
             modified={modified}
-            defaults={defaultsFor(inputs.scenario ?? "baseline", county)}
+            defaults={defaultsFor(inputs.scenarios, county)}
             derived={derived}
             onReset={handleReset}
             todTierPdt={todTierPdt}

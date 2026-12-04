@@ -123,6 +123,9 @@ export function todBenchmarkLevers(
   const envelope = pathwayEnvelope(pathway, parcel);
   const levers: Partial<SliderInputs> = {
     height_limit: Math.max(rule.min_height_ft, envelope.height_limit * rule.height_multiplier),
+    // the benchmark's height replaces the zone's, story cap included
+    // (Kauaʻi CN's 2 stories)
+    max_stories: Infinity,
     parking_ratio: rule.parking_ratio,
   };
   if (density === "act159") {

@@ -40,7 +40,7 @@ It downloads about 300 MB and writes the parcel table and the map files. To reru
 | 4 | `join_zoning.py` | Gives each parcel the district covering most of it, applies Hawaiʻi County's recent rezonings, and adds Maui's community plan area and Honolulu's mapped height | `data/joined/parcels_zoning.gpkg` |
 | 5 | `export_parcels.py` | Writes the parcel table the engine runs, with each parcel's height limit from `zone_heights.csv` and Hawaiʻi County's parking exemptions (`parking_exempt.py`) | `data/parcels_statewide.csv` |
 | 6 | `run-parcels.mjs` | Builds the engine and runs every parcel on current zoning | `out/parcel-runs/` |
-| 7 | `export_map.py` | Writes each county's parcel positions and lot outlines for the map, for the parcels the engine runs (Honolulu: its apartment, mixed-use and Waikīkī districts) | `web/public/data/parcels-<county>.json`, `parcel-shapes-<county>.json` |
+| 7 | `export_map.py` | Writes each county's parcel positions and lot outlines for the map, for the parcels the engine runs (Honolulu: its apartment, mixed-use and Waikīkī districts; Kauaʻi: lots that hold 2 or more units, see the [two-unit filter](../docs/notes/KAUAI.md#two-unit-filter); Hawaiʻi County: lots that hold 3 or more units, see the [three-unit filter](../docs/notes/HAWAII_COUNTY.md#three-unit-filter); Maui: lots that hold 3 or more units, see [MAUI.md](../docs/notes/MAUI.md#three-unit-filter); `--also-runs` adds the TOD and stacked-scenario runs, see [DATA_PROVENANCE.md](../docs/DATA_PROVENANCE.md)) | `web/public/data/parcels-<county>.json`, `parcel-shapes-<county>.json` |
 
 Git ignores everything these steps write. `common.py` holds the paths they share.
 

@@ -20,7 +20,9 @@ transit data, and production is a teammate's. The rest is design.
 | Developer Fees | Baseline pathway | Baseline pathway | `fee_scale: 0.5` (the challenge's 50% cut), on each county's fees or the $50,000 benchmark |
 
 - `scenarioSetup(id, locality)` gives a scenario's pathway and levers in a
-  county. A lever the user sets still wins over the scenario's.
+  county, or several scenarios' combined (see
+  [Stacking scenarios](#stacking-scenarios)). A lever the user sets still
+  wins over the scenario's.
 - `fee_scale` (default 1) multiplies every line of `calcSoftCosts` except
   construction management, in every pathway. `fee_per_unit` (unset by
   default) makes those lines total that much per unit, each keeping its
@@ -46,6 +48,50 @@ transit data, and production is a teammate's. The rest is design.
   the Baseline at its default levers, on the same parcels. Bill 7, 201H and
   the pre-Ord. 26-7 rules are no longer in the tool; they stay in the engine
   and its tests.
+
+### Stacking scenarios
+
+TOD, Parking and Developer Fees change different things: TOD the envelope
+near transit (and, in Honolulu, the pathway), Parking the parking ratio, Fees
+the fees. So any of them can run at once. The challenge's official outputs
+are still one scenario at a time; stacking is for exploring how policies
+combine.
+
+- `combineScenarios(ids, locality)` (`src/scenarios/scenarios.ts`) merges the
+  setups: TOD's pathway, tier and benchmark; every scenario's levers, the
+  lowest parking ratio where two set one; available only if every scenario
+  is; the notes joined. `scenarioSetup` takes a list too. The order picked
+  does not matter (`scenarioIds` sorts a stack into the scenarios' order),
+  and none, or `["baseline"]`, is the baseline.
+- Near transit outside Honolulu, the TOD benchmark sets parking at 0.5
+  stalls per unit; with Parking also checked, the lower of the two applies.
+  A lever the user or the run sets still wins over all of them.
+- `runParcels(parcels, { scenario: ["tod", "parking"] })` and
+  `node scripts/run-parcels.mjs <csv> --scenario tod,parking,fees` run a
+  stack. `tod_rule` is reported whenever TOD is in the stack.
+- **The tool:** the scenario cards are checkboxes. Baseline is all of them
+  off, and clicking it clears the others. The levers load the stack's
+  defaults (`defaultsFor(stack, county)`), and a lever the user locked keeps
+  its value, as when switching scenarios. The parking warning is off while
+  Parking is checked, and the TOD Density option shows while TOD is.
+- **The summary card's change from Baseline, by part.** With two or more
+  scenarios checked, or one with levers the user moved, the card splits the
+  change into rows that add up to it, for units, units that pencil and
+  homes in five years:
+  - *Your levers*: today's rules with the user's levers, minus the
+    Baseline (only when a lever is moved);
+  - *each scenario alone*: that scenario with the user's levers, minus the
+    row above (`rebaseLevers` moves the stack's defaults to that scenario's
+    and keeps the user's moved levers);
+  - *Together* (two or more scenarios): the stack's change minus the rows
+    above, what the scenarios add combined beyond the sum of each alone. It can be negative or
+    positive: TOD's bigger buildings may need fewer stalls with Parking
+    checked, and a lot that pencils under either alone counts once
+    together.
+
+  Each row is another run of every parcel, so a stack of three runs up to
+  four more; the tool keeps the last 16 runs (`MAX_CACHED_PASSES` in
+  `web/src/lib/run-parcels.ts`).
 
 ## Where this sits
 

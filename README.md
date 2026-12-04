@@ -1,17 +1,3 @@
-<!--
-==============================================================================
-HOW TO USE THIS TEMPLATE (delete this comment block once you've read it)
-
-1. Click "Use this template" on GitHub to create your own PUBLIC repository.
-2. Read docs/REPO_SETUP_GUIDE.md and turn on the repository security settings (secret scanning, push protection, code scanning). These are settings, not files, so the template cannot enable them for you.
-3. Replace every [bracketed placeholder] below with your project's details.
-4. Fill in the "Command contract" so anyone can set up, run, and test your tool with the exact commands you list.
-5. Work through SUBMISSION_CHECKLIST.md before you submit.
-
-This template is language-agnostic. Use Python, JavaScript, Go, R, or anything else. The files here are configuration and documentation only; nothing forces a particular language or framework on you.
-==============================================================================
--->
-
 # Feasim: Hawaii Housing Lab
 
 Give it a lot (its size, zoning and height limit) and a policy pathway, such as current zoning, Bill 7 or a transit-oriented development (TOD) permit. It works out what a developer could build there, then runs the project's pro forma: units, parking, costs, rents and sales, financing, residual land value and developer returns. It finishes with a verdict: is the project strong, marginal or poor?
@@ -24,15 +10,18 @@ Some things you can use it for:
 
 **Note:** The model code is in plain TypeScript with no runtime dependencies, so it runs in Node or the browser.
 
-## Command contract (WIP)
+## Command contract
 
 Run these from the repository root, on a clean checkout:
 
 | Step  | Command   | Notes |
 | ----- | --------- | ----- |
 | Setup | `npm ci`  | Installs the exact dependencies in `package-lock.json` and builds the model into `dist/` |
-| Run   | `npm run dev` | Starts the tool at http://localhost:3000; so far it only shows the engine running on a made-up lot |
-| Test  | `npm test` | Runs the automated tests (Vitest) |
+| Test  | `npm test` | Runs the automated tests (Vitest); needs no data |
+| Data  | `python scripts/build_data.py`, then the steps in [RUNNING.md](docs/RUNNING.md#2-build-the-map-data) | Downloads the public data and writes the map files (about 10 minutes) |
+| Run   | `npm run dev` | Starts the tool at http://localhost:3000 |
+
+**[docs/RUNNING.md](docs/RUNNING.md) walks through all of it step by step,** with what each step should print and how to check the dashboard's results. The Honolulu view also needs UHERO's Oʻahu program files, supplied with the submission (step 3 there).
 
 ## Repository layout
 
@@ -59,14 +48,17 @@ python scripts/build_data.py
 
 Nothing it downloads or builds is committed. Full provenance goes in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
 
-## Documentation (WIP)
+## Documentation
 
+[docs/README.md](docs/README.md) lists every document. The main ones:
+
+- [Running the tool](docs/RUNNING.md) — from a clean checkout to a working dashboard
 - [Model & Assumptions Overview](docs/MODEL_AND_ASSUMPTIONS.md) — how the tool works and what it assumes
 - [Model documentation](docs/model/README.md) — the pipeline every pathway runs, each Honolulu pathway, and every variable with its source
 - [Policy Scenario Comparison](docs/POLICY_SCENARIO_COMPARISON.md) — scenario ranking and drivers
 - [Data Provenance](docs/DATA_PROVENANCE.md) — sources, licenses, and cleaning steps
 - [Disclosures](docs/DISCLOSURES.md) — AI tools, pretrained models, and external services
-- [Presentation Guide](docs/PRESENTATION_GUIDE.md) — slide deck and demo video guidance
+- [Presentation Guide](docs/challenge/PRESENTATION_GUIDE.md) — slide deck and demo video guidance
 
 ## License (WIP)
 
@@ -83,6 +75,6 @@ The challenge also permits **MIT**, **BSD 3-Clause**, and **BSD 2-Clause**. If y
 
 ### Contributions
 
-- **Patrick Spence:** the probability-of-development (take-up) analysis in [`pdev/`](pdev/README.md): the data, the curves and their documentation.
+- **Patrick Spence:** the probability-of-development (take-up) analysis in [`pdev/`](pdev/README.md): the data, the curves and their documentation. The dashboard's homes-in-five-years card runs his apartment curve ([PDEV.md](docs/notes/PDEV.md)).
 - **Phillip Lee:** the transit-oriented density work: the Skyline stations and frequent bus stops (`src/scenarios/transit.ts`, `src/scenarios/gtfs.ts`, `scripts/bus-stops.mjs`), each parcel's distance to them (`scripts/transit-distances.mjs`), and the benchmark TOD rule (`src/scenarios/tod.ts`). See [SCENARIO_LAYER.md § 4](docs/notes/SCENARIO_LAYER.md#4-transit-oriented-density).
 - **Trey Gordner:** gathered the statewide zoning and parcel data and wrote the Python pipeline that downloads it, cleans it and overlays zoning on parcels (`scripts/build_data.py`, `fetch_data.py`, `clean_parcels.py`, `clean_zoning.py`, `join_zoning.py`, `export_parcels.py`, `export_map.py`; see [DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md)). Also policy guidance on how the zoning pathways and rules are modeled, such as Bill 7's parking.

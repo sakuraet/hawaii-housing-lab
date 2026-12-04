@@ -27,7 +27,7 @@ export interface ParcelResult {
 type Calc = (p: ParcelRow, s: GaugeInputs) => ParcelOutput;
 
 // How many full runs to remember. Each one holds ~10k results, so keep it small.
-const MAX_CACHED_PASSES = 8;
+const MAX_CACHED_PASSES = 16;
 // Saved full runs, keyed by program + slider values.
 const passes = new Map<string, ParcelResult[]>();
 

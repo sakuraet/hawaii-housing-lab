@@ -12,7 +12,7 @@ import { kauai } from "../src/localities/hi/kauai";
 import { maui } from "../src/localities/hi/maui";
 import { calcParcel } from "../src/parcels";
 import { parseParcelCsv, type StatewideParcel } from "../src/scenarios/parcels";
-import { runParcel, runParcels, summarizeRuns } from "../src/scenarios/run";
+import { multifamilyMinUnits, runParcel, runParcels, summarizeRuns } from "../src/scenarios/run";
 
 describe("zone names in parcel data", () => {
   it("a listed zone is itself", () => {
@@ -121,9 +121,21 @@ describe("the sample table", () => {
     for (const s of summary) {
       expect(s.run + s.not_modeled + s.error).toBe(s.parcels);
       expect(s.strong_units).toBeLessThanOrEqual(s.units);
+      expect(s.multifamily).toBeLessThanOrEqual(s.run);
     }
     expect(summary.reduce((n, s) => n + s.parcels, 0)).toBe(parcels.length);
     const units = runs.reduce((n, r) => n + (r.output?.max_units ?? 0), 0);
     expect(summary.reduce((n, s) => n + s.units, 0)).toBe(units);
+    const multifamily = runs.filter(
+      (r) => r.status === "run" && (r.output?.max_units ?? 0) >= multifamilyMinUnits(r.locality)
+    ).length;
+    expect(summary.reduce((n, s) => n + s.multifamily, 0)).toBe(multifamily);
+  });
+
+  it("multi-family minimum: Hawaiʻi County and Maui 3 units, Kauaʻi 2, 2 elsewhere", () => {
+    expect(multifamilyMinUnits("hi-hawaii")).toBe(3);
+    expect(multifamilyMinUnits("hi-kauai")).toBe(2);
+    expect(multifamilyMinUnits("hi-maui")).toBe(3);
+    expect(multifamilyMinUnits("hi-honolulu")).toBe(2);
   });
 });

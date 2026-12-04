@@ -72,6 +72,30 @@ describe("Kauaʻi zoning: density by units per acre", () => {
     expect(limits("CG", 15000).yards).toEqual({ front_ft: 5, rear_ft: 0, side_ft: 0 });
   });
 
+  it("story caps: residential 4 (8-4.5(b)(2)), CN 2 (8-6.3(f)(2)), CG none", () => {
+    expect(limits("R-20", 15000).max_stories).toBe(4);
+    expect(limits("R-1", 15000).max_stories).toBe(4);
+    expect(limits("CN", 15000).max_stories).toBe(2);
+    expect(limits("CG", 15000).max_stories).toBeUndefined();
+    const bad = { ...loc, rules: { ...loc.rules, zones: { ...loc.rules.zones, CN: { ...loc.rules.zones.CN, current: { ...loc.rules.zones.CN.current!, max_stories: 0 } } } } };
+    expect(checkLocality(bad)).toContain("hi-kauai rules.zones.CN.current.max_stories: must be a whole number of 1 or more");
+  });
+
+  it("CN builds no more than 2 stories under its 35 ft height; TOD lifts the cap", () => {
+    // no unit cap or parking, so only the envelope limits the building
+    const p = { locality: "hi-kauai", tmk: "T-1", lot_sqft: 10000, zone_class: "CN", height: 35 };
+    const open = { max_units: 1000, parking_ratio: 0 };
+    expect(calcParcel("current", p, open).built_height).toBe(20);
+    // 8 ft floors fit 4 in 35 ft; still 2
+    expect(calcParcel("current", p, { ...open, floor_height: 8 }).built_height).toBe(16);
+    expect(calcParcel("current", p, { ...open, max_stories: Infinity }).built_height).toBe(30);
+  });
+
+  it("residential: 4 stories even where lower floors fit 5 in 40 ft", () => {
+    const p = { locality: "hi-kauai", tmk: "T-2", lot_sqft: 20000, zone_class: "R-20", height: 40 };
+    expect(calcParcel("current", p, { max_units: 1000, parking_ratio: 0, floor_height: 8 }).built_height).toBe(32);
+  });
+
   it("districts without multiple-family by right stop the run", () => {
     for (const zone of ["R-40", "RR-10", "RR-20", "IL"]) {
       expect(() => zoneRules(loc, zone)).toThrow(/no zoning rules/);

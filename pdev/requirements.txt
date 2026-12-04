@@ -1,0 +1,11 @@
+# Python packages for Patrick Spence's probability-of-development analysis in pdev/code/
+# (Python 3.11). Versions are not pinned: the original runs did not record them.
+#   pip install -r pdev/requirements.txt
+# Listed so GitHub's dependency graph (and the SBOM it exports) includes them;
+# the tool itself does not need them, only pdev_params.json.
+pandas
+numpy
+scipy
+shapely
+statsmodels
+matplotlib
