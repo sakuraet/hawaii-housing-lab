@@ -183,7 +183,7 @@ function currentLevers(
 // Honolulu outside a TOD district: the levers as if TOD were unchecked. A
 // lever still at the TOD stack's default goes back to the stack's without
 // TOD (parking 0.9 to 0.95, 10 ft floors to the Standard pathway's); the
-// other checked scenarios' levers (Parking's 0.5, the fee cut) and a lever
+// other checked scenarios' levers (the parking and fee cuts) and a lever
 // the user moved stay
 function outsideTodLevers(s: GaugeInputs): GaugeInputs {
   return rebaseLevers(
@@ -744,13 +744,14 @@ export function PolicyGaugeDashboard() {
       : name;
   }, [mapInputs.program, mapInputs.scenarios, selectedParcel, todStatus, mapCounty, todDensity]);
 
-  // a parking lever set below the legal minimum needs a variance, except with
-  // the Parking scenario checked, which removes the minimums
+  // parking set below the legal minimum (stalls times the requirement
+  // share) needs a variance, except with the Parking scenario checked, which
+  // halves the minimums
   const parkingWarning =
     !hasScenario(mapInputs.scenarios, "parking") &&
     derived.parking_ratio !== undefined &&
-    mapInputs.parking_ratio !== undefined &&
-    mapInputs.parking_ratio < derived.parking_ratio - 1e-9
+    (mapInputs.parking_ratio ?? derived.parking_ratio) * (mapInputs.parking_scale ?? 1) <
+      derived.parking_ratio - 1e-9
       ? "Parking below legal minimum"
       : undefined;
 

@@ -114,7 +114,8 @@ export function runParcel(p: StatewideParcel, opts: RunOptions = {}): ParcelRun 
       p.locality === "hi-honolulu" ? setup.pathway === "tod" && hnlMode === "benchmark" : !!setup.tod_benchmark;
     const benchmark = !cityTod && benchmarkHere && benchmarkEligible(p.transit_distance_mi, rule);
     // the benchmark sets the envelope; levers the caller set still win. A
-    // stacked scenario's lower parking ratio (Parking) is kept
+    // stacked scenario's lower parking ratio is kept; Parking sets none but
+    // a scale (parking_scale), which halves the benchmark's ratio too
     const bench = benchmark ? todBenchmarkLevers(pathway, parcel, rule, opts.tod_density) : undefined;
     const stackParking = setup.levers.parking_ratio;
     const all = bench

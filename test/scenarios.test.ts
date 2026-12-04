@@ -16,7 +16,7 @@ import {
   SCENARIO_FEE_SCALE,
   SCENARIO_TOD_TIER,
   feeSourceLevers,
-  SCENARIO_PARKING_RATIO,
+  SCENARIO_PARKING_SCALE,
   baselinePathway,
   combineScenarios,
   hasScenario,
@@ -64,7 +64,7 @@ describe("the scenarios", () => {
       const base = scenarioSetup("baseline", c).pathway;
       expect(scenarioSetup("parking", c)).toMatchObject({
         pathway: base,
-        levers: { parking_ratio: SCENARIO_PARKING_RATIO },
+        levers: { parking_scale: SCENARIO_PARKING_SCALE },
       });
       expect(scenarioSetup("fees", c)).toMatchObject({
         pathway: base,
@@ -194,12 +194,20 @@ describe("the parcel runner with a scenario", () => {
     expect(runParcels(parcels, { scenario: "baseline" })).toEqual(base);
   });
 
-  it("parking: 0.5 stalls per unit on every parcel run", () => {
-    for (const r of runParcels(parcels, { scenario: "parking" })) {
+  it("parking: each county's requirement cut in half", () => {
+    const parking = runParcels(parcels, { scenario: "parking" });
+    let checked = 0;
+    for (const r of parking) {
       if (r.status !== "run" || !r.output) continue;
-      // whole stalls, rounded up
-      expect(r.output.parking_stalls).toBe(Math.ceil(r.output.max_units * SCENARIO_PARKING_RATIO));
+      const units = r.output.max_units;
+      // Honolulu: 0.95 stalls per unit to 0.475 (a half rounds up);
+      // Kauaʻi: 2 to 1
+      if (r.locality === "hi-honolulu") expect(r.output.parking_stalls).toBe(Math.floor(0.475 * units + 0.5 + 1e-9));
+      else if (r.locality === "hi-kauai") expect(r.output.parking_stalls).toBe(units);
+      else continue;
+      checked++;
     }
+    expect(checked).toBeGreaterThan(0);
   });
 
   it("fees: a higher return and never fewer units", () => {
@@ -243,11 +251,8 @@ describe("the parcel runner with a scenario", () => {
   });
 
   it("a lever set for the run still wins over the scenario's", () => {
-    const runs = runParcels(parcels, { scenario: "parking", levers: { parking_ratio: 1 } });
-    for (const r of runs) {
-      if (r.status !== "run" || !r.output) continue;
-      expect(r.output.parking_stalls).toBeGreaterThanOrEqual(r.output.max_units - 1);
-    }
+    // the full requirement set back: the baseline again
+    expect(runParcels(parcels, { scenario: "parking", levers: { parking_scale: 1 } })).toEqual(base);
   });
 });
 
@@ -272,14 +277,14 @@ describe("stacked scenarios", () => {
     }
   });
 
-  it("all three: TOD's pathway and benchmark, Parking's ratio and the fee cut", () => {
+  it("all three: TOD's pathway and benchmark, Parking's cut and the fee cut", () => {
     for (const c of COUNTIES) {
       const all = combineScenarios(["tod", "parking", "fees"], c);
       const tod = scenarioSetup("tod", c);
       expect(all.pathway).toBe(tod.pathway);
       expect(all.tod_tier).toBe(tod.tod_tier);
       expect(all.tod_benchmark).toBe(tod.tod_benchmark);
-      expect(all.levers).toEqual({ parking_ratio: SCENARIO_PARKING_RATIO, fee_scale: SCENARIO_FEE_SCALE });
+      expect(all.levers).toEqual({ parking_scale: SCENARIO_PARKING_SCALE, fee_scale: SCENARIO_FEE_SCALE });
       expect(all.available).toBe(true);
       // the order picked doesn't matter
       expect(combineScenarios(["fees", "parking", "tod"], c)).toEqual(all);
@@ -289,7 +294,7 @@ describe("stacked scenarios", () => {
   it("parking and fees together: both levers on the baseline pathway", () => {
     const pf = scenarioSetup(["parking", "fees"], "hi-maui");
     expect(pf.pathway).toBe("current");
-    expect(pf.levers).toEqual({ parking_ratio: SCENARIO_PARKING_RATIO, fee_scale: SCENARIO_FEE_SCALE });
+    expect(pf.levers).toEqual({ parking_scale: SCENARIO_PARKING_SCALE, fee_scale: SCENARIO_FEE_SCALE });
   });
 
   it("the runner: a one-scenario stack matches that scenario", () => {
@@ -298,13 +303,14 @@ describe("stacked scenarios", () => {
     }
   });
 
-  it("the runner: the full stack never builds fewer units, and parks at 0.5", () => {
+  it("the runner: the full stack never builds fewer units, and halves the parking", () => {
     const all = runParcels(parcels, { scenario: ["tod", "parking", "fees"] });
     all.forEach((r, i) => {
       const b = base[i];
       if (r.status !== "run" || !r.output || !b.output) return;
       expect(r.output.max_units).toBeGreaterThanOrEqual(b.output.max_units);
-      expect(r.output.parking_stalls).toBe(Math.ceil(r.output.max_units * SCENARIO_PARKING_RATIO));
+      // at most half the highest minimum, Kauaʻi's 2 stalls per unit
+      expect(r.output.parking_stalls).toBeLessThanOrEqual(r.output.max_units);
       // TOD is in the stack, so each parcel says which TOD rule it ran under
       expect(r.tod_rule).toBeDefined();
     });

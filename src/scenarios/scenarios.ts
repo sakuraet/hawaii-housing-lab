@@ -50,9 +50,10 @@ export const baselinePathway = (locality?: string): ProgramId =>
 // Draft scenario settings, to be decided (see SCENARIO_LAYER.md, "Decisions
 // to make"). Each is a lever value, so the tool's lever can still move it.
 
-/** parking: minimums removed, so developers build what the market wants;
- *  stalls per unit, every county. Draft */
-export const SCENARIO_PARKING_RATIO = 0.5;
+/** parking: every parking requirement times this, so 0.5 halves each
+ *  county's minimum (Honolulu 0.95 stalls per unit to 0.475, Maui 1 to 0.5
+ *  for the default mix, Hawaiʻi County 1.25 to 0.625, Kauaʻi 2 to 1) */
+export const SCENARIO_PARKING_SCALE = 0.5;
 
 /** TOD: the permit tier, in PD-T and IPD-T districts alike. Approval is the
  *  full bonus; Base is the underlying zoning, so it would change no policy */
@@ -80,14 +81,14 @@ export const SCENARIOS: readonly Scenario[] = [
     id: "baseline",
     label: "Baseline",
     description:
-      "Today's zoning and fees in each county. In Honolulu, the Standard Development Pathway (Ord. 26-7).",
+      "Standard multi-family development in every county under today's rules and regulations. Each project is a rental apartment building priced with the county's market defaults.",
     setup: (locality) => ({ pathway: baselinePathway(locality), levers: {}, available: true }),
   },
   {
     id: "tod",
     label: "TOD",
     description:
-      "More height and density near transit. In Honolulu, the city's TOD rules around rail stations, at full approval (PD-T and IPD-T). Elsewhere, a benchmark rule in the State's TOD Pilot Areas and around each county's transit hub and busiest bus stops.",
+      "More height and density near transit oriented development (TOD). In Honolulu, the city's TOD rules apply around Skyline rail stations. On Maui, Hawaiʻi Island and Kauaʻi, a benchmark rule applies in the State's TOD Pilot Areas and near each county's transit hub or a frequent bus stop. Parcels elsewhere keep today's zoning.",
     setup: (locality) =>
       isHonolulu(locality)
         ? {
@@ -97,7 +98,6 @@ export const SCENARIOS: readonly Scenario[] = [
             // Oʻahu keeps the city's own rules; no transit distance applies
             tod_benchmark: false,
             available: true,
-            note: "Approval needs a 20,000 sq ft lot; smaller lots keep their zoning, which bars most housing on industrial land. Community benefits are not priced.",
           }
         : {
             pathway: baselinePathway(locality),
@@ -107,31 +107,28 @@ export const SCENARIOS: readonly Scenario[] = [
             // county's transit hub and its all-routes stops
             // (todScenarioStops; scripts/add-map-transit.mjs)
             available: true,
-            note: "In the State's TOD Pilot Areas (Kaʻahumanu Avenue on Maui, Līhuʻe Town Core on Kauaʻi, Ane Keohokalole Highway in Kona), within ½ mile of the county's transit hub (Kahului, Līhuʻe or Hilo), the area Act 159 (2025) has counties designate for TOD, or within ½ mile of a bus stop where all routes together come every 15 minutes at the morning peak: height × 1.5 (at least 65 ft), density × 2 and 0.5 parking stalls per unit. The multipliers are the team's benchmark, not county law; other parcels keep today's zoning.",
           },
   },
   {
     id: "parking",
     label: "Parking",
     description:
-      "No parking minimums: developers build the parking the market wants, assumed here to be 0.5 stalls per unit (draft).",
+      "Every county's parking minimum cut in half. Parcels already exempt from parking stay at 0.",
     setup: (locality) => ({
       pathway: baselinePathway(locality),
-      levers: { parking_ratio: SCENARIO_PARKING_RATIO },
+      levers: { parking_scale: SCENARIO_PARKING_SCALE },
       available: true,
-      note: "Draft: the market parking ratio is a placeholder.",
     }),
   },
   {
     id: "fees",
     label: "Developer Fees",
     description:
-      "Development fees cut in half: permits, plan review, sewer, water, park dedication, grading and the rest. On each county's own fees, or on the challenge's $50,000 per unit (so $25,000).",
+      "Every development fee cut in half. The Fee Basis lever sets what is halved: each county's own fee schedules or the common assumption of $50,000 per unit.",
     setup: (locality) => ({
       pathway: baselinePathway(locality),
       levers: { fee_scale: SCENARIO_FEE_SCALE },
       available: true,
-      note: "The cut is the challenge's 50%.",
     }),
   },
 ];
@@ -168,14 +165,14 @@ export const stackLabel = (stack: ScenarioStack | undefined): string => {
 
 /**
  * several scenarios at once in a county. They change different things (TOD
- * the envelope near transit, Parking the parking ratio, Fees the fees), so
- * they stack:
+ * the envelope near transit, Parking the parking requirement, Fees the
+ * fees), so they stack:
  * - the pathway is TOD's (Honolulu's TOD pathway); the others run the
  *   baseline's;
  * - the levers are merged; where two set the same lever, the parking ratio
- *   takes the lowest (none does today, but TOD's benchmark sets 0.5 near
- *   transit at run time, see runParcel), and any other lever the later
- *   scenario's;
+ *   takes the lowest and any other lever the later scenario's. Parking's
+ *   scale halves whatever ratio TOD sets (TOD's 0.9 in Honolulu, the
+ *   benchmark's 0.5 near transit elsewhere);
  * - the TOD tier and benchmark come from TOD;
  * - available only if every scenario is; the notes are joined.
  * A lever the user or the run sets still wins over all of them.

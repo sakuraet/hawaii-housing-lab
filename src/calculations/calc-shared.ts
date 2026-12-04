@@ -1763,6 +1763,9 @@ export interface SliderInputs {
   retail_share?: number;
   // parking stalls per dwelling unit
   parking_ratio?: number;
+  // multiplies the parking ratio, the county minimum or the one set (the
+  // parking scenario: 0.5 halves the requirement). Default 1
+  parking_scale?: number;
   // § 21-6.20(a): no off-street parking required (Primary Urban Center and
   // Ewa plan areas, within 0.5 miles of rail, TOD special districts)
   parking_exempt?: boolean;

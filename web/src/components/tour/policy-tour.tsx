@@ -179,7 +179,7 @@ const GAUGE_STEPS: TourStep[] = [
     title: "Explore the map",
     body: (
       <p>
-        Each dot is a parcel. Color shows its odds of construction and size
+        Each dot is a parcel. Color shows its developer feasibility and size
         shows its potential units. Zoom in to see lot outlines.
       </p>
     ),

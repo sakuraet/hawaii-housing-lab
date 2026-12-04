@@ -161,7 +161,7 @@ This is the same rule as Hawaiʻi County's ([HAWAII_COUNTY.md, Three-unit filter
 
 Only the map is filtered. `data/parcels_statewide.csv` and `runs.csv` still have every lot, and `summary.csv`'s `multifamily` column counts the run lots with 3 or more units (`MULTIFAMILY_MIN_UNITS` in `src/scenarios/run.ts`).
 
-**Result (build of December 2, 2026).** Of the 1,133 lots the engine runs, 1,095 hold 3 or more units at baseline. No other lot reaches 3 under TOD alone, but 11 A-1 lots that fit 2 reach 3 or 4 with the scenarios stacked, where Parking's 0.5 stalls per unit frees room on the lot, so the map has 1,106. The 27 left out fit no unit under any run.
+**Result (build of December 2, 2026).** Of the 1,133 lots the engine runs, 1,095 hold 3 or more units at baseline. No other lot reaches 3 under TOD alone, but 11 A-1 lots that fit 2 reach 3 or 4 with the scenarios stacked, where Parking's halved minimum (0.5 stalls per unit on Maui) frees room on the lot, so the map has 1,106. The 27 left out fit no unit under any run.
 
 | District | Lots the engine runs | On the map (3+ units, any run) |
 | --- | --- | --- |

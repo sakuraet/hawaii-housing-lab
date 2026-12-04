@@ -53,7 +53,6 @@ import type { ProgramId, SliderInputs } from "../calculations";
 import { currentLimits } from "../core/zoning";
 import { getLocality } from "../localities";
 import { pathwayEnvelope, type Parcel } from "../parcels";
-import { SCENARIO_PARKING_RATIO } from "./scenarios";
 import { TOD_THRESHOLD_MI, withinTod } from "./transit";
 
 export interface TodBenchmarkRule {
@@ -75,7 +74,9 @@ export const TOD_BENCHMARK: TodBenchmarkRule = {
   min_height_ft: 65,
   far_multiplier: 2,
   density_multiplier: 2,
-  parking_ratio: SCENARIO_PARKING_RATIO,
+  // what developers build near transit with no minimum; the Parking
+  // scenario halves it when stacked
+  parking_ratio: 0.5,
 };
 
 /** the rule with some values changed, for sensitivity runs */

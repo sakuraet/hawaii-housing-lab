@@ -25,9 +25,9 @@ export function MapLegend({
         )}
       >
         <span className={cn("max-md:hidden", compact && "hidden")}>
-          Odds of Construction
+          Developer Feasibility
         </span>
-        <span className={cn("md:hidden", compact && "md:inline")}>Odds</span>
+        <span className={cn("md:hidden", compact && "md:inline")}>Feasibility</span>
       </div>
       <div
         className={cn(

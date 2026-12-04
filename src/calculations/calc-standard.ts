@@ -639,10 +639,10 @@ export function calcStandardSingle(sliders: SliderInputs): ParcelOutput {
     sliders.permitting_months ?? DEFAULT_PERMITTING_MONTHS;
   const setback = sliders.setback ?? 10;
   const hard_cost_per_sqft = sliders.hard_cost_per_sqft ?? 450;
-  // Article 6 minimum unless the lever is set (§ 21-6.20)
+  // Article 6 minimum unless the lever is set (§ 21-6.20); times parking_scale
   const parking_ratio =
-    sliders.parking_ratio ??
-    (sliders.parking_exempt ? 0 : legalParkingRatio(unit_type));
+    (sliders.parking_ratio ?? (sliders.parking_exempt ? 0 : legalParkingRatio(unit_type))) *
+    (sliders.parking_scale ?? 1);
   const retail = retailProgram({ ...sliders, zone_class, lot_sqft });
 
   // Step 1: Hard costs
