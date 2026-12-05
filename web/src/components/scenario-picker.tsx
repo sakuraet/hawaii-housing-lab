@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Car, Check, Landmark, TrainFront } from "lucide-react";
+import { Building2, Car, Landmark, TrainFront } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ScenarioId } from "feasim-challenge";
 
@@ -70,19 +70,24 @@ export function ScenarioPicker({ scenarios, value, onChange, unavailable, note }
                   active ? "bg-brand text-white" : "bg-slate-100 text-slate-500"
                 }`}
               >
-                {active && s.id !== "baseline" ? (
-                  <Check className="size-4" aria-hidden />
-                ) : (
-                  CARD[s.id].icon
-                )}
+                {CARD[s.id].icon}
               </span>
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className={`block text-xs font-semibold ${active ? "text-brand-900" : "text-slate-800"}`}>
                   {s.label}
                 </span>
                 <span className="block text-[11px] leading-snug text-slate-500">
                   {off ? "Runs the baseline here" : CARD[s.id].short}
                 </span>
+              </span>
+              {/* on or off, in the space beside the card's name */}
+              <span
+                aria-hidden
+                className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                  active ? "border-brand" : "border-slate-300"
+                }`}
+              >
+                {active && <span className="size-2 rounded-full bg-brand" />}
               </span>
             </button>
           );
