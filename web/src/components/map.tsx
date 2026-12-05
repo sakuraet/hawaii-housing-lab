@@ -7,9 +7,12 @@ import { LEVEL_COLOR, overallLevel, type ParcelOutput } from "feasim-challenge";
 import {
   circleMarker,
   control,
+  divIcon,
   latLngBounds,
   layerGroup,
   map as leafletMap,
+  marker,
+  point,
   CircleMarker as LeafletCircleMarker,
   polygon,
   tileLayer,
@@ -67,15 +70,20 @@ function getRadius(units: number): number {
   return Math.min(12, 3 + Math.sqrt(units) * 0.6);
 }
 
-// ── Dots vs. lot outlines ─────────────────────────────────────────────────
-// Below OUTLINE_ZOOM every parcel is a dot; from it up, the parcel's actual
-// lot outline.
+// ── Clusters, dots and lot outlines ───────────────────────────────────────
+// Below CLUSTER_ZOOM nearby parcels are grouped into one circle each; from
+// it to OUTLINE_ZOOM every parcel is a dot; from OUTLINE_ZOOM up, the
+// parcel's actual lot outline.
 //
 // Each set lives in its own pane, which Leaflet gives its own <canvas>.
 // Crossing the threshold only hides one pane and shows the other: no layers
 // are added or removed, so zooming in and out stays instant.
+const CLUSTER_ZOOM = 14;
 const OUTLINE_ZOOM = 15;
 const DOT_PANE = "parcel-dots";
+const CLUSTER_PANE = "parcel-clusters";
+// parcels within this many screen pixels of a cluster's first parcel join it
+const CLUSTER_RADIUS_PX = 60;
 
 // phones (below the dashboard's sm breakpoint), where the map fills the
 // screen and the cards sit over its top and bottom edges
@@ -162,6 +170,8 @@ export function ParcelMap({
     control.zoom({ position: "topleft" }).addTo(m);
     m.createPane(DOT_PANE);
     m.createPane(OUTLINE_PANE);
+    // over the dots and outlines, so a cluster takes the click
+    m.createPane(CLUSTER_PANE).style.zIndex = "450";
     setMap(m);
     return () => {
       m.remove();
@@ -179,6 +189,19 @@ export function ParcelMap({
     if (isNarrow()) return;
     setHovered(tmk);
   }, []);
+
+  // the map's zoom, which decides clusters, dots or outlines
+  const [zoom, setZoom] = useState<number | null>(null);
+  useEffect(() => {
+    if (!map) return;
+    const onZoom = () => setZoom(map.getZoom());
+    onZoom();
+    map.on("zoomend", onZoom);
+    return () => {
+      map.off("zoomend", onZoom);
+    };
+  }, [map]);
+  const clustered = zoom != null && zoom < CLUSTER_ZOOM;
 
   const hoveredItem = useMemo(
     () =>
@@ -204,9 +227,16 @@ export function ParcelMap({
             onSelect={onSelectParcel}
             onHover={handleHover}
           />
+          <ParcelClusters
+            map={map}
+            parcels={parcels}
+            rows={rows}
+            zoom={clustered ? Math.floor(zoom!) : null}
+          />
           <ParcelOutlines
             key={outlinesFile}
             file={outlinesFile}
+            clustered={clustered}
             map={map}
             parcels={parcels}
             rows={rows}
@@ -328,7 +358,8 @@ function ParcelOutlines({
   selectedParcelId,
   onSelect,
   onHover,
-}: LayerProps & { file: string }) {
+  clustered,
+}: LayerProps & { file: string; clustered: boolean }) {
   const [zoom, setZoom] = useState(() => map.getZoom());
   useEffect(() => {
     const onZoom = () => setZoom(map.getZoom());
@@ -375,13 +406,154 @@ function ParcelOutlines({
   useParcelLayers(map, layers, onSelect, onHover);
   useParcelStyles(layers, parcels, selectedParcelId, 0.5);
 
-  // Show one pane, hide the other; both are made with the map
+  // Show one pane, hide the others; all are made with the map
   useEffect(() => {
     const dots = map.getPane(DOT_PANE);
     const lots = map.getPane(OUTLINE_PANE);
-    if (dots) dots.style.display = showOutlines ? "none" : "";
+    const groups = map.getPane(CLUSTER_PANE);
+    if (dots) dots.style.display = showOutlines || clustered ? "none" : "";
     if (lots) lots.style.display = showOutlines ? "" : "none";
-  }, [map, showOutlines, layers]);
+    if (groups) groups.style.display = clustered ? "" : "none";
+  }, [map, showOutlines, clustered, layers]);
+
+  return null;
+}
+
+// ── Clusters ──────────────────────────────────────────────────────────────
+// Zoomed out, parcels near each other on screen become one circle: its
+// number is how many parcels it holds, its colour the feasibility level
+// holding most of their potential units, its size grows with the count.
+// A click zooms to its parcels. Which parcels group together depends only
+// on the zoom; the colours follow the levers.
+
+interface Cluster {
+  lat: number;
+  lng: number;
+  tmks: string[];
+  bounds: LatLngBounds;
+}
+
+// Greedy grouping on screen pixels at one zoom: each parcel not yet taken
+// starts a cluster and takes every parcel within CLUSTER_RADIUS_PX of it,
+// found through a grid of cells that size
+function clusterRows(map: LeafletMap, rows: ParcelRow[], zoom: number): Cluster[] {
+  const r = CLUSTER_RADIUS_PX;
+  const pts = rows.map((row) => map.project([row.lat, row.lng], zoom));
+  const grid = new Map<string, number[]>();
+  pts.forEach((p, i) => {
+    const key = `${Math.floor(p.x / r)},${Math.floor(p.y / r)}`;
+    const cell = grid.get(key);
+    if (cell) cell.push(i);
+    else grid.set(key, [i]);
+  });
+  const taken = new Uint8Array(rows.length);
+  const out: Cluster[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    if (taken[i]) continue;
+    const cx = Math.floor(pts[i].x / r);
+    const cy = Math.floor(pts[i].y / r);
+    const members: number[] = [];
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (const j of grid.get(`${cx + dx},${cy + dy}`) ?? []) {
+          if (taken[j] || pts[i].distanceTo(pts[j]) > r) continue;
+          taken[j] = 1;
+          members.push(j);
+        }
+    const lat = members.reduce((a, j) => a + rows[j].lat, 0) / members.length;
+    const lng = members.reduce((a, j) => a + rows[j].lng, 0) / members.length;
+    out.push({
+      lat,
+      lng,
+      tmks: members.map((j) => rows[j].tmk),
+      bounds: latLngBounds(members.map((j) => [rows[j].lat, rows[j].lng] as LatLngTuple)),
+    });
+  }
+  return out;
+}
+
+function clusterSize(count: number): number {
+  return Math.round(Math.min(56, 22 + Math.sqrt(count) * 1.4));
+}
+
+function ParcelClusters({
+  map,
+  parcels,
+  rows,
+  zoom,
+}: {
+  map: LeafletMap;
+  parcels: ParcelMapItem[];
+  rows: ParcelRow[];
+  /** the whole zoom level to group at; null when zoomed in past clusters */
+  zoom: number | null;
+}) {
+  // groups per zoom level, kept until the pathway's parcels change
+  const cache = useMemo(() => new Map<number, Cluster[]>(), [rows]);
+  const clusters = useMemo(() => {
+    if (zoom == null) return null;
+    let found = cache.get(zoom);
+    if (!found) {
+      found = clusterRows(map, rows, zoom);
+      cache.set(zoom, found);
+    }
+    return found;
+  }, [map, rows, zoom, cache]);
+
+  const byTmk = useMemo(
+    () => new Map(parcels.map((item) => [item.parcel.tmk, item])),
+    [parcels]
+  );
+
+  useEffect(() => {
+    if (!clusters) return;
+    const markers = clusters.map((c) => {
+      // the colour holding most of the cluster's potential units
+      const unitsByColor = new Map<string, number>();
+      let units = 0;
+      let strong = 0;
+      for (const tmk of c.tmks) {
+        const item = byTmk.get(tmk);
+        if (!item) continue;
+        const color = feasibilityColor(item.result, item.notApplicable);
+        const u = Math.max(item.result.max_units, 0);
+        units += u;
+        if (!item.notApplicable && u > 0 && overallLevel(item.result) === "strong") strong += u;
+        unitsByColor.set(color, (unitsByColor.get(color) ?? 0) + u);
+      }
+      const color =
+        [...unitsByColor.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "#94a3b8";
+      const size = clusterSize(c.tmks.length);
+      const m = marker([c.lat, c.lng], {
+        pane: CLUSTER_PANE,
+        icon: divIcon({
+          className: "",
+          iconSize: [size, size],
+          html: `<div style="width:${size}px;height:${size}px;background:${color};opacity:0.85;border:2px solid #fff;border-radius:9999px;box-shadow:0 1px 4px rgba(15,23,42,0.3);display:flex;align-items:center;justify-content:center;color:#fff;font:600 11px/1 system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,0.35)">${c.tmks.length.toLocaleString()}</div>`,
+        }),
+      });
+      const share = units > 0 ? Math.round((strong / units) * 100) : 0;
+      m.bindTooltip(
+        `${c.tmks.length.toLocaleString()} parcels · ${units.toLocaleString()} potential units · ${share}% of units pencil`,
+        { direction: "top", offset: [0, -size / 2] }
+      );
+      // zoom to its parcels, at least two levels in, up to where dots show
+      m.on("click", () => {
+        const pad = cardPadding();
+        const fit = map.getBoundsZoom(c.bounds, false, point(
+          pad.paddingTopLeft[0] + pad.paddingBottomRight[0],
+          pad.paddingTopLeft[1] + pad.paddingBottomRight[1]
+        ));
+        const z = Math.min(CLUSTER_ZOOM, Math.max(map.getZoom() + 2, fit));
+        map.flyTo(c.bounds.getCenter(), z, { duration: 0.6 });
+      });
+      return m;
+    });
+    const group = layerGroup(markers).addTo(map);
+    return () => {
+      group.remove();
+    };
+  }, [map, clusters, byTmk]);
 
   return null;
 }

@@ -60,7 +60,8 @@ export function MapLegend({
           compact && "hidden"
         )}
       >
-        Circle size scales with potential units, zoom in for lot outlines
+        Zoomed out, numbered circles group nearby parcels. Zoom in for each
+        parcel, sized by potential units, then lot outlines
       </div>
     </div>
   );
