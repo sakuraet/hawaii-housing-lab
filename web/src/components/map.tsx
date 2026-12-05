@@ -33,6 +33,9 @@ interface ParcelMapItem {
   result: ParcelOutput;
   /** housing is not permitted here at the chosen tier */
   notApplicable?: boolean;
+  /** the TOD scenario's rules reach this parcel: a Honolulu TOD district,
+   *  or near a transit hub in the other counties */
+  tod?: boolean;
 }
 
 interface Props {
@@ -55,6 +58,8 @@ interface Props {
 // with the parcel card or the scenario chips.
 
 export const NOT_APPLICABLE_COLOR = "#f97316";
+// the edge of a parcel the TOD scenario reaches (brand 700)
+export const TOD_EDGE_COLOR = "#1D667F";
 
 function feasibilityColor(
   result: ParcelOutput,
@@ -115,14 +120,20 @@ function loadOutlines(file: string): Promise<Map<string, Outline>> {
   return promise;
 }
 
-// same colours for dots and lots; dots get a slightly heavier edge
-function parcelStyle(color: string, selected: boolean, weight: number): PathOptions {
+// same colours for dots and lots; dots get a slightly heavier edge. A TOD
+// parcel gets a dark teal edge; the selected parcel's stays darker
+function parcelStyle(
+  color: string,
+  selected: boolean,
+  weight: number,
+  tod = false
+): PathOptions {
   return {
-    color: selected ? "#111827" : "#ffffff",
+    color: selected ? "#111827" : tod ? TOD_EDGE_COLOR : "#ffffff",
     fillColor: color,
     fillOpacity: selected ? 0.85 : 0.55,
-    weight: selected ? 2 : weight,
-    opacity: selected ? 1 : 0.8,
+    weight: selected || tod ? 2 : weight,
+    opacity: selected || tod ? 1 : 0.8,
   };
 }
 
@@ -313,17 +324,17 @@ function useParcelStyles(
   const applied = useRef(new WeakMap<object, string>());
   useEffect(() => {
     if (!layers) return;
-    for (const { parcel, result, notApplicable } of parcels) {
+    for (const { parcel, result, notApplicable, tod } of parcels) {
       const layer = layers.get(parcel.tmk);
       if (!layer) continue;
       const color = feasibilityColor(result, notApplicable);
       const selected = parcel.tmk === selectedParcelId;
       const radius = getRadius(result.max_units);
-      const key = `${color}|${selected}|${radius}`;
+      const key = `${color}|${selected}|${radius}|${!!tod}`;
       if (applied.current.get(layer) === key) continue;
       applied.current.set(layer, key);
 
-      layer.setStyle(parcelStyle(color, selected, weight));
+      layer.setStyle(parcelStyle(color, selected, weight, tod));
       if (layer instanceof LeafletCircleMarker) layer.setRadius(radius);
       // draw the selected parcel's dark edge over its neighbours'
       if (selected) layer.bringToFront();
@@ -512,9 +523,11 @@ function ParcelClusters({
       const unitsByColor = new Map<string, number>();
       let units = 0;
       let strong = 0;
+      let tod = 0;
       for (const tmk of c.tmks) {
         const item = byTmk.get(tmk);
         if (!item) continue;
+        if (item.tod) tod += 1;
         const color = feasibilityColor(item.result, item.notApplicable);
         const u = Math.max(item.result.max_units, 0);
         units += u;
@@ -529,12 +542,12 @@ function ParcelClusters({
         icon: divIcon({
           className: "",
           iconSize: [size, size],
-          html: `<div style="width:${size}px;height:${size}px;background:${color};opacity:0.85;border:2px solid #fff;border-radius:9999px;box-shadow:0 1px 4px rgba(15,23,42,0.3);display:flex;align-items:center;justify-content:center;color:#fff;font:600 11px/1 system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,0.35)">${c.tmks.length.toLocaleString()}</div>`,
+          html: `<div style="width:${size}px;height:${size}px;background:${color};opacity:0.85;border:${tod > 0 ? `3px solid ${TOD_EDGE_COLOR}` : "2px solid #fff"};border-radius:9999px;box-shadow:0 1px 4px rgba(15,23,42,0.3);display:flex;align-items:center;justify-content:center;color:#fff;font:600 11px/1 system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,0.35)">${c.tmks.length.toLocaleString()}</div>`,
         }),
       });
       const share = units > 0 ? Math.round((strong / units) * 100) : 0;
       m.bindTooltip(
-        `${c.tmks.length.toLocaleString()} parcels · ${units.toLocaleString()} potential units · ${share}% of units pencil`,
+        `${c.tmks.length.toLocaleString()} parcels · ${units.toLocaleString()} potential units · ${share}% of units pencil${tod > 0 ? ` · ${tod.toLocaleString()} TOD` : ""}`,
         { direction: "top", offset: [0, -size / 2] }
       );
       // zoom to its parcels, at least two levels in, up to where dots show

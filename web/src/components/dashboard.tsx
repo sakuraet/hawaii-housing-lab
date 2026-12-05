@@ -531,13 +531,23 @@ export function PolicyGaugeDashboard() {
     [parcelResults, mapInputs.program, todTierPdt, todTierIpdt, mapCounty]
   );
 
+  // with TOD on, the parcels its rules reach get an edge on the map: in
+  // Honolulu its TOD districts, elsewhere those near a transit hub
+  const todOn = isHonolulu(mapCounty)
+    ? programIn(mapInputs.program, mapCounty) === "tod"
+    : hasScenario(mapInputs.scenarios, "tod");
   const mapParcels = useMemo(
     () =>
       parcelResults.map((item) => ({
         ...item,
         notApplicable: todStatus.get(item.parcel.tmk) === "not_applicable",
+        tod:
+          todOn &&
+          (isHonolulu(mapCounty)
+            ? inTodDistrict(item.parcel)
+            : nearHub(item.parcel)),
       })),
-    [parcelResults, todStatus]
+    [parcelResults, todStatus, todOn, mapCounty]
   );
 
   const selectedParcel = useMemo(() => {
@@ -1011,6 +1021,7 @@ export function PolicyGaugeDashboard() {
           >
             <MapLegend
               showNotApplicable={programIn(mapInputs.program, mapCounty) === "tod"}
+              showTod={todOn}
               compact={mapNarrow}
             />
           </div>

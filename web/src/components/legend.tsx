@@ -2,8 +2,11 @@ import { cn } from "@/lib/utils";
 
 export function MapLegend({
   showNotApplicable = false,
+  showTod = false,
   compact = false,
 }: {
+  /** TOD on: the edge on parcels its rules reach */
+  showTod?: boolean;
   /** TOD: parcels where housing is not permitted at the chosen tier */
   showNotApplicable?: boolean;
   /** the map is narrow, e.g. an iPad between the side panels */
@@ -47,6 +50,12 @@ export function MapLegend({
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-rose-500 ring-1 ring-white" />
           <span className="tabular-nums">0–24%</span>
         </div>
+        {showTod && (
+          <div className="flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-white ring-2 ring-brand" />
+            <span>TOD parcel</span>
+          </div>
+        )}
         {showNotApplicable && (
           <div className="flex items-center gap-1.5">
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-orange-500 ring-1 ring-white" />
