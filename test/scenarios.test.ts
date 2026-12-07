@@ -16,7 +16,7 @@ import {
   SCENARIO_FEE_SCALE,
   SCENARIO_TOD_TIER,
   feeSourceLevers,
-  SCENARIO_PARKING_SCALE,
+  SCENARIO_PARKING_RATIO,
   baselinePathway,
   combineScenarios,
   hasScenario,
@@ -64,7 +64,7 @@ describe("the scenarios", () => {
       const base = scenarioSetup("baseline", c).pathway;
       expect(scenarioSetup("parking", c)).toMatchObject({
         pathway: base,
-        levers: { parking_scale: SCENARIO_PARKING_SCALE },
+        levers: { parking_ratio: SCENARIO_PARKING_RATIO },
       });
       expect(scenarioSetup("fees", c)).toMatchObject({
         pathway: base,
@@ -194,16 +194,15 @@ describe("the parcel runner with a scenario", () => {
     expect(runParcels(parcels, { scenario: "baseline" })).toEqual(base);
   });
 
-  it("parking: each county's requirement cut in half", () => {
+  it("parking: 0.9 stalls per unit in every county", () => {
     const parking = runParcels(parcels, { scenario: "parking" });
     let checked = 0;
     for (const r of parking) {
       if (r.status !== "run" || !r.output) continue;
       const units = r.output.max_units;
-      // Honolulu: 0.95 stalls per unit to 0.475 (a half rounds up);
-      // Kauaʻi: 2 to 1
-      if (r.locality === "hi-honolulu") expect(r.output.parking_stalls).toBe(Math.floor(0.475 * units + 0.5 + 1e-9));
-      else if (r.locality === "hi-kauai") expect(r.output.parking_stalls).toBe(units);
+      // Honolulu rounds a half up; Hawaiʻi County rounds any fraction up
+      if (r.locality === "hi-honolulu") expect(r.output.parking_stalls).toBe(Math.floor(0.9 * units + 0.5 + 1e-9));
+      else if (r.locality === "hi-hawaii") expect(r.output.parking_stalls).toBe(Math.ceil(0.9 * units - 1e-9));
       else continue;
       checked++;
     }
@@ -251,8 +250,10 @@ describe("the parcel runner with a scenario", () => {
   });
 
   it("a lever set for the run still wins over the scenario's", () => {
-    // the full requirement set back: the baseline again
-    expect(runParcels(parcels, { scenario: "parking", levers: { parking_scale: 1 } })).toEqual(base);
+    // Kauaʻi's own 2 stalls per unit set back: its baseline again
+    const kauai = parcels.filter((p) => p.locality === "hi-kauai");
+    expect(kauai.length).toBeGreaterThan(0);
+    expect(runParcels(kauai, { scenario: "parking", levers: { parking_ratio: 2 } })).toEqual(runParcels(kauai));
   });
 });
 
@@ -284,7 +285,7 @@ describe("stacked scenarios", () => {
       expect(all.pathway).toBe(tod.pathway);
       expect(all.tod_tier).toBe(tod.tod_tier);
       expect(all.tod_benchmark).toBe(tod.tod_benchmark);
-      expect(all.levers).toEqual({ parking_scale: SCENARIO_PARKING_SCALE, fee_scale: SCENARIO_FEE_SCALE });
+      expect(all.levers).toEqual({ parking_ratio: SCENARIO_PARKING_RATIO, fee_scale: SCENARIO_FEE_SCALE });
       expect(all.available).toBe(true);
       // the order picked doesn't matter
       expect(combineScenarios(["fees", "parking", "tod"], c)).toEqual(all);
@@ -294,7 +295,7 @@ describe("stacked scenarios", () => {
   it("parking and fees together: both levers on the baseline pathway", () => {
     const pf = scenarioSetup(["parking", "fees"], "hi-maui");
     expect(pf.pathway).toBe("current");
-    expect(pf.levers).toEqual({ parking_scale: SCENARIO_PARKING_SCALE, fee_scale: SCENARIO_FEE_SCALE });
+    expect(pf.levers).toEqual({ parking_ratio: SCENARIO_PARKING_RATIO, fee_scale: SCENARIO_FEE_SCALE });
   });
 
   it("the runner: a one-scenario stack matches that scenario", () => {
@@ -303,13 +304,13 @@ describe("stacked scenarios", () => {
     }
   });
 
-  it("the runner: the full stack never builds fewer units, and halves the parking", () => {
+  it("the runner: the full stack never builds fewer units, and caps the parking", () => {
     const all = runParcels(parcels, { scenario: ["tod", "parking", "fees"] });
     all.forEach((r, i) => {
       const b = base[i];
       if (r.status !== "run" || !r.output || !b.output) return;
       expect(r.output.max_units).toBeGreaterThanOrEqual(b.output.max_units);
-      // at most half the highest minimum, Kauaʻi's 2 stalls per unit
+      // 0.9 stalls per unit at most, rounded
       expect(r.output.parking_stalls).toBeLessThanOrEqual(r.output.max_units);
       // TOD is in the stack, so each parcel says which TOD rule it ran under
       expect(r.tod_rule).toBeDefined();

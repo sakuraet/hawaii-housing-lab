@@ -54,7 +54,7 @@ export const BILL6_DEFAULTS: GaugeInputs = {
   park: "in_lieu",
   setback: 10,
   parking_ratio: 0.95,
-  // the parking requirement at today's level; the parking scenario halves it
+  // the parking requirement at today's level (the Parking Requirement lever)
   parking_scale: 1,
   // every development fee at today's level; the fee scenario lowers it
   fee_scale: 1,
@@ -88,7 +88,7 @@ export const PROGRAM_DEFAULTS: Record<string, GaugeInputs> = {
  * county's own lever defaults (land: Honolulu $170, Maui $75, Hawaiʻi $55,
  * Kauaʻi $50; Maui's unit mix), outside Honolulu no fixed parking (the
  * county's legal minimum applies, which follows the unit mix), then the
- * scenarios' own levers (parking and fees halved)
+ * scenarios' own levers (parking 0.9 stalls per unit, fees halved)
  */
 export function defaultsFor(stack: ScenarioStack | undefined, county?: string): GaugeInputs {
   const scenarios = scenarioIds(stack);

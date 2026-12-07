@@ -141,19 +141,21 @@ Expected homes finished in five years (range in parentheses):
 
 | County | Baseline | TOD (× 2) | TOD (FAR 4.0) | Parking | Fees |
 | --- | --- | --- | --- | --- | --- |
-| Honolulu | 2,274 (2,001–2,843) | 4,131 | 4,131 | 3,528 | 2,457 |
-| Maui | 1,133 (997–1,416) | 1,486 | 1,402 | 1,408 | 1,247 |
-| Hawaiʻi | 39 (35–49) | 50 | 110 | 42 | 43 |
-| Kauaʻi | 10 (9–13) | 20 | 156 | 10 | 11 |
+| Honolulu | 2,274 (2,001–2,843) | 4,131 | 4,131 | 2,364 | 2,457 |
+| Maui | 1,133 (997–1,416) | 1,486 | 1,402 | 1,159 | 1,247 |
+| Hawaiʻi | 39 (35–49) | 50 | 110 | 41 | 43 |
+| Kauaʻi | 10 (9–13) | 20 | 156 | 11 | 11 |
 
-Parking halves each county's minimum. In Honolulu, parking is ×1.55 the
-Baseline and fees ×1.08, against ×1.51 and ×1.07 in Patrick's results (his
-parking is a flat 0.5 stalls per unit, against 0.475 here).
+Parking sets 0.9 stalls per unit everywhere. In Honolulu, parking is ×1.04
+the Baseline and fees ×1.08, against ×1.51 and ×1.07 in Patrick's results
+(his parking is a flat 0.5 stalls per unit). In these runs Honolulu's
+§ 21-6.20(a) parcels need no stalls at Baseline, so 0.9 adds stalls there
+and the gain comes from the other parcels.
 
 On the tool's Oʻahu files the dashboard shows Baseline 2,044 (range
-1,798–2,555), TOD 4,133 (+1,985 on the TOD file's parcels), Parking 3,068
-(+1,024, ×1.50) and Developer Fees 2,209 (+165, ×1.08). The other counties
-match the table above.
+1,798–2,555), TOD 4,133 (+1,985 on the TOD file's parcels), Parking 2,125
+(+81, ×1.04) and Developer Fees 2,209 (+165, ×1.08). The other counties
+match the table above, except Kauaʻi Parking at 10 on the map.
 
 ## Rerunning
 

@@ -50,10 +50,11 @@ export const baselinePathway = (locality?: string): ProgramId =>
 // Draft scenario settings, to be decided (see SCENARIO_LAYER.md, "Decisions
 // to make"). Each is a lever value, so the tool's lever can still move it.
 
-/** parking: every parking requirement times this, so 0.5 halves each
- *  county's minimum (Honolulu 0.95 stalls per unit to 0.475, Maui 1 to 0.5
- *  for the default mix, Hawaiʻi County 1.25 to 0.625, Kauaʻi 2 to 1) */
-export const SCENARIO_PARKING_SCALE = 0.5;
+/** parking: stalls per unit on every parcel in every county, the average for
+ *  Honolulu rentals approved through discretionary review since 2021
+ *  (Hawaiʻi Appleseed, Stalled, 2025, Table 4). Against the defaults:
+ *  Honolulu 0.95, Maui 1 for the default mix, Hawaiʻi County 1.25, Kauaʻi 2 */
+export const SCENARIO_PARKING_RATIO = 0.9;
 
 /** TOD: the permit tier, in PD-T and IPD-T districts alike. Approval is the
  *  full bonus; Base is the underlying zoning, so it would change no policy */
@@ -113,10 +114,10 @@ export const SCENARIOS: readonly Scenario[] = [
     id: "parking",
     label: "Parking",
     description:
-      "Every county's parking minimum cut in half. Parcels already exempt from parking stay at 0.",
+      "Parking set to 0.9 stalls per unit in every county, the average for Honolulu rentals approved through discretionary review.",
     setup: (locality) => ({
       pathway: baselinePathway(locality),
-      levers: { parking_scale: SCENARIO_PARKING_SCALE },
+      levers: { parking_ratio: SCENARIO_PARKING_RATIO },
       available: true,
     }),
   },
@@ -170,9 +171,9 @@ export const stackLabel = (stack: ScenarioStack | undefined): string => {
  * - the pathway is TOD's (Honolulu's TOD pathway); the others run the
  *   baseline's;
  * - the levers are merged; where two set the same lever, the parking ratio
- *   takes the lowest and any other lever the later scenario's. Parking's
- *   scale halves whatever ratio TOD sets (TOD's 0.9 in Honolulu, the
- *   benchmark's 0.5 near transit elsewhere);
+ *   takes the lowest and any other lever the later scenario's; near
+ *   transit outside Honolulu the runner keeps the benchmark's 0.5 over
+ *   Parking's 0.9;
  * - the TOD tier and benchmark come from TOD;
  * - available only if every scenario is; the notes are joined.
  * A lever the user or the run sets still wins over all of them.

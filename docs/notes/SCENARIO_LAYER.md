@@ -16,7 +16,7 @@ transit data, and production is a teammate's. The rest is design.
 | --- | --- | --- | --- |
 | Baseline | Standard pathway (`bill6`, current zoning, Ord. 26-7) | `current` | none |
 | TOD | Honolulu's TOD pathway (PD-T and IPD-T) on parcels in a TOD district | Not defined yet: runs the baseline until each parcel has a distance to a frequent bus stop | none |
-| Parking | Baseline pathway | Baseline pathway | `parking_scale: 0.5`: each county's minimum halved (Honolulu 0.95 stalls per unit to 0.475, Maui 1 to 0.5, Hawaiʻi County 1.25 to 0.625, Kauaʻi 2 to 1) |
+| Parking | Baseline pathway | Baseline pathway | `parking_ratio: 0.9` stalls per unit on every parcel (defaults: Honolulu 0.95, Maui 1, Hawaiʻi County 1.25, Kauaʻi 2) |
 | Developer Fees | Baseline pathway | Baseline pathway | `fee_scale: 0.5` (the challenge's 50% cut), on each county's fees or the $50,000 benchmark |
 
 - `scenarioSetup(id, locality)` gives a scenario's pathway and levers in a
@@ -64,8 +64,8 @@ combine.
   does not matter (`scenarioIds` sorts a stack into the scenarios' order),
   and none, or `["baseline"]`, is the baseline.
 - Near transit outside Honolulu, the TOD benchmark sets parking at 0.5
-  stalls per unit; with Parking also checked, that is halved too, to 0.25.
-  In Honolulu, TOD's 0.9 becomes 0.45.
+  stalls per unit; with Parking also checked, the lower 0.5 is kept. In
+  Honolulu, TOD's 0.9 and Parking's are the same.
   A lever the user or the run sets still wins over all of them.
 - `runParcels(parcels, { scenario: ["tod", "parking"] })` and
   `node scripts/run-parcels.mjs <csv> --scenario tod,parking,fees` run a
@@ -222,12 +222,19 @@ Maui; with no drag, 994,674 and 296,641. Hawaiʻi and Kauaʻi don't change.
 
 ### 2. Parking requirement reduction
 
-**As built:** every parking requirement is cut in half. The `parking_scale`
-lever multiplies the ratio a parcel would otherwise get, so each county's own
-minimum is halved: Honolulu's 0.95 stalls per unit to 0.475, Maui's 1 per
-studio or one-bedroom to 0.5, Hawaiʻi County's 1.25 to 0.625 (1 to 0.5 in
-CDH), Kauaʻi's 2 to 1. Parcels exempt from parking stay at 0. The tool shows
-it as the Parking Requirement lever, 50% in this scenario.
+**As built (December 6, 2026):** every parcel in every county builds 0.9
+stalls per unit (the `parking_ratio` lever), the average for Honolulu
+rentals approved through discretionary review since 2021 (Hawaiʻi
+Appleseed, *Stalled*, 2025, Table 4; ministerial Bill 7 rentals averaged
+0.27). The defaults it replaces are Honolulu's 0.95, Maui's 1 per studio or
+one-bedroom, Hawaiʻi County's 1.25 (1 in CDH) and Kauaʻi's 2. The dashboard
+runs Honolulu at 0.95 on every parcel; the statewide runs leave Honolulu's
+§ 21-6.20(a) parcels at 0 in the Baseline, so there this scenario adds
+stalls on them.
+
+**Before, not kept:** each county's minimum halved (the `parking_scale`
+lever at 50%, December 4 to 6, 2026), and a flat 0.5 stalls per unit
+before that.
 
 **First design, not built:** minimums to 0, with developers building a
 market ratio by county. A flat 0.5 stalls per unit stood in for it until

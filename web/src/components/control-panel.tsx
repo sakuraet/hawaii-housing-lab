@@ -547,7 +547,7 @@ const IPDT_TIER_INFO =
 // the citywide view's own levers, which the calculator doesn't have
 const GAUGE_LEVER_INFO: Partial<Record<keyof GaugeInputs, string>> = {
   parking_scale:
-    "The parking requirement as a share of the stalls per unit above. 100% is each county's minimum; the Parking scenario starts at 50%, so Honolulu's 0.95 stalls per unit becomes 0.475 and Kauaʻi's 2 becomes 1.",
+    "The parking requirement as a share of the stalls per unit above. 100% is the stalls per unit as set; 50% halves them.",
   fee_scale:
     "Every development fee as a share of the Fee Basis: building permit, plan review, sewer, water, park dedication, grading, the school impact fee and the rest. 100% is the full fees; the Developer Fees scenario starts at 50%, the challenge's cut. Construction management is not a fee and doesn't change.",
   fee_source:

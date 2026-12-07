@@ -9,7 +9,7 @@ import type { ScenarioId } from "feasim-challenge";
 const CARD: Record<ScenarioId, { icon: ReactNode; short: string }> = {
   baseline: { icon: <Building2 className="size-4" aria-hidden />, short: "Today's rules" },
   tod: { icon: <TrainFront className="size-4" aria-hidden />, short: "More near transit" },
-  parking: { icon: <Car className="size-4" aria-hidden />, short: "Minimums halved" },
+  parking: { icon: <Car className="size-4" aria-hidden />, short: "0.9 stalls per unit" },
   fees: { icon: <Landmark className="size-4" aria-hidden />, short: "Fees cut 50%" },
 };
 

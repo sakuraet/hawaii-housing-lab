@@ -18,6 +18,7 @@ import {
   overallLevel,
   pathwayEnvelope,
   rlvRatio,
+  SCENARIO_PARKING_RATIO,
   SCENARIO_TOD_TIER,
   scenarioIds,
   scenarioOf,
@@ -168,8 +169,15 @@ function currentLevers(
   return {
     ...levers,
     ...b,
+    // a ratio the user set wins; the Parking scenario's 0.9 only where it is
+    // lower than the benchmark's
     ...(moved.parking_ratio !== undefined && {
-      parking_ratio: moved.parking_ratio,
+      parking_ratio:
+        hasScenario(s.scenarios, "parking") &&
+        moved.parking_ratio === SCENARIO_PARKING_RATIO &&
+        b.parking_ratio !== undefined
+          ? Math.min(moved.parking_ratio, b.parking_ratio)
+          : moved.parking_ratio,
     }),
     ...(b.height_limit !== undefined &&
       height_delta !== 0 && {
