@@ -53,6 +53,8 @@ export const BILL6_DEFAULTS: GaugeInputs = {
   waivable_fee_basis: "market_units",
   park: "in_lieu",
   setback: 10,
+  // B-2 and BMX open-space bonus: take it where it raises the land value
+  open_space_bonus_mode: "auto",
   parking_ratio: 0.95,
   // the parking requirement at today's level (the Parking Requirement lever)
   parking_scale: 1,
@@ -133,11 +135,28 @@ export function rebaseLevers(
 const hasNoLimits = (envelope: Envelope) =>
   envelope.status === "not_applicable" || envelope.status === "not_modeled";
 
-/** the FAR the pathway gives a parcel, with the Max FAR lever's change */
-export const maxFarFor = (envelope: Envelope, far_delta = 0) =>
+// the pathway's FAR before any open-space bonus
+const farWithoutBonus = (envelope: Envelope) =>
+  envelope.far_without_bonus ??
+  envelope.max_far - (envelope.open_space_bonus ?? 0);
+
+/**
+ * the FAR the pathway gives a parcel, with the Max FAR lever's change. With
+ * the open-space bonus off the change starts from the FAR without the bonus,
+ * since the model then builds max_far as given, with no plaza.
+ */
+export const maxFarFor = (
+  envelope: Envelope,
+  far_delta = 0,
+  bonus_mode?: GaugeInputs["open_space_bonus_mode"]
+) =>
   hasNoLimits(envelope)
     ? envelope.max_far
-    : Math.max(0, envelope.max_far + far_delta);
+    : Math.max(
+        0,
+        (bonus_mode === "off" ? farWithoutBonus(envelope) : envelope.max_far) +
+          far_delta
+      );
 
 /**
  * the model's levers for one parcel: the height and FAR changes applied to its
@@ -159,7 +178,9 @@ export function parcelLevers(
     ...(height_delta !== 0 && {
       height_limit: Math.max(0, envelope.height_limit + height_delta),
     }),
-    ...(far_delta !== 0 && { max_far: maxFarFor(envelope, far_delta) }),
+    ...(far_delta !== 0 && {
+      max_far: maxFarFor(envelope, far_delta, levers.open_space_bonus_mode),
+    }),
   };
 }
 

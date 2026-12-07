@@ -1047,7 +1047,11 @@ export function PolicyGaugeDashboard() {
             zonedHeight={selectedParcel.parcel.height}
             maxFar={
               selectedEnvelope
-                ? maxFarFor(selectedEnvelope, mapInputs.far_delta)
+                ? maxFarFor(
+                    selectedEnvelope,
+                    mapInputs.far_delta,
+                    mapInputs.open_space_bonus_mode
+                  )
                 : undefined
             }
             todLabel={todLabel}
