@@ -704,13 +704,13 @@ export function calcbill6Single(sliders: SliderInputs): ParcelOutput {
   const setback = sliders.setback;
   const hard_cost_per_sqft = sliders.hard_cost_per_sqft ?? 450;
   // Article 6 minimum unless the lever is set (§ 21-6.20); a zone's own
-  // minimum where it has one (Hawaiʻi County CDH)
+  // minimum where it has one (Hawaiʻi County CDH); times parking_scale
   const parking_ratio =
-    sliders.parking_ratio ??
-    (sliders.parking_exempt
-      ? 0
-      : (currentLimits(loc, zone_class, lot_sqft).residential_stalls_per_unit ??
-        legalParkingRatio(unit_type, loc)));
+    (sliders.parking_ratio ??
+      (sliders.parking_exempt
+        ? 0
+        : (currentLimits(loc, zone_class, lot_sqft).residential_stalls_per_unit ??
+          legalParkingRatio(unit_type, loc)))) * (sliders.parking_scale ?? 1);
   const retail = retailProgram({ ...sliders, zone_class, lot_sqft, loc });
 
   // Step 1: Hard costs

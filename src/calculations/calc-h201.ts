@@ -121,10 +121,10 @@ export function calcH201Single(sliders: SliderInputs): ParcelOutput {
   const const_months = sliders.const_months || DEFAULT_CONST_MONTHS;
   const hard_cost_per_sqft = sliders.hard_cost_per_sqft ?? 450;
   // Article 6 minimum unless the lever is set (§ 21-6.20); no 201H
-  // exemption is assumed
+  // exemption is assumed; times parking_scale
   const parking_ratio =
-    sliders.parking_ratio ??
-    (sliders.parking_exempt ? 0 : legalParkingRatio(unit_type));
+    (sliders.parking_ratio ?? (sliders.parking_exempt ? 0 : legalParkingRatio(unit_type))) *
+    (sliders.parking_scale ?? 1);
 
   const setback = sliders.setback ?? 10;
 

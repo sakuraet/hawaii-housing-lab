@@ -18,6 +18,7 @@ import {
   overallLevel,
   pathwayEnvelope,
   rlvRatio,
+  SCENARIO_PARKING_RATIO,
   SCENARIO_TOD_TIER,
   scenarioIds,
   scenarioOf,
@@ -168,8 +169,15 @@ function currentLevers(
   return {
     ...levers,
     ...b,
+    // a ratio the user set wins; the Parking scenario's 0.9 only where it is
+    // lower than the benchmark's
     ...(moved.parking_ratio !== undefined && {
-      parking_ratio: moved.parking_ratio,
+      parking_ratio:
+        hasScenario(s.scenarios, "parking") &&
+        moved.parking_ratio === SCENARIO_PARKING_RATIO &&
+        b.parking_ratio !== undefined
+          ? Math.min(moved.parking_ratio, b.parking_ratio)
+          : moved.parking_ratio,
     }),
     ...(b.height_limit !== undefined &&
       height_delta !== 0 && {
@@ -183,7 +191,7 @@ function currentLevers(
 // Honolulu outside a TOD district: the levers as if TOD were unchecked. A
 // lever still at the TOD stack's default goes back to the stack's without
 // TOD (parking 0.9 to 0.95, 10 ft floors to the Standard pathway's); the
-// other checked scenarios' levers (Parking's 0.5, the fee cut) and a lever
+// other checked scenarios' levers (the parking and fee cuts) and a lever
 // the user moved stay
 function outsideTodLevers(s: GaugeInputs): GaugeInputs {
   return rebaseLevers(
@@ -531,13 +539,23 @@ export function PolicyGaugeDashboard() {
     [parcelResults, mapInputs.program, todTierPdt, todTierIpdt, mapCounty]
   );
 
+  // with TOD on, the parcels its rules reach get an edge on the map: in
+  // Honolulu its TOD districts, elsewhere those near a transit hub
+  const todOn = isHonolulu(mapCounty)
+    ? programIn(mapInputs.program, mapCounty) === "tod"
+    : hasScenario(mapInputs.scenarios, "tod");
   const mapParcels = useMemo(
     () =>
       parcelResults.map((item) => ({
         ...item,
         notApplicable: todStatus.get(item.parcel.tmk) === "not_applicable",
+        tod:
+          todOn &&
+          (isHonolulu(mapCounty)
+            ? inTodDistrict(item.parcel)
+            : nearHub(item.parcel)),
       })),
-    [parcelResults, todStatus]
+    [parcelResults, todStatus, todOn, mapCounty]
   );
 
   const selectedParcel = useMemo(() => {
@@ -744,13 +762,14 @@ export function PolicyGaugeDashboard() {
       : name;
   }, [mapInputs.program, mapInputs.scenarios, selectedParcel, todStatus, mapCounty, todDensity]);
 
-  // a parking lever set below the legal minimum needs a variance, except with
-  // the Parking scenario checked, which removes the minimums
+  // parking set below the legal minimum (stalls times the requirement
+  // share) needs a variance, except with the Parking scenario checked, which
+  // halves the minimums
   const parkingWarning =
     !hasScenario(mapInputs.scenarios, "parking") &&
     derived.parking_ratio !== undefined &&
-    mapInputs.parking_ratio !== undefined &&
-    mapInputs.parking_ratio < derived.parking_ratio - 1e-9
+    (mapInputs.parking_ratio ?? derived.parking_ratio) * (mapInputs.parking_scale ?? 1) <
+      derived.parking_ratio - 1e-9
       ? "Parking below legal minimum"
       : undefined;
 
@@ -1010,6 +1029,7 @@ export function PolicyGaugeDashboard() {
           >
             <MapLegend
               showNotApplicable={programIn(mapInputs.program, mapCounty) === "tod"}
+              showTod={todOn}
               compact={mapNarrow}
             />
           </div>

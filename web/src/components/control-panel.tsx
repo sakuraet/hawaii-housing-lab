@@ -156,6 +156,15 @@ const ZONING_FACTORS: FactorConfig[] = [
     step: 0.05,
     format: (v) => `${Number(v.toFixed(2))}/unit`,
   },
+  {
+    key: "parking_scale",
+    category: "Zoning & Development Standards",
+    label: "Parking Requirement",
+    min: 0,
+    max: 1.5,
+    step: 0.05,
+    format: (v) => `${Math.round(v * 100)}%`,
+  },
 ];
 
 const amiToKey = (v: number) => `ami_${v}` as GaugeInputs["affordable_ami"];
@@ -537,6 +546,8 @@ const IPDT_TIER_INFO =
 
 // the citywide view's own levers, which the calculator doesn't have
 const GAUGE_LEVER_INFO: Partial<Record<keyof GaugeInputs, string>> = {
+  parking_scale:
+    "The parking requirement as a share of the stalls per unit above. 100% is the stalls per unit as set; 50% halves them.",
   fee_scale:
     "Every development fee as a share of the Fee Basis: building permit, plan review, sewer, water, park dedication, grading, the school impact fee and the rest. 100% is the full fees; the Developer Fees scenario starts at 50%, the challenge's cut. Construction management is not a fee and doesn't change.",
   fee_source:

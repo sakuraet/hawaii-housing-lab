@@ -9,7 +9,6 @@ import { getLocality } from "../src/localities";
 import { calcParcel, pathwayEnvelope, type Parcel } from "../src/parcels";
 import type { StatewideParcel } from "../src/scenarios/parcels";
 import { runParcel, type TodDistrictFields } from "../src/scenarios/run";
-import { SCENARIO_PARKING_RATIO } from "../src/scenarios/scenarios";
 import {
   ACT159_MIN_FAR,
   benchmarkEligible,
@@ -45,7 +44,7 @@ describe("benchmark rule settings", () => {
       min_height_ft: 65,
       far_multiplier: 2,
       density_multiplier: 2,
-      parking_ratio: SCENARIO_PARKING_RATIO,
+      parking_ratio: 0.5,
     });
     expect(todBenchmarkRule({ threshold_mi: 0.25 }).threshold_mi).toBe(0.25);
     expect(todBenchmarkRule({ threshold_mi: 0.25 }).far_multiplier).toBe(2);
@@ -66,7 +65,7 @@ describe("todBenchmarkLevers", () => {
     const levers = todBenchmarkLevers("bill6", parcel);
     expect(levers.height_limit).toBe(90);
     expect(levers.max_far).toBeCloseTo(env.max_far * 2, 9);
-    expect(levers.parking_ratio).toBe(SCENARIO_PARKING_RATIO);
+    expect(levers.parking_ratio).toBe(0.5);
     expect(levers.max_units).toBeUndefined(); // Honolulu sets no lot area per unit
   });
 

@@ -84,6 +84,7 @@ export function ScenarioSummaryOverlay({
   onExpandedChange,
 }: SummaryOverlayProps) {
   const [expandedOwn, setExpandedOwn] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const expanded = expandedProp ?? expandedOwn;
   const setExpanded = (next: boolean) => {
     setExpandedOwn(next);
@@ -169,55 +170,56 @@ export function ScenarioSummaryOverlay({
         <div className="text-xs text-slate-500">{summary.stack}</div>
       )}
 
-      {/* Total units */}
-      <div className="mt-3 flex items-baseline gap-2">
-        <div className="text-3xl font-bold tabular-nums text-slate-900">
-          {summary.totalUnits.toLocaleString()}
-        </div>
-        <div className="text-xs text-slate-500">max potential units</div>
-      </div>
+      {/* Max potential units; the other two counts fold under it in the
+          same format */}
+      <Metric
+        value={summary.totalUnits}
+        label="max potential units"
+        delta={summary.unitsDelta}
+      />
 
-      <Delta value={summary.unitsDelta} />
-
-      {/* Units that pencil: on parcels rated Strong */}
-      <div className="mt-3 flex items-baseline justify-between gap-2">
-        <div className="flex items-baseline gap-2">
-          <div className="text-lg font-semibold tabular-nums text-slate-900">
-            {summary.strongUnits.toLocaleString()}
-          </div>
-          <div className="text-xs text-slate-500">units pencil</div>
-        </div>
-        <Delta value={summary.strongUnitsDelta} inline />
-      </div>
-
-      {/* Homes expected in five years: each parcel's chance of being built
-          times its units (probability of development) */}
-      <div
-        className="mt-3 rounded-lg bg-brand-50 px-3 py-2"
-        title="Expected apartment homes (buildings of 5+ units) finished in five years: each parcel's chance of being built, from how profitable the project is and what stands on the lot today, times the homes a project there builds. The curve follows Patrick Spence's probability-of-development method, fitted on Honolulu's apartment permits 2017-2025; other counties match their Census apartment permits. Single-family homes are not counted. The range is weak to strong market conditions."
+      <button
+        type="button"
+        onClick={() => setMoreOpen(!moreOpen)}
+        aria-expanded={moreOpen}
+        className="mt-2 flex w-full items-center justify-between rounded-lg px-1 py-1.5 text-[11px] font-medium text-slate-600 transition hover:text-slate-900"
       >
-        <div className="flex items-baseline justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <div className="text-lg font-semibold tabular-nums text-brand-900">
-              {summary.expectedHomes.toLocaleString()}
+        <span>{moreOpen ? "Hide" : "Show"} units that pencil and homes in 5 years</span>
+        <Chevron open={moreOpen} />
+      </button>
+
+      {moreOpen && (
+        <div className="space-y-3 border-t border-slate-200/70 pt-3">
+          {/* Units that pencil: on parcels rated Strong */}
+          <Metric
+            value={summary.strongUnits}
+            label="units pencil"
+            delta={summary.strongUnitsDelta}
+          />
+          {/* Homes expected in five years: each parcel's chance of being
+              built times its units (probability of development) */}
+          <div title="Expected apartment homes (buildings of 5+ units) finished in five years: each parcel's chance of being built, from how profitable the project is and what stands on the lot today, times the homes a project there builds. The curve follows Patrick Spence's probability-of-development method, fitted on Honolulu's apartment permits 2017-2025; other counties match their Census apartment permits. Single-family homes are not counted. The range is weak to strong market conditions.">
+            <Metric
+              value={summary.expectedHomes}
+              label="apartment homes in 5 years"
+              delta={summary.expectedDelta}
+            />
+            <div className="mt-1 text-[11px] leading-snug text-slate-500">
+              Range {summary.expectedLow.toLocaleString()} to{" "}
+              {summary.expectedHigh.toLocaleString()} with market conditions.
+              {summary.countyPermits && (
+                <>
+                  {" "}Today the county permits about{" "}
+                  {roundTo(summary.countyPermits.all).toLocaleString()} homes
+                  in 5 years,{" "}
+                  {roundTo(summary.countyPermits.five_plus).toLocaleString()}{" "}
+                  of them in apartment buildings (Census, 2020–24).
+                </>
+              )}
             </div>
-            <div className="text-xs text-slate-600">apartment homes in 5 years</div>
           </div>
-          <Delta value={summary.expectedDelta} inline />
         </div>
-        <div className="text-[11px] tabular-nums text-slate-500">
-          range {summary.expectedLow.toLocaleString()} to{" "}
-          {summary.expectedHigh.toLocaleString()} with market conditions
-        </div>
-        {summary.countyPermits && (
-          <div className="mt-1 text-[11px] leading-snug text-slate-500">
-            Today the county permits about{" "}
-            {roundTo(summary.countyPermits.all).toLocaleString()} homes in 5
-            years, {roundTo(summary.countyPermits.five_plus).toLocaleString()}{" "}
-            of them in apartment buildings (Census, 2020–24).
-          </div>
-        )}
-      </div>
+      )}
 
       {/* the change from Baseline, scenario by scenario */}
       {summary.breakdown && <ChangeParts rows={summary.breakdown} />}
@@ -434,6 +436,30 @@ function Delta({
     <div className={`${inline ? "" : "mt-0.5"} text-xs ${tone}`}>
       <span className="font-semibold tabular-nums">{label}</span>{" "}
       <span className="text-slate-500">vs. Baseline</span>
+    </div>
+  );
+}
+
+// one count on the card: the number, what it counts, and its change from
+// Baseline, the same for each
+function Metric({
+  value,
+  label,
+  delta,
+}: {
+  value: number;
+  label: string;
+  delta: number;
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline gap-2">
+        <div className="text-2xl font-bold tabular-nums text-slate-900">
+          {value.toLocaleString()}
+        </div>
+        <div className="text-xs text-slate-500">{label}</div>
+      </div>
+      <Delta value={delta} />
     </div>
   );
 }

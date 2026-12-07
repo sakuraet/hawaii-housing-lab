@@ -123,7 +123,8 @@ export function calcTodSingle(sliders: SliderInputs): ParcelOutput {
   // market projects, property tax included (DEFAULT_INPUTS)
   const opex_ratio = sliders.opex_ratio ?? 0.3;
   const hard_cost_per_sqft = sliders.hard_cost_per_sqft ?? 450;
-  const parking_ratio = sliders.parking_ratio ?? PARKING.stalls_per_unit;
+  // times parking_scale (the parking scenario halves it)
+  const parking_ratio = (sliders.parking_ratio ?? PARKING.stalls_per_unit) * (sliders.parking_scale ?? 1);
 
   const setback = sliders.setback ?? 10;
 
