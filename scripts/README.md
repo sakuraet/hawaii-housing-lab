@@ -49,6 +49,7 @@ Git ignores everything these steps write. `common.py` holds the paths they share
 `scripts/inputs/` holds the inputs that aren't downloaded:
 
 - `hawaii_map_amendments.csv`: Hawaiʻi County zoning-map amendments since 2023, transcribed from the Annex to the County Code (Chapter 25). The join applies them where the county's zoning layer is older than the rezoning.
+- `oahu_corrections.csv`: lots `build_oahu.py` puts in or leaves out of the Oʻahu files against its rules, to match lots UHERO's build reviewed by hand. One row per lot and file (`bill6` or `tod`), with `include` (and the zone to give it) or `exclude`, and the reason.
 - `zone_heights.csv`: each district's height limit, from the county codes, with the section for each row. The first row whose county, zone pattern (`RM-*` matches every RM district; `CG*` also matches Kauaʻi's overlay labels such as `CG/ST-P`) and area match a parcel sets its height. The areas:
   - `hilo`: the City of Hilo, approximated as TMK zone 2 (the South Hilo district);
   - `keauhou-kahaluu`: Keauhou and Kahaluʻu Bays, approximated as TMK zone 7, section 8;
@@ -60,7 +61,7 @@ Git ignores everything these steps write. `common.py` holds the paths they share
 
 ### Not built yet
 
-- **Honolulu's map files:** the tool still reads Honolulu from its pathway files (`parcels-bill6.json` and so on). Step 7 writes `parcels-hi-honolulu.json` too, to check against them.
+- **Honolulu's map files:** the tool still reads Honolulu from UHERO's pathway files (`parcels-bill6.json` and so on). Step 7 writes `parcels-hi-honolulu.json` too, to check against them. `build_oahu.py` rebuilds the pathway files themselves from the City's open data layers into `data/oahu/`, and `compare-oahu.mjs` compares the two sets (see [Rebuilding them from public data](../docs/DATA_PROVENANCE.md#rebuilding-them-from-public-data-being-checked)); they replace UHERO's once the team has checked the results.
 - **Assessed values, existing use and transit distance:** blank in the table.
 - **Parking exemptions:** set for Hawaiʻi County only (downtown Hilo and Kainaliu, HCC 25-4-59.2; see `parking_exempt.py`). Honolulu's are in its pathway files, and Maui and Kauaʻi have none in the model.
 - **Street addresses:** not in the public layers; the map shows each parcel's TMK.

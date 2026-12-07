@@ -153,9 +153,11 @@ node scripts/add-map-pdev-fields.mjs
 
 ## 3. Add the Oʻahu files
 
-The Honolulu view reads UHERO's Oʻahu program files, which no public script
-builds (see
+The Honolulu view reads UHERO's Oʻahu program files (see
 [How the Oʻahu files are supplied](DATA_PROVENANCE.md#how-the-oʻahu-files-are-supplied)).
+A public rebuild of them, `python scripts/build_oahu.py`, is being checked
+against UHERO's and does not replace them yet
+([Rebuilding them from public data](DATA_PROVENANCE.md#rebuilding-them-from-public-data-being-checked)).
 Copy these six files from the submission into `web/public/data/`:
 
 - `parcels-bill6.json`

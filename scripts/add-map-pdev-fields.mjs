@@ -18,7 +18,9 @@
 // Output: the same map files. An older existing_use field is removed.
 //
 // Usage (from the repo root):
-//   node scripts/add-map-pdev-fields.mjs
+//   node scripts/add-map-pdev-fields.mjs [dir]
+// dir defaults to web/public/data; data/oahu is the Oʻahu files built by
+// scripts/build_oahu.py
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -76,7 +78,7 @@ export function withPdevFields(rows, assessed, units) {
 function main() {
   const assessed = assessedFromRoll(readFileSync(join("data", "assessed_2026.tsv"), "utf8"));
   const units = unitsByTmk(readFileSync(join("data", "dwelling_units_2024.tsv"), "utf8"));
-  const dir = join("web", "public", "data");
+  const dir = process.argv[2] ?? join("web", "public", "data");
   for (const name of readdirSync(dir).filter((f) => /^parcels-.*\.json$/.test(f))) {
     const path = join(dir, name);
     const { rows, valued, occupied } = withPdevFields(JSON.parse(readFileSync(path, "utf8")), assessed, units);
