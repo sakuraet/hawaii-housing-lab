@@ -63,7 +63,7 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 | `ZONE_NAMES` | Table | 2 entries | Official names for shorthand zone codes: Apart = Apartment Precinct, ApartMix = Apartment Mixed Use Subprecinct. |  |  | calc-shared.ts |
 | `zoneName` | Function |  | Returns the official district name for a zone code. |  |  | calc-shared.ts |
 | `permitsGroundFloorRetail` | Function |  | True when the zone is in ZONE_GROUPS.mixedUse. | ROH Table 21-3.3; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-19614#JD_Table21-3.3) | 5 Years | calc-shared.ts |
-| `INDUSTRIAL` | Table | 4 zones | I-1, I-2, I-3, IMX-1. No bicycle parking required; residential only via TOD (see residentialUse). | ROH Table 21-5.1; ROH 21-6.40(a); [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-19614#JD_Table21-3.3) | 5 Years | calc-shared.ts |
+| `INDUSTRIAL` | Table | 4 zones | I-1, I-2, I-3, IMX-1. No bicycle parking required; residential only via TOD (see residentialUse). parcels.ts keeps the same list as `INDUSTRIAL_ZONES` for the TOD housing checks. | ROH Table 21-5.1; ROH 21-6.40(a); [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-19614#JD_Table21-3.3) | 5 Years | calc-shared.ts |
 | `APARTMENT_ZONES` | Table | 6 zones | A-1/2/3, AMX-1/2/3. Get the tiered lot coverage (lotCoverage) and Ord. 26-7's flat 60% (lotCoverageBill6). | ROH Table 21-3.3; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-19614#JD_Table21-3.3) | 5 Years | calc-shared.ts |
 
 ## Park dedication
@@ -348,7 +348,7 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 
 | Name | Kind | Value | What it is | Source | Review | File |
 | --- | --- | --- | --- | --- | --- | --- |
-| `opex_ratio` | Constant | 0.2 fallback; defaults 0.3 (Bill 7 and 201H: 0.19) | Opex as a share of EGI, excluding property tax (modeled separately). The code fallback is 0.2; `DEFAULT_INPUTS` sets 0.3, and 0.19 for Bill 7 and 201H (GET exemption assumed). |  |  | calc-shared.ts |
+| `opex_ratio` | Lever | 0.3 (Bill 7 and 201H: 0.19) | Opex as a share of EGI, excluding property tax (modeled separately). 0.19 for Bill 7 and 201H, which assume the GET exemption. `DEFAULT_INPUTS` sets these, and each pathway's calc file falls back to the same values; `EXPENSES.opex_ratio` (0.2) in calc-shared.ts is not read. |  |  | parcels.ts, calc-*.ts |
 
 ## Bill 7
 
