@@ -1,12 +1,16 @@
 # Feasim: Hawaii Housing Lab
 
-Give it a lot (its size, zoning and height limit) and a policy pathway, such as current zoning, Bill 7 or a transit-oriented development (TOD) permit. It works out what a developer could build there, then runs the project's pro forma: units, parking, costs, rents and sales, financing, residual land value and developer returns. It finishes with a verdict: is the project strong, marginal or poor?
+An interactive tool that estimates how many apartment homes Hawaiʻi can expect over the next five years under today's rules, and how that changes under three reforms: transit-oriented density, lower parking requirements and lower development fees. It covers every parcel zoned for apartments in all four counties and adds them up statewide.
+
+For each lot it works out what a developer could build under the rules (units, parking, costs, rents, financing and returns), rates the project strong, marginal or poor, and then estimates the chance it is actually built within five years from how profitable it is, using a curve fitted on Honolulu's apartment permits. The map shows every parcel; the summary card shows the homes each scenario adds over the Baseline.
 
 Some things you can use it for:
 
-- **Compare pathways for one lot:** Which policy makes a project pencil?
-- **Test assumptions:** How do land cost, construction cost, interest rates or a subsidy change the answer?
-- **Run many parcels:** Map or total the housing a policy would make feasible across a district or the whole island.
+- **Compare reforms:** Which one adds the most homes, statewide and in each county?
+- **See where a reform works:** Which parcels start to pencil, and what holds the others back?
+- **Test assumptions:** How do rents, construction costs, interest rates, parking or fees change the answer?
+
+[docs/MODEL_AND_ASSUMPTIONS.md](docs/MODEL_AND_ASSUMPTIONS.md) explains how it works, what it assumes and what it can't tell you.
 
 **Note:** The model code is in plain TypeScript with no runtime dependencies, so it runs in Node or the browser.
 
@@ -38,15 +42,15 @@ Run these from the repository root, on a clean checkout:
 
 No environment variables or API keys are needed.
 
-## Data (WIP)
+## Data
 
-The tool's data comes from the Hawaiʻi Statewide GIS Program's public parcel and zoning layers. One command downloads and builds it; [scripts/README.md](scripts/README.md) has the setup and each step:
+The tool's parcels and zoning come from the Hawaiʻi Statewide GIS Program's public layers, with each county's codes for the rules, the 2026 assessment rolls and the State's dwelling-units layer for what stands on each lot, and the bus and rail schedules for the TOD scenario. One command downloads and builds the parcel and zoning data; [data/README.md](data/README.md) lists the other steps, and [scripts/README.md](scripts/README.md) describes each script:
 
 ```bash
 python scripts/build_data.py
 ```
 
-Nothing it downloads or builds is committed. Full provenance goes in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
+Honolulu's program files come from UHERO's Oʻahu parcel work and are supplied with the submission; `scripts/build_oahu.py` rebuilds them from the City's open data to check against them. Nothing downloaded or built is committed. Sources, versions and terms are in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
 
 ## Documentation
 
@@ -60,11 +64,9 @@ Nothing it downloads or builds is committed. Full provenance goes in [docs/DATA_
 - [Disclosures](docs/DISCLOSURES.md) — AI tools, pretrained models, and external services
 - [Presentation Guide](docs/challenge/PRESENTATION_GUIDE.md) — slide deck and demo video guidance
 
-## License (WIP)
+## License
 
-This project is licensed under the **Apache License 2.0** (see [LICENSE](LICENSE)), the challenge's recommended default because its express patent grant is the safest choice for tools that may later be adopted or integrated downstream.
-
-The challenge also permits **MIT**, **BSD 3-Clause**, and **BSD 2-Clause**. If you choose one of these instead, replace the LICENSE file with the full text of your chosen license and update this section. Copyleft licenses (GPL, AGPL, LGPL, MPL, EUPL) and public-domain dedications (CC0, the Unlicense) are **not** permitted for submission code. Your dependencies must also be permissively licensed — see docs/DISCLOSURES.md.
+This project is licensed under the **Apache License 2.0** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)), the challenge's recommended license. The model code it started from, UHERO's `@uhero/feasim`, is MIT-licensed ([licenses/UHERO-feasim-MIT.txt](licenses/UHERO-feasim-MIT.txt)). Dependencies are permissively licensed; the few flagged packages and how they are used are in [docs/DISCLOSURES.md](docs/DISCLOSURES.md#dependency-licenses). The data keeps its own terms ([DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md)).
 
 ## Team
 
@@ -77,4 +79,5 @@ The challenge also permits **MIT**, **BSD 3-Clause**, and **BSD 2-Clause**. If y
 
 - **Patrick Spence:** the probability-of-development (take-up) analysis in [`pdev/`](pdev/README.md): the data, the curves and their documentation. The dashboard's homes-in-five-years card runs his apartment curve ([PDEV.md](docs/notes/PDEV.md)).
 - **Phillip Lee:** the transit-oriented density work: the Skyline stations and frequent bus stops (`src/scenarios/transit.ts`, `src/scenarios/gtfs.ts`, `scripts/bus-stops.mjs`), each parcel's distance to them (`scripts/transit-distances.mjs`), and the benchmark TOD rule (`src/scenarios/tod.ts`). See [SCENARIO_LAYER.md § 4](docs/notes/SCENARIO_LAYER.md#4-transit-oriented-density).
+- **Sakura Takahashi:** the model and the tool: the pro forma's later changes in UHERO's `@uhero/feasim` and their port here; the county configs for Maui, Hawaiʻi County and Kauaʻi ([docs/notes](docs/notes/)); the scenario layer (`src/scenarios/`) and the homes-in-five-years card (`src/production/pdev.ts`); the dashboard in `web/`; the Oʻahu rebuild from public data (`scripts/build_oahu.py`); and the submission documents.
 - **Trey Gordner:** gathered the statewide zoning and parcel data and wrote the Python pipeline that downloads it, cleans it and overlays zoning on parcels (`scripts/build_data.py`, `fetch_data.py`, `clean_parcels.py`, `clean_zoning.py`, `join_zoning.py`, `export_parcels.py`, `export_map.py`; see [DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md)). Also policy guidance on how the zoning pathways and rules are modeled, such as Bill 7's parking.

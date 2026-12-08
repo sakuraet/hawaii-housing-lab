@@ -1,10 +1,9 @@
 # Disclosures
 
-AI-assisted development is welcome. This document exists so reviewers can
-confirm that your tool's code, models, services, and dependencies are compatible
-with the challenge's open-source and downstream-use requirements. Disclose
-material use; incidental use of a general coding assistant is lower risk but
-should still be noted if its terms affect your submission.
+What the tool and its analysis rely on beyond the team's own work: AI tools,
+fitted models, hosted services, dependencies and code from other projects, with
+their licenses and terms, so reviewers can confirm the submission fits the
+challenge's open-source and downstream-use requirements.
 
 # AI-Assisted Code Generation
 
@@ -12,7 +11,7 @@ should still be noted if its terms affect your submission.
 | ---- | -------- |
 | Claude Code | Restructuring the model so each county's rules and assumptions live in a config file (`src/core/`, `src/localities/`) instead of the calculation code; porting the team's later model changes from `@uhero/feasim` 0.2.1; writing the tests that check the config against the original model (`test/honolulu-config.test.ts`, `test/schedule.test.ts`, `test/zoning.test.ts`, `test/parking.test.ts`, `test/fees.test.ts`, `test/market.test.ts`, `test/locality.test.ts`); drafting documentation |
 | Claude (Anthropic) | The probability-of-development analysis in `pdev/`: assembling the data, writing the Python research scripts, fitting and testing the curves, and drafting its documentation, under Patrick Spence's direction and review. Every number in `pdev/pdev_params.json` traces to a script in `pdev/code` and a dataset in `pdev/DATA_SOURCES.md` |
-| Claude Code | Under Sakura Takahashi's direction and review: the engine fixes and scenario work after the first release (the neighbor-island side yards sized to the building built; the TOD scenario's Honolulu district fields, neighbor-island transit hubs, TOD Pilot Areas and the Act 159 density option, `src/scenarios/`); the five-year expected-homes card's engine code (`src/production/pdev.ts`), which runs Patrick Spence's apartment curve, and the refit of that curve on the tool's parcels, its share-of-capacity calibration and its neighbor-island offsets (`scripts/fit-pdev-apartments.mjs`, `scripts/sql/hhdb_lot_assessments.sql`); the local-centroid and Hele-On timetable steps (`scripts/parcel-centroids.py`, `scripts/heleon-timetables.py`), the data and map-file steps (`scripts/fetch-assessments.mjs`, `scripts/fetch-dwelling-units.mjs`, `scripts/add-map-transit.mjs`, `scripts/add-map-pdev-fields.mjs`); the dashboard's TOD density control, homes-in-five-years card and county-switch fix; their tests; and drafting documentation. Every fitted number in `PDEV` is printed by the fit script from the inputs `docs/notes/PDEV.md` lists |
+| Claude Code | Under Sakura Takahashi's direction and review: the engine fixes and scenario work after the first release (the neighbor-island side yards sized to the building built; the TOD scenario's Honolulu district fields, neighbor-island transit hubs, TOD Pilot Areas and the Act 159 density option, `src/scenarios/`); the five-year expected-homes card's engine code (`src/production/pdev.ts`), which runs Patrick Spence's apartment curve, and the refit of that curve on the tool's parcels, its share-of-capacity calibration and its neighbor-island offsets (`scripts/fit-pdev-apartments.mjs`, `scripts/sql/hhdb_lot_assessments.sql`); the local-centroid and Hele-On timetable steps (`scripts/parcel-centroids.py`, `scripts/heleon-timetables.py`), the data and map-file steps (`scripts/fetch-assessments.mjs`, `scripts/fetch-dwelling-units.mjs`, `scripts/add-map-transit.mjs`, `scripts/add-map-pdev-fields.mjs`); the dashboard's TOD density control, homes-in-five-years card and county-switch fix; the rebuild of the Oʻahu files from the City's open data and its comparison with UHERO's (`scripts/build_oahu.py`, `scripts/compare-oahu.mjs`, `scripts/inputs/oahu_corrections.csv`); their tests; and drafting documentation, including the submission documents. Every fitted number in `PDEV` is printed by the fit script from the inputs `docs/notes/PDEV.md` lists |
 
 # Pretrained Models, Weights, and Embeddings
 
@@ -43,7 +42,7 @@ calls free public services, any of which could change or lapse:
 | Service | Used by | Access |
 | ------- | ------- | ------ |
 | Hawaiʻi Statewide GIS Program file downloads and map services (`files.hawaii.gov`, `geodata.hawaii.gov`) | `scripts/fetch_data.py`; `scripts/transit-distances.mjs` without `--centroids` | Free, public |
-| City and County of Honolulu HOLIS feature service (`services.arcgis.com`) | `scripts/fetch_data.py` (zoning height map) | Free, public |
+| City and County of Honolulu HOLIS feature services (`services.arcgis.com`) | `scripts/fetch_data.py` (zoning height map; and, for `scripts/build_oahu.py`, the City's parcels, zoning, plan areas, State Land Use districts, TOD districts and maps, addresses and lot areas) | Free, public |
 | Honolulu Open Data (Socrata API, `data.honolulu.gov`, dataset 4vab-c87q) | `scripts/fit-pdev-apartments.mjs` (building permits) | Free, public, no key |
 | TheBus, Maui Bus and Kauaʻi Bus GTFS feeds | `scripts/bus-stops.mjs` | Free, public; no license stated (see [DATA_PROVENANCE.md](DATA_PROVENANCE.md)) |
 | UHERO's Hawaiʻi Housing Database | `scripts/sql/hhdb_lot_assessments.sql`, for refitting the five-year curve on each tax year's assessed values | Not public: UHERO staff on the UH VPN. The tool and its tests don't need it; only the fitted coefficients ship |
@@ -85,8 +84,9 @@ probability-of-development form in `src/production/pdev.ts`. The transit and
 TOD code (`src/scenarios/transit.ts`, `gtfs.ts`, `tod.ts` and the transit
 scripts) was written by a team member (Phillip Lee).
 
-## Important Notice (WIP) 
-Note: imported unchanged in commit `b29c53c` this is from @uhero/policy-simulator which is OSI compliant.
+## UHERO's model package
+
+The engine started from UHERO's `@uhero/policy-simulator` package (now `@uhero/feasim`), MIT-licensed, which is OSI-approved and compatible with this repository's Apache-2.0. Its code in `src/` and `test/` was imported unchanged from UHERO commit `6e75844` (2026-10-13) in this repository's commit `b29c53c`; the attribution is in [NOTICE](../NOTICE) and the license text in [licenses/UHERO-feasim-MIT.txt](../licenses/UHERO-feasim-MIT.txt).
 
 Model changes made later by a team member (Sakura Takahashi) during the Coding Period, first in UHERO's package and released as `@uhero/feasim` 0.2.1, were ported into this repository: commits `059c4ef`, `69b85fa`, `91255fe`, `01544aa` and `27716f3` of UHERO/policy-simulator-package (Bill 7 grant sizing and prevailing wages, RLV detail, rent escalation, one permitting and construction time for every zone). The package's other changes after `6e75844` (renaming, publishing, release automation and version bumps, by non-team UHERO staff) were not ported.
 

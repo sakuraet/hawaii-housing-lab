@@ -1,6 +1,6 @@
 # Data Provenance
 
-Document every dataset your tool uses. The code license does **not** relicense data—each dataset carries its own terms, and you are responsible for them. Do not commit raw or large data to the repository; describe how to obtain it here and keep only small samples in `data/sample/`.
+Every dataset the tool and its analysis use: where it comes from, which version, when it was accessed, its terms, and how it was cleaned. The repository's Apache-2.0 license covers the code only; each dataset keeps its own terms. No raw or built data is committed: `data/` holds only a small made-up sample (`data/sample/`), and the steps below rebuild the rest.
 
 The public parcel and zoning data is downloaded and built by one command, `python scripts/build_data.py` (see [scripts/README.md](../scripts/README.md)). Each download writes a `SOURCE.md` next to its files with the URL, the server's last-modified date and a SHA-256 hash, so a rerun can be checked against the versions recorded here.
 
@@ -73,9 +73,9 @@ The steps below are in `scripts/`, in the order `build_data.py` runs them. Git i
 
 ## How the Oʻahu files are supplied
 
-The tool's Honolulu view reads UHERO's Oʻahu program files, not the public pipeline's Honolulu output, because the program pathways (Bill 6, Bill 7, TOD, H201) depend on UHERO's eligibility work. These files aren't in the repository, and no public script builds them. They are supplied with the submission, to be placed in `web/public/data/` (see [web/public/data/README.md](../web/public/data/README.md)).
+The tool's Honolulu view reads UHERO's Oʻahu program files, not the public pipeline's Honolulu output, because the program pathways (Bill 6, Bill 7, TOD, H201) depend on UHERO's eligibility work. These files aren't in the repository. They are supplied with the submission, to be placed in `web/public/data/` (see [web/public/data/README.md](../web/public/data/README.md)).
 
-The public pipeline writes its own Honolulu files (`parcels-hi-honolulu.json`) as a cross-check. They include 9,343 of the 9,444 Oʻahu parcels, and in the parcel table 9,387 of the 9,444 heights match.
+Two public builds check them. `scripts/build_oahu.py` rebuilds the Baseline and TOD files from the City's open data (below). The public pipeline also writes its own Honolulu files (`parcels-hi-honolulu.json`). They include 9,343 of the 9,444 Oʻahu parcels, and in the parcel table 9,387 of the 9,444 heights match.
 
 ### Rebuilding them from public data (being checked)
 
@@ -173,7 +173,7 @@ a year.
   - one is mapped at 40 ft where the Oʻahu file has 30.
 
   The tool uses the Oʻahu files, so it isn't affected.
-- **Neighbor-island parcels have no street address, land value or existing use,** because the public layers don't include them. The map shows each parcel's TMK, and land cost uses the county's default ([LAND_COST.md](notes/LAND_COST.md)), which the user can change.
+- **Neighbor-island parcels have no street address,** because the public layers don't include them; the map shows each parcel's TMK. The pro forma's land cost uses the county's default ([LAND_COST.md](notes/LAND_COST.md)), which the user can change. The homes-in-five-years card uses each lot's 2026 assessed value where published (Honolulu, Maui and Hawaiʻi County; Kauaʻi publishes none) and its existing dwelling units from the State's 2024 layer.
 - **The State and county layers carry no explicit license.** They are published for free public download, with use limitations (disclaimers) only.
 - **Transit distances and bus frequency (TOD):**
   - Distances are straight-line from a stop's point, not walking distance along streets to an entrance; they understate the walk where the H-1, Nimitz Highway or a large block is in the way.
@@ -190,7 +190,13 @@ a year.
 
 # Restricted, Sensitive, or Personal Data
 
-No dataset describes individuals or households, and none is restricted or confidential.
+No dataset describes individuals or households.
+
+**Restricted data.** Three inputs are not public, and none is in the repository or needed to run the tool:
+
+- **Land sales (Title Guaranty deed records, held by UHERO):** only county medians are used, written into each county's config as its default land cost.
+- **Assessment history, Oʻahu 2016–2026 (UHERO's Hawaiʻi Housing Database):** used only to fit the five-year curve; only the fitted coefficients ship. The same values are public year by year on the counties' assessment sites.
+- **UHERO's Oʻahu program files:** supplied with the submission rather than committed; the public rebuild above reproduces the Baseline and TOD files from open data.
 
 - **The parcel layer has no owner names.** The scripts keep only the TMK, the island, the TMK parts, area and zoning.
 - **Probability of development.** No owner names or addresses are used or stored. The only owner-related field is whether the parcel has the homeowner property-tax exemption. On Kauaʻi, the owner-name field was used only to drop government-owned parcels. Results are published as curves and island totals, never for individual parcels.
