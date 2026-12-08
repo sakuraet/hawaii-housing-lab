@@ -35,7 +35,6 @@ Bill 7, TOD, 201H, special districts) and every variable with its source.
 | [LAND_COST.md](notes/LAND_COST.md) | Each county's default land cost |
 | [MAUI.md](notes/MAUI.md), [HAWAII_COUNTY.md](notes/HAWAII_COUNTY.md), [KAUAI.md](notes/KAUAI.md) | Each county's config: every value, its source and the choices made |
 | [ADDING_A_COUNTY.md](notes/ADDING_A_COUNTY.md) | How to add another county |
-| [VARIABLE_CLASSIFICATION.md](notes/VARIABLE_CLASSIFICATION.md) | Working notes: which variables moved into the county configs |
 
 ## From the challenge: [`challenge/`](challenge/)
 
