@@ -14,6 +14,8 @@ Some things you can use it for:
 
 **Note:** The model code is in plain TypeScript with no runtime dependencies, so it runs in Node or the browser.
 
+**Live site:** <https://sakuraet.github.io/hawaii-housing-lab/>, free and with no account needed. It is the same dashboard, built and deployed by GitHub Pages ([Publishing the live site](docs/RUNNING.md#publishing-the-live-site)); the steps below run it on your own computer.
+
 ## Command contract
 
 Run these from the repository root, on a clean checkout:
@@ -25,7 +27,7 @@ Run these from the repository root, on a clean checkout:
 | Data  | `python scripts/build_data.py`, then the steps in [RUNNING.md](docs/RUNNING.md#2-build-the-map-data) | Downloads the public data and writes the map files (about 10 minutes) |
 | Run   | `npm run dev` | Starts the tool at http://localhost:3000 |
 
-**[docs/RUNNING.md](docs/RUNNING.md) walks through all of it step by step,** with what each step should print and how to check the dashboard's results. The Honolulu view also needs UHERO's Oʻahu program files, supplied with the submission (step 3 there).
+**[docs/RUNNING.md](docs/RUNNING.md) walks through all of it step by step,** with what each step should print and how to check the dashboard's results. The Honolulu view also needs the team's Oʻahu parcel files, supplied with the submission (step 3 there).
 
 ## Repository layout
 
@@ -50,7 +52,7 @@ The tool's parcels and zoning come from the Hawaiʻi Statewide GIS Program's pub
 python scripts/build_data.py
 ```
 
-Honolulu's program files come from UHERO's Oʻahu parcel work and are supplied with the submission; `scripts/build_oahu.py` rebuilds them from the City's open data to check against them. Nothing downloaded or built is committed. Sources, versions and terms are in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
+Honolulu's parcel files are the team's Oʻahu parcel set, cleaned by hand and supplied with the submission; `scripts/build_oahu.py` rebuilds them from the City's open data. Nothing downloaded or built is committed. Sources, versions and terms are in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
 
 ## Documentation
 

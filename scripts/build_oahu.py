@@ -2,9 +2,9 @@
 
 The Honolulu view reads three files: parcels-bill6.json (the parcels the Baseline, Parking and Fees
 scenarios run), parcels-tod.json (the TOD parcels and their district fields) and parcel-shapes.json
-(lot outlines). UHERO built the ones the tool ships with; this script rebuilds them from the City and
-County of Honolulu's open data layers, following the rules of UHERO's build, so they can be checked
-against UHERO's (scripts/compare-oahu.mjs) before they replace them. It writes to data/oahu/, not to
+(lot outlines). The tool ships with the team's Oahu parcel set, cleaned by hand; this script rebuilds
+it from the City and County of Honolulu's open data layers, so anyone can reproduce it from public
+data, and scripts/compare-oahu.mjs compares the two. It writes to data/oahu/, not to
 web/public/data/.
 
 Inputs:
@@ -17,7 +17,7 @@ Inputs:
   scripts/inputs/zone_heights.csv           each district's height limit (as export_parcels.py)
   src/scenarios/transit.ts                  the Skyline stations
 
-Rules (each "in" means at least MIN_SHARE, 25%, of the lot's area, as in UHERO's build):
+Rules (each "in" means at least MIN_SHARE, 25%, of the lot's area):
   lots            the City's parcels in its 2026 assessment roll, leaving out those its records name as
                   roadways, walkways, landscaping or streams (NOT_A_LOT)
   parcels-bill6   lots in an apartment, apartment mixed-use, business mixed-use or Waikiki apartment
@@ -47,8 +47,8 @@ Rules (each "in" means at least MIN_SHARE, 25%, of the lot's area, as in UHERO's
                   figure where it has one ("60' (150')" is 150 ft); where no TOD zoning map covers the
                   lot, the bracketed figure of the City's height map
 
-Corrections: scripts/inputs/oahu_corrections.csv lists lots the rules above treat differently from UHERO's
-files, one row per lot and file (bill6 or tod), each with its reason. "include" puts the lot in that file
+Corrections: scripts/inputs/oahu_corrections.csv lists lots the hand cleaning treated differently from the
+rules above, one row per lot and file (bill6 or tod), each with its reason. "include" puts the lot in that file
 with the zone given; "exclude" leaves it out. They are applied after the rules; --no-corrections builds
 without them. A lot the City no longer maps (a retired or subdivided TMK) cannot be added.
 
@@ -84,7 +84,7 @@ MIN_SHARE = 0.25
 URBAN_SHARE = 0.98          # "entirely" in the urban district, allowing for edge slivers
 MIN_LOT_SQFT = 500
 SLIVER = 0.01               # a share of a lot too small to count (edge slivers between layers)
-# the Waikiki Special District's apartment precincts: lots of at least 10,000 sq ft, as UHERO's files
+# the Waikiki Special District's apartment precincts: lots of at least 10,000 sq ft, as the Oahu files
 WAIKIKI_ZONES = ["Apart", "ApartMix"]
 WAIKIKI_MIN_LOT_SQFT = 10000
 INDUSTRIAL_ZONES = ["I-1", "I-2", "I-3", "IMX-1"]
@@ -189,7 +189,7 @@ def main() -> None:
     print(f"{len(p):,} Oahu parcels")
 
     # zoning: each file's district is the one of its own zones covering the most of the lot; the TOD
-    # file looks at the business and industrial districts first, as UHERO's did
+    # file looks at the business and industrial districts first, as the Oahu files do
     zoning = polygons("oahu_zoning")
     zoning["zone_class"] = zoning["zone_class"].fillna("").astype(str).str.strip()
     for key, zones in [("base", BASE_ZONES), ("tod_first", BUSINESS_ZONES), ("tod", TOD_ZONES)]:
@@ -219,7 +219,7 @@ def main() -> None:
                            ignore_index=True)
     tod_zoning = tod_zoning[tod_zoning["to_map_height"].notna()]
     # the highest TOD zoning map height on any part of the lot (more than SLIVER of it): its bracketed
-    # figure ("60' (150')" is 150 ft), or its only one, as in UHERO's files
+    # figure ("60' (150')" is 150 ft), or its only one, as in the Oahu files
     tz = areas_by(parcels, tod_zoning, "to_map_height")
     tz = tz[tz["sqm"] > SLIVER * area[tz["pi"].values]]
     label = tz["value"].astype(str).str.extract(r"(\d+)'?(?:\s*\((\d+))?")
@@ -269,11 +269,11 @@ def main() -> None:
     min_lot = np.where(p["zone_base"].isin(WAIKIKI_ZONES), WAIKIKI_MIN_LOT_SQFT, MIN_LOT_SQFT)
     in_base = p["share_base"].ge(MIN_SHARE) & real & p["lot_sqft"].ge(min_lot)
     in_district = p["adopted_share"].ge(MIN_SHARE) | p["proposed_share"].ge(MIN_SHARE)
-    # the TOD areas: the special districts, the neighborhood plan areas, and, as in UHERO's files, lots
+    # the TOD areas: the special districts, the neighborhood plan areas, and, as in the Oahu files, lots
     # within half a mile of a station outside them, except industrial ones
     near_station = p["station_mi"].le(0.5) & ~p["zone_tod"].isin(INDUSTRIAL_ZONES)
     in_area = in_district | p["plan_share"].ge(MIN_SHARE) | near_station
-    # PD-T in a special district, and, as in UHERO's files, anywhere in a station area that has one
+    # PD-T in a special district, and, as in the Oahu files, anywhere in a station area that has one
     # (its lots lose IPD-T, 21-9.100-5(b)(6)); IPD-T in the other station areas
     pdt = in_district | p["tod_plan"].isin(PLANS_WITH_DISTRICTS)
     in_tod = p["share_tod"].ge(MIN_SHARE) & real & in_area

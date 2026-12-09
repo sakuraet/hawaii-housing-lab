@@ -1,0 +1,86 @@
+# Publishes the dashboard to GitHub Pages, free for public repositories.
+#
+# The site is the static build of web/ (`next build` writes it to web/out/)
+# plus the map data files. Git ignores the data, so this workflow downloads
+# the files from the repository's `map-data` release, where the team uploads
+# the files that docs/RUNNING.md builds (see "Publishing the live site" there).
+# Nothing is committed: the built site goes to Pages as a workflow artifact.
+#
+# Only `main` deploys. Once this file is on `main`, it can also be run by
+# hand on another branch (Actions -> Deploy to GitHub Pages -> Run workflow):
+# it builds the site and keeps it as a downloadable artifact without
+# publishing it. Before then, GitHub shows no Run workflow button; build the
+# site locally instead (docs/RUNNING.md, "Trying the Pages build").
+#
+# One-time setup: Settings -> Pages -> Build and deployment -> Source:
+# "GitHub Actions".
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one deployment at a time; a newer run replaces a queued one
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+
+      - name: Download the map data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # only the files the dashboard reads (web/src/lib/load-parcels.ts
+          # and the outlinesFile in web/src/components/dashboard.tsx)
+          files="parcels-hi-maui.json parcel-shapes-hi-maui.json
+                 parcels-hi-hawaii.json parcel-shapes-hi-hawaii.json
+                 parcels-hi-kauai.json parcel-shapes-hi-kauai.json
+                 parcels-bill6.json parcels-tod.json parcel-shapes.json"
+          missing=0
+          for f in $files; do
+            if ! gh release download map-data --repo "$GITHUB_REPOSITORY" \
+                 --pattern "$f" --dir web/public/data --clobber; then
+              echo "::error::$f is not in the map-data release"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Build the site
+        env:
+          # the site is served at https://<owner>.github.io/<repository>/
+          PAGES_BASE_PATH: /${{ github.event.repository.name }}
+        run: npm run build:web
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/out
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

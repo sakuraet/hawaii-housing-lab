@@ -11,7 +11,7 @@ challenge's open-source and downstream-use requirements.
 | ---- | -------- |
 | Claude Code | Restructuring the model so each county's rules and assumptions live in a config file (`src/core/`, `src/localities/`) instead of the calculation code; porting the team's later model changes from `@uhero/feasim` 0.2.1; writing the tests that check the config against the original model (`test/honolulu-config.test.ts`, `test/schedule.test.ts`, `test/zoning.test.ts`, `test/parking.test.ts`, `test/fees.test.ts`, `test/market.test.ts`, `test/locality.test.ts`); drafting documentation |
 | Claude (Anthropic) | The probability-of-development analysis in `pdev/`: assembling the data, writing the Python research scripts, fitting and testing the curves, and drafting its documentation, under Patrick Spence's direction and review. Every number in `pdev/pdev_params.json` traces to a script in `pdev/code` and a dataset in `pdev/DATA_SOURCES.md` |
-| Claude Code | Under Sakura Takahashi's direction and review: the engine fixes and scenario work after the first release (the neighbor-island side yards sized to the building built; the TOD scenario's Honolulu district fields, neighbor-island transit hubs, TOD Pilot Areas and the Act 159 density option, `src/scenarios/`); the five-year expected-homes card's engine code (`src/production/pdev.ts`), which runs Patrick Spence's apartment curve, and the refit of that curve on the tool's parcels, its share-of-capacity calibration and its neighbor-island offsets (`scripts/fit-pdev-apartments.mjs`, `scripts/sql/hhdb_lot_assessments.sql`); the local-centroid and Hele-On timetable steps (`scripts/parcel-centroids.py`, `scripts/heleon-timetables.py`), the data and map-file steps (`scripts/fetch-assessments.mjs`, `scripts/fetch-dwelling-units.mjs`, `scripts/add-map-transit.mjs`, `scripts/add-map-pdev-fields.mjs`); the dashboard's TOD density control, homes-in-five-years card and county-switch fix; the rebuild of the Oʻahu files from the City's open data and its comparison with UHERO's (`scripts/build_oahu.py`, `scripts/compare-oahu.mjs`, `scripts/inputs/oahu_corrections.csv`); their tests; and drafting documentation, including the submission documents. Every fitted number in `PDEV` is printed by the fit script from the inputs `docs/notes/PDEV.md` lists |
+| Claude Code | Under Sakura Takahashi's direction and review: the engine fixes and scenario work after the first release (the neighbor-island side yards sized to the building built; the TOD scenario's Honolulu district fields, neighbor-island transit hubs, TOD Pilot Areas and the Act 159 density option, `src/scenarios/`); the five-year expected-homes card's engine code (`src/production/pdev.ts`), which runs Patrick Spence's apartment curve, and the refit of that curve on the tool's parcels, its share-of-capacity calibration and its neighbor-island offsets (`scripts/fit-pdev-apartments.mjs`, `scripts/sql/hhdb_lot_assessments.sql`); the local-centroid and Hele-On timetable steps (`scripts/parcel-centroids.py`, `scripts/heleon-timetables.py`), the data and map-file steps (`scripts/fetch-assessments.mjs`, `scripts/fetch-dwelling-units.mjs`, `scripts/add-map-transit.mjs`, `scripts/add-map-pdev-fields.mjs`); the dashboard's TOD density control, homes-in-five-years card and county-switch fix; the rebuild of the Oʻahu files from the City's open data and its comparison with the cleaned set (`scripts/build_oahu.py`, `scripts/compare-oahu.mjs`, `scripts/inputs/oahu_corrections.csv`); their tests; and drafting documentation, including the submission documents. Every fitted number in `PDEV` is printed by the fit script from the inputs `docs/notes/PDEV.md` lists |
 
 # Pretrained Models, Weights, and Embeddings
 
@@ -26,11 +26,18 @@ with their coefficients written in the source:
 
 # External APIs and Hosted Services
 
-**The tool at runtime** needs one hosted service:
+**The tool at runtime** needs one hosted service, and the live copy of it runs on a second:
 
 | Service | Used for | Cost and access | Terms to note |
 | ------- | -------- | --------------- | ------------- |
-| Esri World Light Gray Canvas basemap (`server.arcgisonline.com`) | The map's background tiles (`web/src/components/map.tsx`) | Free, no API key | Esri's terms of use require the attribution the map shows; Esri may require an ArcGIS account or limit use for production or high-traffic deployments. To confirm before a public launch. The map works without tiles (parcels still draw) and another tile service can be swapped in at one line |
+| OpenFreeMap, Positron style (`tiles.openfreemap.org`), drawn from OpenStreetMap data | The map's background (`web/src/lib/site.ts`, drawn by MapLibre GL in `web/src/components/map.tsx`) | Free, no API key or account | OpenFreeMap's [terms](https://openfreemap.org) allow any use, commercial included, with credit to OpenFreeMap, OpenMapTiles and OpenStreetMap, which the map shows; it offers no uptime guarantee. The map data is © OpenStreetMap contributors under the [Open Database License (ODbL 1.0)](https://www.openstreetmap.org/copyright), an open data license (OSI approves software licenses only, so it lists no data licenses), and the tile schema is OpenMapTiles'. Showing the map is a Produced Work under the ODbL, so its share-alike terms don't reach this repository's code or data. `NEXT_PUBLIC_TILE_URL` and `NEXT_PUBLIC_TILE_ATTRIBUTION`, set at build time, switch to another provider's image tiles. The map works without a background (parcels still draw) |
+| GitHub Pages (`sakuraet.github.io`) | Hosts the live copy of the dashboard, built and deployed by `.github/workflows/deploy-pages.yml` | Free for public repositories; no account needed to view | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits): a 1 GB site and a soft 100 GB of traffic a month. Running the tool locally (docs/RUNNING.md) doesn't need it |
+
+An earlier version drew Esri's World Light Gray Canvas basemap. Esri's terms
+allow its basemaps only with Esri software or a paid ArcGIS subscription, which
+the tool's users would not have, so it was replaced by OpenStreetMap's standard
+tiles, and those by OpenFreeMap's Positron style for a plainer map without
+terrain (CARTO's similar Positron tiles now need an API key).
 
 Everything else the tool shows is computed in the browser from its own data
 files. The Rubik font is downloaded once when the tool is built and served with
@@ -54,7 +61,7 @@ Runtime dependencies are permissively licensed and compatible with closed-source
 
 | Dependency | License | Runtime or dev-only | Notes |
 | ---------- | ------- | ------------------- | ----- |
-| Next.js 16.4.5, React 19.3.0, Leaflet 1.9.4, Tailwind CSS 3.4.19 and the rest of the npm tree | MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, BlueOak-1.0.0, CC0-1.0, Python-2.0, CC-BY-4.0 | Runtime and dev | ok: permissive |
+| Next.js 16.4.5, React 19.3.0, Leaflet 1.9.4, MapLibre GL 6.21.0 (BSD-3-Clause) and its Leaflet plugin 0.1.4 (ISC), Tailwind CSS 3.4.19 and the rest of the npm tree | MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, BlueOak-1.0.0, CC0-1.0, Python-2.0, CC-BY-4.0 | Runtime and dev | ok: permissive |
 | `sharp` 0.35.5 | Apache-2.0 | Runtime, optional | ok |
 | `@img/sharp-libvips-*` 1.3.4, and the libvips binaries bundled in `@img/sharp-win32-*` and `@img/sharp-wasm32` 0.35.5 | LGPL-3.0-or-later | Runtime, optional | Flagged, resolved; see below |
 | `lightningcss` 1.33.0 and its platform binaries | MPL-2.0 | Dev only | Flagged, resolved; see below |

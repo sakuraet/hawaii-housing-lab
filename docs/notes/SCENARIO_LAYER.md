@@ -470,7 +470,7 @@ open-space bonus); that comes from the TOD pathway, not the transit data.
 The neighbor-island totals equal the map's. Honolulu's differ from the map's
 (+804,931 units on its files): the statewide table takes lot sizes from the
 public parcel layer, which differ by more than 1% on 861 of the district
-parcels, and 4 district parcels are not in it; the map uses UHERO's Oʻahu
+parcels, and 4 district parcels are not in it; the map uses the cleaned Oʻahu
 files.
 
 **Two density options outside Honolulu** (`TodDensity` in

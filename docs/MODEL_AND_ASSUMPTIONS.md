@@ -58,14 +58,14 @@ The model has two parts. A **pro forma** asks, for each parcel, whether a rental
 Full sources, versions, access dates and terms are in [DATA_PROVENANCE.md](DATA_PROVENANCE.md). In short:
 
 - **Parcels and zoning:** the Hawaiʻi Statewide GIS Program's statewide parcel layer and each county's zoning layer. Each parcel takes the zoning district covering most of it (at least 10% of the lot); roads and water are left out. Hawaiʻi County's zoning layer is brought up to date with the rezonings in its County Code's annex. Height limits come from Honolulu's zoning height map and each county's code (`scripts/inputs/zone_heights.csv`).
-- **Honolulu's parcels:** the Oʻahu parcel files come from UHERO's Oʻahu parcel work. A rebuild from the City's open data layers (`scripts/build_oahu.py`) is being checked against them: it matches the Baseline within 0.5% and TOD within 2% ([details](DATA_PROVENANCE.md#rebuilding-them-from-public-data-being-checked)).
+- **Honolulu's parcels:** the team's Oʻahu parcel set, cleaned by hand. `scripts/build_oahu.py` rebuilds it from the City's open data layers, matching the Baseline within 0.5% and TOD within 2% ([details](DATA_PROVENANCE.md#rebuilding-them-from-public-data)).
 - **Rules, costs and rents:** each county's zoning code, fee schedules, HHFDC's 2026 income and rent limits, and county market rents, in `src/localities/`, with sources line by line in [variables](model/variables.md) and the [county notes](notes/).
 - **Land prices:** county medians of 2020–2025 land sales, from UHERO's Hawaiʻi Housing Database; only the medians are used ([LAND_COST.md](notes/LAND_COST.md)).
 - **What stands on each lot:** 2026 assessed land and building values (Honolulu's open data; the Statewide GIS layers for Maui and Hawaiʻi County; Kauaʻi publishes none) and dwelling units by lot (Statewide GIS, 2024).
 - **Building permits:** Honolulu's open data permits (2005–2025) to fit the curve; the Census Building Permits Survey for the neighbor islands.
 - **Transit:** Skyline stations (HART), bus schedules (GTFS feeds for TheBus, Maui Bus and Kauaʻi Bus; Hele-On's departures counted from its PDF timetables) and the State's TOD Pilot Areas.
 
-Everything is public except the land-sale medians, the Honolulu assessment history used to fit the curve, and UHERO's Oʻahu parcel files (which the public rebuild is meant to replace), and the public data is downloaded and built by `python scripts/build_data.py` ([RUNNING.md](RUNNING.md)).
+Everything is public except the land-sale medians and the Honolulu assessment history used to fit the curve, and the public data is downloaded and built by `python scripts/build_data.py` ([RUNNING.md](RUNNING.md)).
 
 # Methodological Approach
 
@@ -122,7 +122,7 @@ The benchmark TOD rule's multipliers are the team's assumption, chosen to fall w
 | Kauaʻi | 10 | 20 | 156 | 11 | 11 |
 | **Statewide** | **3,456** | **5,687 (+65%)** | **5,799 (+68%)** | **3,575 (+3%)** | **3,758 (+9%)** |
 
-Permitted homes are these divided by 0.728 (statewide Baseline about 4,750). The web tool's Honolulu figures (Baseline 2,044) are slightly lower than the table's because the tool runs UHERO's Oʻahu parcel files, which hold somewhat different lots and lot sizes from the statewide table ([PDEV.md](notes/PDEV.md#results-statewide-parcel-table-2026-12-02)).
+Permitted homes are these divided by 0.728 (statewide Baseline about 4,750). The web tool's Honolulu figures (Baseline 2,044) are slightly lower than the table's because the tool runs the cleaned Oʻahu parcel files, which hold somewhat different lots and lot sizes from the statewide table ([PDEV.md](notes/PDEV.md#results-statewide-parcel-table-2026-12-02)).
 
 # Limitations and Known Edge Cases
 

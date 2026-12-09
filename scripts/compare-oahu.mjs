@@ -1,13 +1,13 @@
-// Compares two sets of Oʻahu parcel files: UHERO's, which the tool ships with
-// (web/public/data), and the public rebuild (data/oahu, scripts/build_oahu.py).
-// It reports which parcels each has, how often their fields agree, and the
-// engine's Honolulu results on each under every scenario, so the rebuild can
-// replace UHERO's files only once the results match.
+// Compares two sets of Oʻahu parcel files: the team's cleaned set, which the
+// tool ships with (web/public/data), and its rebuild from the City's open data
+// (data/oahu, scripts/build_oahu.py). It reports which parcels each has, how
+// often their fields agree, and the engine's Honolulu results on each under
+// every scenario.
 //
 // Usage (from the repo root, after npm run build, python scripts/build_oahu.py
 // and node scripts/add-map-pdev-fields.mjs data/oahu):
-//   node scripts/compare-oahu.mjs [uhero-dir] [public-dir]
-// Writes out/compare-oahu/: only_uhero.csv, only_public.csv, fields.csv and
+//   node scripts/compare-oahu.mjs [tool-dir] [rebuild-dir]
+// Writes out/compare-oahu/: only_tool.csv, only_rebuild.csv, fields.csv and
 // units.csv (the parcels whose units differ, and why), for review.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -15,12 +15,12 @@ import { join } from "node:path";
 
 import { expectedHomes, parseParcelCsv, runParcels, scenarioIds, todBenchmarkRule } from "../dist/index.js";
 
-const [uheroDir = join("web", "public", "data"), publicDir = join("data", "oahu")] = process.argv.slice(2);
+const [toolDir = join("web", "public", "data"), rebuildDir = join("data", "oahu")] = process.argv.slice(2);
 const OUT = join("out", "compare-oahu");
 const read = (dir, name) => JSON.parse(readFileSync(join(dir, name), "utf8"));
 const sets = {
-  uhero: { bill6: read(uheroDir, "parcels-bill6.json"), tod: read(uheroDir, "parcels-tod.json") },
-  public: { bill6: read(publicDir, "parcels-bill6.json"), tod: read(publicDir, "parcels-tod.json") },
+  tool: { bill6: read(toolDir, "parcels-bill6.json"), tod: read(toolDir, "parcels-tod.json") },
+  rebuild: { bill6: read(rebuildDir, "parcels-bill6.json"), tod: read(rebuildDir, "parcels-tod.json") },
 };
 const pct = (n, d) => (d ? `${((100 * n) / d).toFixed(1)}%` : "-");
 const count = (rows, key) => {
@@ -36,22 +36,22 @@ const csv = (rows) => {
 mkdirSync(OUT, { recursive: true });
 
 // ---- which parcels each set has --------------------------------------------
-console.log(`UHERO: ${uheroDir}\npublic: ${publicDir}\n`);
-const onlyRows = { uhero: [], public: [] };
+console.log(`tool: ${toolDir}\nrebuild: ${rebuildDir}\n`);
+const onlyRows = { tool: [], rebuild: [] };
 for (const file of ["bill6", "tod"]) {
-  const a = new Map(sets.uhero[file].map((r) => [String(r.tmk), r]));
-  const b = new Map(sets.public[file].map((r) => [String(r.tmk), r]));
+  const a = new Map(sets.tool[file].map((r) => [String(r.tmk), r]));
+  const b = new Map(sets.rebuild[file].map((r) => [String(r.tmk), r]));
   const both = [...a.keys()].filter((t) => b.has(t));
   const onlyA = [...a.values()].filter((r) => !b.has(String(r.tmk)));
   const onlyB = [...b.values()].filter((r) => !a.has(String(r.tmk)));
-  console.log(`parcels-${file}.json: UHERO ${a.size}, public ${b.size}, in both ${both.length}`);
-  console.log(`  only UHERO's (${onlyA.length}): ${count(onlyA, "zone_class")}`);
-  console.log(`  only public (${onlyB.length}): ${count(onlyB, "zone_class")}`);
-  onlyRows.uhero.push(...onlyA.map((r) => ({ file, ...r })));
-  onlyRows.public.push(...onlyB.map((r) => ({ file, ...r })));
+  console.log(`parcels-${file}.json: tool ${a.size}, rebuild ${b.size}, in both ${both.length}`);
+  console.log(`  only the tool's (${onlyA.length}): ${count(onlyA, "zone_class")}`);
+  console.log(`  only the rebuild (${onlyB.length}): ${count(onlyB, "zone_class")}`);
+  onlyRows.tool.push(...onlyA.map((r) => ({ file, ...r })));
+  onlyRows.rebuild.push(...onlyB.map((r) => ({ file, ...r })));
 }
-writeFileSync(join(OUT, "only_uhero.csv"), csv(onlyRows.uhero));
-writeFileSync(join(OUT, "only_public.csv"), csv(onlyRows.public));
+writeFileSync(join(OUT, "only_tool.csv"), csv(onlyRows.tool));
+writeFileSync(join(OUT, "only_rebuild.csv"), csv(onlyRows.rebuild));
 
 // ---- do the shared parcels' fields agree? ----------------------------------
 const metres = (r, s) => {
@@ -83,8 +83,8 @@ for (const [file, checks] of [
   ["bill6", CHECKS],
   ["tod", { ...CHECKS, ...TOD_CHECKS }],
 ]) {
-  const b = new Map(sets.public[file].map((r) => [String(r.tmk), r]));
-  const shared = sets.uhero[file].filter((r) => b.has(String(r.tmk)));
+  const b = new Map(sets.rebuild[file].map((r) => [String(r.tmk), r]));
+  const shared = sets.tool[file].filter((r) => b.has(String(r.tmk)));
   console.log(`\nparcels-${file}.json, ${shared.length} shared parcels: how often the fields agree`);
   for (const [name, same] of Object.entries(checks)) {
     if (file === "tod" && name === "parking_exempt") continue;
@@ -92,8 +92,8 @@ for (const [file, checks] of [
     console.log(`  ${name.padEnd(22)} ${pct(shared.length - off.length, shared.length).padStart(6)}  (${off.length} differ)`);
     for (const r of off) {
       const s = b.get(String(r.tmk));
-      differ.push({ file, tmk: r.tmk, field: name, uhero: name === "position" ? `${r.lat} ${r.lng}` : r[name],
-        public: name === "position" ? `${s.lat} ${s.lng} (${metres(r, s).toFixed(0)} m)` : s[name] });
+      differ.push({ file, tmk: r.tmk, field: name, tool: name === "position" ? `${r.lat} ${r.lng}` : r[name],
+        rebuild: name === "position" ? `${s.lat} ${s.lng} (${metres(r, s).toFixed(0)} m)` : s[name] });
     }
   }
 }
@@ -112,7 +112,7 @@ function rowsFor(set, tod) {
 const COLUMNS = ["locality", "tmk", "lot_sqft", "zone_class", "height", "land_value", "building_value",
   "existing_use", "existing_units", "transit_distance_mi", "parking_exempt"];
 // each scenario's units by parcel, for the biggest differences below
-const byParcel = { uhero: new Map(), public: new Map() };
+const byParcel = { tool: new Map(), rebuild: new Map() };
 function results(set, scenarioList, store) {
   const tod = scenarioList.includes("tod");
   const rows = rowsFor(set, tod);
@@ -145,11 +145,11 @@ function results(set, scenarioList, store) {
     homes_5yr: Math.round(homes.homes),
   };
 }
-console.log("\nEngine results for Honolulu, statewide-run settings (UHERO -> public, change)");
+console.log("\nEngine results for Honolulu, statewide-run settings (tool -> rebuild, change)");
 const SCENARIOS = [["baseline"], ["parking"], ["fees"], ["tod"], ["tod", "parking", "fees"]];
 for (const list of SCENARIOS) {
-  const a = results(sets.uhero, list, byParcel.uhero);
-  const b = results(sets.public, list, byParcel.public);
+  const a = results(sets.tool, list, byParcel.tool);
+  const b = results(sets.rebuild, list, byParcel.rebuild);
   const line = Object.keys(a).map((k) => {
     const d = b[k] - a[k];
     return `${k} ${a[k].toLocaleString()} -> ${b[k].toLocaleString()} (${d >= 0 ? "+" : ""}${pct(d, a[k])})`;
@@ -161,16 +161,16 @@ const FIELDS = ["zone_class", "height", "lot_sqft", "tod_regime", "station_area"
   "tod_map_bonus_height", "parking_exempt"];
 const biggest = [];
 for (const key of ["baseline", "tod"]) {
-  const A = byParcel.uhero.get(key);
-  const B = byParcel.public.get(key);
+  const A = byParcel.tool.get(key);
+  const B = byParcel.rebuild.get(key);
   const diffs = [...new Set([...A.keys(), ...B.keys()])].map((tmk) => {
     const a = A.get(tmk);
     const b = B.get(tmk);
     const fields = a && b ? FIELDS.filter((f) => String(a.row[f] ?? "") !== String(b.row[f] ?? "")) : [];
-    const why = !a ? "only public" : !b ? "only UHERO's"
+    const why = !a ? "only the rebuild" : !b ? "only the tool's"
       : fields.map((f) => `${f} ${a.row[f] ?? "-"} -> ${b.row[f] ?? "-"}`).join("; ");
     const cause = !a || !b ? why : fields.join("+") || "same fields";
-    return { scenario: key, tmk, uhero_units: a?.units ?? 0, public_units: b?.units ?? 0,
+    return { scenario: key, tmk, tool_units: a?.units ?? 0, rebuild_units: b?.units ?? 0,
       change: (b?.units ?? 0) - (a?.units ?? 0), cause, why };
   }).filter((d) => d.change !== 0);
   diffs.sort((x, y) => Math.abs(y.change) - Math.abs(x.change));
@@ -183,4 +183,4 @@ for (const key of ["baseline", "tod"]) {
     console.log(`  ${k.padEnd(44)} ${v >= 0 ? "+" : ""}${v.toLocaleString()}`);
 }
 writeFileSync(join(OUT, "units.csv"), csv(biggest));
-console.log(`\nwrote ${OUT}/only_uhero.csv, only_public.csv, fields.csv, units.csv`);
+console.log(`\nwrote ${OUT}/only_tool.csv, only_rebuild.csv, fields.csv, units.csv`);
