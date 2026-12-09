@@ -126,7 +126,7 @@ Permitted homes are these divided by 0.728 (statewide Baseline about 4,750). The
 
 # Limitations and Known Edge Cases
 
-- **Timing is not predictable.** The curve gets Honolulu's long-run level about right but not when projects come: fitted on 2017–2021, it expected 8 projects in 2022–2025, and there were 23. Five-year totals on these parcels have ranged from 800 to 5,800 homes since 2005. Read the Baseline as a wide range and rely on the change from Baseline, which depends on the profit slope rather than the timing of the cycle.
+- **Timing is not predictable.** The curve gets the number of Honolulu projects about right but not when they come: fitted on 2017–2021, it expected 8 projects in 2022–2025, and there were 23. Five-year totals on these parcels have ranged from about 600 to 3,700 homes since 2005. Read the Baseline as a wide range and rely on the change from Baseline, which depends on the profit slope rather than the timing of the cycle.
 - **Few projects to learn from.** The curve is fitted on 37 Honolulu projects, clustered by neighborhood, so how strongly profit drives building is uncertain (90% range of the slope 1.8 to 6.5). Every scenario's effect scales with it.
 - **Permitted versus finished.** The 0.728 finished share comes from small homes; large apartment buildings take longer, so the finished figures may be high. The permitted figures don't depend on it.
 - **Neighbor islands borrow Oʻahu's slope.** Their levels match their Census permits, but how they respond to a reform is Oʻahu's. Hawaiʻi County's 54 apartment homes in 2020–2024 is a small total that moves a lot between five-year windows. Kauaʻi permitted no apartment buildings and has no assessed values, so its results are the least certain.

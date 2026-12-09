@@ -37,7 +37,11 @@ pm = pd.read_csv('permits.csv', dtype=str)
 pm['dt'] = pd.to_datetime(pm.issuedate, errors='coerce')
 for k in ['numunitsadd', 'numunitsdel', 'estimatedvalueofwork', 'totalfloorarea']: pm[k] = pd.to_numeric(pm[k], errors='coerce').fillna(0)
 pm['tmks'] = pm.tmk.fillna('').apply(lambda s: re.findall(r'\d{8}', s))
-pm = pm[pm.tmks.str.len() > 0].explode('tmks')
+pm = pm[pm.tmks.str.len() > 0]
+# A permit can name several lots. Each named lot counts as built, but the permit's units are split evenly across its lots
+# (units_lot) so that unit totals are not multiplied by the number of lots.
+pm['nlots'] = pm.tmks.str.len(); pm['units_lot'] = pm.numunitsadd / pm.nlots
+pm = pm.explode('tmks')
 pm.to_pickle('pm.pkl'); d.to_pickle('d.pkl')
 print(len(d), d.zone.notna().mean(), d.zone.value_counts().head(25).to_dict())
 print(pm.dt.dt.year.value_counts().sort_index().tail(8).to_dict())

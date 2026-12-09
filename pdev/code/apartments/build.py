@@ -13,7 +13,7 @@ def load(f,scen=None):
     if scen: d=d[d.scenario==scen]
     d['tmk8']=d.tmk.str[1:]; return d.set_index('tmk8')
 B=load('feasim_baseline.csv')
-ev=m[m.numunitsadd>=5]; evset=set(zip(ev.tmks,ev.yr)); evu=ev.groupby(['tmks','yr']).numunitsadd.sum()
+ev=m[m.numunitsadd>=5]; evset=set(zip(ev.tmks,ev.yr)); evu=ev.groupby(['tmks','yr']).units_lot.sum()
 rows=[]
 for Y in range(2017,2026):
     q=pd.Period(f'{Y-1}Q4','Q'); fv=hpi[q]/hpi[now]; fc=ppi[q]/ppi[now]
