@@ -47,8 +47,8 @@ const isHonolulu = (locality?: string) => (locality ?? HONOLULU) === HONOLULU;
 export const baselinePathway = (locality?: string): ProgramId =>
   isHonolulu(locality) ? "bill6" : "current";
 
-// Draft scenario settings, to be decided (see SCENARIO_LAYER.md, "Decisions
-// to make"). Each is a lever value, so the tool's lever can still move it.
+// The scenario settings (see SCENARIO_LAYER.md, "Decisions"). Each is a lever
+// value, so the tool's lever can still move it.
 
 /** parking: stalls per unit on every parcel in every county, the average for
  *  Honolulu rentals approved through discretionary review since 2021
@@ -60,8 +60,9 @@ export const SCENARIO_PARKING_RATIO = 0.9;
  *  full bonus; Base is the underlying zoning, so it would change no policy */
 export const SCENARIO_TOD_TIER: TodTier = "with_benefits";
 
-/** fees: every development fee times this. Draft (half, as the design's
- *  "Hawaiʻi fees" version) */
+/** fees: every development fee times this: half, the challenge's cut,
+ *  applied to each county's own fees or to the $50,000 benchmark (the Fee
+ *  Basis lever, BENCHMARK_FEE_PER_UNIT) */
 export const SCENARIO_FEE_SCALE = 0.5;
 
 /** the challenge's comparability assumption: development fees total

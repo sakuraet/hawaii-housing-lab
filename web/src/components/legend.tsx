@@ -40,15 +40,15 @@ export function MapLegend({
       >
         <div className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-1 ring-white" />
-          <span className="tabular-nums">75–100%</span>
+          <span>Strong</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-yellow-400 ring-1 ring-white" />
-          <span className="tabular-nums">25–74%</span>
+          <span>Marginal</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-rose-500 ring-1 ring-white" />
-          <span className="tabular-nums">0–24%</span>
+          <span>Below Target</span>
         </div>
         {showTod && (
           <div className="flex items-center gap-1.5">

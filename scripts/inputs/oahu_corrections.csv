@@ -1,6 +1,6 @@
 tmk,file,action,zone_class,note
-27018024,bill6,include,A-2,"16% of the lot is zoned A-2, under the 25% rule; UHERO's files count the lot as A-2"
-35017043,bill6,include,A-2,"17% of the lot is zoned A-2, under the 25% rule; UHERO's files count the lot as A-2"
-91134076,bill6,include,BMX-3,"24.8% of the lot is zoned BMX-3, just under the 25% rule; UHERO's files count the lot as BMX-3"
-91134083,bill6,include,BMX-3,"13% of the lot is zoned BMX-3, under the 25% rule; UHERO's files count the lot as BMX-3"
-91017196,tod,include,BMX-3,"19% of the lot is zoned BMX-3 and 38% AMX-2; UHERO's files give its TOD zone as BMX-3"
+27018024,bill6,include,A-2,"16% of the lot is zoned A-2, under the 25% rule; the cleaned Oʻahu set counts the lot as A-2"
+35017043,bill6,include,A-2,"17% of the lot is zoned A-2, under the 25% rule; the cleaned Oʻahu set counts the lot as A-2"
+91134076,bill6,include,BMX-3,"24.8% of the lot is zoned BMX-3, just under the 25% rule; the cleaned Oʻahu set counts the lot as BMX-3"
+91134083,bill6,include,BMX-3,"13% of the lot is zoned BMX-3, under the 25% rule; the cleaned Oʻahu set counts the lot as BMX-3"
+91017196,tod,include,BMX-3,"19% of the lot is zoned BMX-3 and 38% AMX-2; the cleaned Oʻahu set gives its TOD zone as BMX-3"

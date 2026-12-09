@@ -61,7 +61,7 @@ The model builds no affordable units in this pathway: it is rental only, and the
 
 § 29-1.4(a) says the requirement must be met by satisfying one or a combination of the options, and if a combination is used the declarant designates the proportionate share each option fulfills, with the shares summing to at least one. Moreover, for-rental affordable dwelling units must be rented to households earning 80 percent and below of the AMI.
 
-***Note:*** since 8/25/26 sale units are no longer implemented. Under § 29-1.3 (Applicability) the Chapter 29 requirement is triggered by for-sale development, so the code models 0 affordable units in the Standard pathway (`afd_rent_units = 0` in `calc-bill6.ts`). The earlier assumption of 5% affordable rental units is commented out in the code.
+***Note:*** since 8/25/26 sale units are no longer implemented. Under § 29-1.3 (Applicability) the Chapter 29 requirement is triggered by for-sale development, so the code models 0 affordable units in the Standard pathway: Honolulu's config sets no rental inclusionary rule, so `requiredAffordableUnits` (`calc-shared.ts`, called from `calc-bill6.ts`) returns 0. Counties with a rental rule, such as Maui, set their units through the same function. The earlier assumption of 5% affordable rental units is commented out in the code.
 
 ## Fees, waivers and taxes
 

@@ -1,6 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LEVEL_COLOR, overallLevel, type ParcelOutput } from "feasim-challenge";
@@ -24,9 +25,16 @@ import {
   type PathOptions,
   type PointTuple,
 } from "leaflet";
+import { maplibreGL } from "@maplibre/maplibre-gl-leaflet";
+import { setWorkerUrl } from "maplibre-gl";
 import { createPortal } from "react-dom";
 
 import type { ParcelRow } from "@/lib/parcels";
+import { BASEMAP, dataUrl } from "@/lib/site";
+
+// MapLibre looks for its worker next to its own script, which the bundler
+// moves; point it at the copy the build emits
+setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
 interface ParcelMapItem {
   parcel: ParcelRow;
@@ -104,7 +112,7 @@ function loadOutlines(file: string): Promise<Map<string, Outline>> {
   let promise = outlinesPromises.get(file);
   if (!promise) {
     // served from public/data/, which git ignores (see public/data/README.md)
-    promise = fetch(`/data/${file}`)
+    promise = fetch(dataUrl(file))
       .then((res) => {
         if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
         return res.json() as Promise<[string, Outline][]>;
@@ -166,15 +174,20 @@ export function ParcelMap({
       // draw the ~10k dots on one <canvas> rather than as 10k SVG paths
       preferCanvas: true,
     });
-    // Esri light gray canvas (no API key)
-    tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-      {
-        attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
-        maxNativeZoom: 16,
-        maxZoom: 19,
-      }
-    ).addTo(m);
+    // OpenFreeMap's light-gray Positron style by default, drawn by MapLibre
+    // GL (no API key), or a provider's image tiles if the build sets
+    // NEXT_PUBLIC_TILE_URL; see lib/site.ts
+    if (BASEMAP.tileUrl) {
+      tileLayer(BASEMAP.tileUrl, {
+        attribution: BASEMAP.attribution,
+        maxZoom: BASEMAP.maxZoom,
+      }).addTo(m);
+    } else {
+      maplibreGL({
+        style: BASEMAP.style,
+        attributionControl: { customAttribution: BASEMAP.attribution },
+      }).addTo(m);
+    }
     // top left is the one corner the dashboard's cards leave free: the
     // summary and parcel card take the right, the legend the bottom left,
     // and on phones the summary bar starts clear of this corner

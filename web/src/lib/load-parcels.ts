@@ -8,12 +8,13 @@
 import { useEffect, useState } from "react";
 
 import type { ParcelRow } from "@/lib/parcels";
+import { dataUrl } from "@/lib/site";
 
 // One loader per program. Each file is only downloaded when we ask for it,
 // not all at once when the page opens. The files are served from
 // public/data/, which git ignores (see public/data/README.md).
 const fetchJson = (file: string) => async () => {
-  const res = await fetch(`/data/${file}`);
+  const res = await fetch(dataUrl(file));
   if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
   return { default: (await res.json()) as unknown };
 };

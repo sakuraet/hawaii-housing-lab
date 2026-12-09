@@ -10,7 +10,7 @@ team's, and the dashboard showed the same results.
 | --- | --- | --- | --- |
 | [1. Check the code](#1-check-the-code) | Installs, tests and builds the tool | About 3 minutes | Node.js 24 and npm |
 | [2. Build the map data](#2-build-the-map-data) | Downloads public data and writes the Maui, Hawaiʻi County and Kauaʻi map files | About 10 minutes, 300 MB | Python 3.12 or later, internet |
-| [3. Add the Oʻahu files](#3-add-the-oʻahu-files) | Puts UHERO's Oʻahu program files in place | 1 minute | The files supplied with the submission |
+| [3. Add the Oʻahu files](#3-add-the-oʻahu-files) | Puts the Oʻahu parcel files in place | 1 minute | The files supplied with the submission |
 | [4. Run the dashboard](#4-run-the-dashboard) | Starts the tool in your browser | 1 minute | |
 
 Part 1 alone needs no data. The dashboard needs parts 2 and 3: without
@@ -153,19 +153,22 @@ node scripts/add-map-pdev-fields.mjs
 
 ## 3. Add the Oʻahu files
 
-The Honolulu view reads UHERO's Oʻahu program files (see
+The Honolulu view reads the team's Oʻahu parcel set, cleaned by hand (see
 [How the Oʻahu files are supplied](DATA_PROVENANCE.md#how-the-oʻahu-files-are-supplied)).
-A public rebuild of them, `python scripts/build_oahu.py`, is being checked
-against UHERO's and does not replace them yet
-([Rebuilding them from public data](DATA_PROVENANCE.md#rebuilding-them-from-public-data-being-checked)).
-Copy these six files from the submission into `web/public/data/`:
+`python scripts/build_oahu.py` rebuilds it from the City's open data, if you
+want to reproduce it without the hand cleaning
+([Rebuilding them from public data](DATA_PROVENANCE.md#rebuilding-them-from-public-data)).
+Copy these three files from the submission into `web/public/data/`:
 
-- `parcels-bill6.json`
-- `parcels-bill7.json`
-- `parcels-standard.json`
-- `parcels-tod.json`
-- `parcels-h201.json`
-- `parcel-shapes.json`
+- `parcels-bill6.json`: Honolulu's parcels, for the Baseline, Parking and
+  Fees scenarios
+- `parcels-tod.json`: the TOD scenario's districts, merged onto bill6
+- `parcel-shapes.json`: the lot outlines drawn when you zoom in
+
+These are the only Oʻahu files the dashboard reads
+(`web/src/lib/load-parcels.ts`). The submission may also include
+`parcels-bill7.json`, `parcels-standard.json` and `parcels-h201.json`, from
+when each pathway had its own map; they aren't needed.
 
 Without them the Maui, Hawaiʻi and Kauaʻi views still work; Honolulu shows
 no parcels.
@@ -184,6 +187,74 @@ To check it worked, close the tour and read the summary card on the right.
 With the Baseline scenario it should show **2,044** apartment homes in five
 years for Honolulu and **1,133** for Maui (the results in
 [PDEV.md](notes/PDEV.md#results-statewide-parcel-table-2026-12-02)).
+
+## Publishing the live site
+
+The team's live copy is served free by GitHub Pages. You don't need it to
+run the tool; these steps are for whoever maintains the live site.
+
+`npm run build:web` writes the whole dashboard as plain files to `web/out/`,
+which any static host can serve. On GitHub,
+`.github/workflows/deploy-pages.yml` builds and deploys it on every push to
+`main`, or when run by hand from the Actions tab. Git ignores the map data,
+so the workflow downloads it from the repository's `map-data` release
+instead. Nothing is committed.
+
+Once, in the repository's settings:
+
+1. **Settings → Pages → Build and deployment → Source:** choose
+   **GitHub Actions**.
+2. **Releases → Draft a new release:** tag `map-data`, and attach the nine
+   files the dashboard reads, from `web/public/data/` after parts 2 and 3:
+   `parcels-hi-maui.json`, `parcel-shapes-hi-maui.json`,
+   `parcels-hi-hawaii.json`, `parcel-shapes-hi-hawaii.json`,
+   `parcels-hi-kauai.json`, `parcel-shapes-hi-kauai.json`,
+   `parcels-bill6.json`, `parcels-tod.json` and `parcel-shapes.json`.
+
+The workflow stops with an error if any of the nine is missing. To update the
+data, replace the files in the release and run the workflow again.
+
+The site is served at `https://<owner>.github.io/<repository>/`. The workflow
+sets `PAGES_BASE_PATH` to `/<repository>` so the pages and data load from
+there; locally it is empty.
+
+### Trying the Pages build before publishing it
+
+GitHub Pages only serves the files in `web/out/`, so building them the same
+way and serving them on your own computer shows exactly what the live site
+will. With the map data in `web/public/data/` (parts 2 and 3), build with the
+site's folder name, copy the build into a folder of that name and serve it
+(`out/` is ignored by git):
+
+```bash
+PAGES_BASE_PATH=/hawaii-housing-lab npm run build:web
+```
+
+```bash
+mkdir -p out/pages-preview && rm -rf out/pages-preview/hawaii-housing-lab && cp -r web/out out/pages-preview/hawaii-housing-lab
+```
+
+```bash
+python -m http.server 8000 --directory out/pages-preview
+```
+
+Then open <http://localhost:8000/hawaii-housing-lab/>. In PowerShell, set the
+variable with `$env:PAGES_BASE_PATH = "/hawaii-housing-lab"` before the build
+(and `Remove-Item Env:PAGES_BASE_PATH` after); in Git Bash, prefix the build
+with `MSYS_NO_PATHCONV=1` so the path isn't rewritten.
+
+GitHub only offers a workflow's **Run workflow** button once the workflow
+file is on the default branch (`main`), so until it is, the local build above
+is the way to try the site. After that, you can run **Deploy to GitHub Pages**
+by hand from the Actions tab and pick another branch: on any branch but `main`
+it builds the site and stops before deploying, and the run's `github-pages`
+artifact holds the built files.
+
+The map's background is OpenFreeMap's Positron style, drawn from
+OpenStreetMap data by MapLibre GL; it needs no key. To use another provider's
+image tiles instead,
+set `NEXT_PUBLIC_TILE_URL` and `NEXT_PUBLIC_TILE_ATTRIBUTION` when building
+(see [DISCLOSURES.md](DISCLOSURES.md#external-apis-and-hosted-services)).
 
 ## If something goes wrong
 

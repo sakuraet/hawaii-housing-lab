@@ -187,6 +187,19 @@ const UNIT_MIX_FACTOR: FactorConfig = {
   ],
 };
 
+// § 21-3.120-2(c) open-space bonus in B-2, BMX-3 and BMX-4: the model's own
+// choice, or forced on or off. Honolulu only: no other county's zones have it
+const OPEN_SPACE_FACTOR: FactorConfig = {
+  key: "open_space_bonus_mode",
+  label: "Open-Space Bonus",
+  type: "select",
+  options: [
+    { value: "auto", label: "Where it pays" },
+    { value: "on", label: "Always" },
+    { value: "off", label: "Never" },
+  ],
+};
+
 const AMI_FACTORS: FactorConfig[] = [
   {
     key: "affordable_ami",
@@ -426,6 +439,7 @@ const MARKET_AMI_ONLY = AMI_FACTORS.filter(
 
 const STANDARD_FACTORS: FactorConfig[] = [
   ...ZONING_FACTORS,
+  OPEN_SPACE_FACTOR,
   UNIT_MIX_FACTOR,
   ...MARKET_AMI_ONLY,
   ...REVENUE_COST_FACTORS,
@@ -548,6 +562,8 @@ const IPDT_TIER_INFO =
 const GAUGE_LEVER_INFO: Partial<Record<keyof GaugeInputs, string>> = {
   parking_scale:
     "The parking requirement as a share of the stalls per unit above. 100% is the stalls per unit as set; 50% halves them.",
+  open_space_bonus_mode:
+    "B-2, BMX-3 and BMX-4 lots can add FAR by giving up 1 sqft of ground as public open space for every 5 sqft of bonus floor area (ROH 21-3.120-2(c)), up to 3.5 FAR in B-2 and BMX-3 and 7.5 in BMX-4. Where it pays: each project takes the bonus only if it raises the land value. Always / Never: every project takes it, or none does. With Never, Max FAR changes the FAR without the bonus, and the parcel builds that FAR with no plaza. Other zones have no bonus.",
   fee_scale:
     "Every development fee as a share of the Fee Basis: building permit, plan review, sewer, water, park dedication, grading, the school impact fee and the rest. 100% is the full fees; the Developer Fees scenario starts at 50%, the challenge's cut. Construction management is not a fee and doesn't change.",
   fee_source:
@@ -799,7 +815,10 @@ export function ControlPanel({
 
   // selects and boolean toggles share one options row; sliders group by category
   const optionFactors = factors.filter(
-    (f): f is SelectConfig | BoolToggleConfig => "type" in f
+    (f): f is SelectConfig | BoolToggleConfig =>
+      "type" in f &&
+      // the open-space bonus is a Honolulu rule
+      !(f.key === "open_space_bonus_mode" && county !== "hi-honolulu")
   );
   // retail rent and share only apply with retail on, as in the calculator
   const sliderFactors = factors.filter(

@@ -470,7 +470,7 @@ open-space bonus); that comes from the TOD pathway, not the transit data.
 The neighbor-island totals equal the map's. Honolulu's differ from the map's
 (+804,931 units on its files): the statewide table takes lot sizes from the
 public parcel layer, which differ by more than 1% on 861 of the district
-parcels, and 4 district parcels are not in it; the map uses UHERO's Oʻahu
+parcels, and 4 district parcels are not in it; the map uses the cleaned Oʻahu
 files.
 
 **Two density options outside Honolulu** (`TodDensity` in
@@ -670,11 +670,16 @@ Seven weeks to December 16, 2026.
 6. The Oʻahu policy variants beside the benchmarks, as time allows.
 7. Tool UI in `web/`, docs, deck and video on the results.
 
-## Decisions to make
+## Decisions
 
-- Housing outcome: units permitted within five years (recommended) or
-  completions.
-- Fee scenario: report both versions (recommended), or only the benchmark.
-- Market parking ratios by county, and their range.
-- What to use for current property value in the margin while assessed values
-  are blank. Today it would be the default land cost, which is Oʻahu's.
+- **Housing outcome:** homes permitted within five years, the outcome the
+  curve is fitted on. The tool's card shows the share of them finished
+  within the five years (× 0.728); see
+  [MODEL_AND_ASSUMPTIONS.md](../MODEL_AND_ASSUMPTIONS.md#purpose-and-scope).
+- **Fee scenario:** both versions, each county's own fees and the $50,000
+  benchmark, chosen with the tool's Fee Basis lever.
+- **Parking:** one ratio, 0.9 stalls per unit, in every county, in place of
+  market ratios by county ([§ 2](#2-parking-requirement-reduction)).
+- **Current property value:** each lot's 2026 assessed land and building
+  value where published (Honolulu, Maui, Hawaiʻi County); the county's land
+  cost on Kauaʻi, which publishes none ([PDEV.md](PDEV.md)).

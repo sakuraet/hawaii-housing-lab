@@ -321,12 +321,16 @@ export function GuidedTour({
   const view = turned ? { ...step, ...step.then } : step;
   const layout = useLayout(view?.target, open);
 
+  // A step stays counted once it has been, even if its target goes away
+  // (Reset hides the lock legend), so the count never shrinks mid-tour and
+  // two steps never share a number. `fresh` starts the count over.
   const goTo = useCallback(
-    (i: number) => {
-      const available = steps.flatMap((s, j) =>
-        j === i || isCounted(s) ? [j] : []
+    (i: number, fresh = false) => {
+      setShown((prev) =>
+        steps.flatMap((s, j) =>
+          j === i || isCounted(s) || (!fresh && prev.includes(j)) ? [j] : []
+        )
       );
-      setShown(available);
       setIndex(i);
       setTaskDone(false);
     },
@@ -346,7 +350,7 @@ export function GuidedTour({
 
   const start = useCallback(() => {
     onStart?.();
-    goTo(0);
+    goTo(0, true);
     setOpen(true);
   }, [onStart, goTo]);
 
