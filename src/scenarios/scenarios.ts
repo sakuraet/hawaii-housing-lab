@@ -5,8 +5,7 @@
 //
 // In Honolulu the baseline is the Standard pathway (bill6, which is current
 // zoning there) and TOD is Honolulu's own TOD pathway (PD-T / IPD-T). Every
-// other county runs its current zoning. Bill 7, 201H and the pre-Ord. 26-7
-// rules stay in the engine but are not scenarios.
+// other county runs its current zoning.
 
 import type { ProgramId, SliderInputs } from "../calculations";
 import type { TodTier } from "../parcels";

@@ -166,9 +166,7 @@ Copy these three files from the submission into `web/public/data/`:
 - `parcel-shapes.json`: the lot outlines drawn when you zoom in
 
 These are the only Oʻahu files the dashboard reads
-(`web/src/lib/load-parcels.ts`). The submission may also include
-`parcels-bill7.json`, `parcels-standard.json` and `parcels-h201.json`, from
-when each pathway had its own map; they aren't needed.
+(`web/src/lib/load-parcels.ts`).
 
 Without them the Maui, Hawaiʻi and Kauaʻi views still work; Honolulu shows
 no parcels.

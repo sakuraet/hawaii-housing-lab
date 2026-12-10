@@ -4,20 +4,17 @@
 // value against that code.
 //
 // FAR and lot coverage are given per pathway:
-//   standard  the rules before Ord. 26-7 (calcFAR, lotCoverage with lot size)
 //   bill6     current zoning, Ord. 26-7 (calcFarBill6, lotCoverageBill6)
-//   h201      201H runs on current zoning, so the same as bill6
 //   tod       the TOD base: Table 21-3.3 districts take the Ord. 26-7 FAR,
-//             the rest the standard FAR (baseFar); coverage without the
-//             lot-size tiers (lotCoverage with no lot size)
-// Bill 7 sets its own FAR (4.0) and coverage (80%) whatever the zone, so it
-// is not listed here. The resort and industrial districts have no coverage
+//             the rest the lot-scaled FAR of Tables 21-3.3 to 21-3.5 (baseFar);
+//             coverage without lot-size tiers (lotCoverage)
+// The resort and industrial districts have no coverage
 // rule in the model; they get the engine's fallback (60%, see core/zoning).
 
 import type { ZoneRules } from "../../../core/locality";
 import { flat, type Schedule } from "../../../core/schedule";
 
-// ── FAR before Ord. 26-7, scaled by lot size ────────────────────────────
+// ── lot-scaled FAR (the TOD base outside the Ord. 26-7 districts) ──────
 
 const T21_3_3 = "ROH Table 21-3.3";
 const T21_3_4 = "ROH Table 21-3.4";
@@ -28,25 +25,6 @@ const FAR_LOW_DENSITY: Schedule = {
     { upTo: 10000, inclusive: false, base: 0.3, rate: 0.00003 },
     { upTo: 40000, inclusive: true, base: 0.5, rate: 0.00001 },
     { upTo: null, inclusive: true, base: 0.9 },
-  ],
-  source: T21_3_3,
-};
-
-const FAR_A2: Schedule = {
-  bands: [
-    { upTo: 10000, inclusive: false, base: 0.4, rate: 0.00009 },
-    { upTo: 40000, inclusive: true, base: 1.1, rate: 0.00002 },
-    { upTo: null, inclusive: true, base: 1.9 },
-  ],
-  source: T21_3_3,
-};
-
-const FAR_A3: Schedule = {
-  bands: [
-    { upTo: 10000, inclusive: false, base: 0.6, rate: 0.00014 },
-    { upTo: 20000, inclusive: true, base: 1.6, rate: 0.00004 },
-    { upTo: 40000, inclusive: true, base: 2.0, rate: 0.00002 },
-    { upTo: null, inclusive: true, base: 2.8 },
   ],
   source: T21_3_3,
 };
@@ -77,15 +55,6 @@ const FAR_ORD_HIGH = flat(4.0, ORD_26_7);
 
 // ── lot coverage ────────────────────────────────────────────────────────
 
-// apartment districts before Ord. 26-7: tiered by lot size
-const COVERAGE_APT_TIERED: Schedule = {
-  bands: [
-    { upTo: 7500, inclusive: false, base: 0.6 },
-    { upTo: 20000, inclusive: true, base: 0.5 },
-    { upTo: null, inclusive: true, base: 0.4 },
-  ],
-  source: T21_3_3,
-};
 // Ord. 26-7: a flat 60% in the apartment districts
 const COVERAGE_ORD = flat(0.6, ORD_26_7);
 
@@ -105,17 +74,14 @@ const WAIKIKI_OPEN_SPACE: Schedule = {
 
 // an apartment district (Table 21-3.3)
 function apartment(
-  far_standard: Schedule,
   far_ord: Schedule,
   tod_coverage: number,
   extra: Partial<ZoneRules> = {}
 ): ZoneRules {
   return {
-    far: { standard: far_standard, bill6: far_ord, h201: far_ord, tod: far_ord },
+    far: { bill6: far_ord, tod: far_ord },
     lot_coverage: {
-      standard: COVERAGE_APT_TIERED,
       bill6: COVERAGE_ORD,
-      h201: COVERAGE_ORD,
       tod: flat(tod_coverage, T21_3_3),
     },
     commercial_coverage: 0,
@@ -135,8 +101,8 @@ function sameEverywhere(
 ): ZoneRules {
   const cov = flat(coverage, coverage_source);
   return {
-    far: { standard: far, bill6: far, h201: far, tod: far },
-    lot_coverage: { standard: cov, bill6: cov, h201: cov, tod: cov },
+    far: { bill6: far, tod: far },
+    lot_coverage: { bill6: cov, tod: cov },
     commercial_coverage: 0,
     bicycle_required: true,
     residential_permitted: true,
@@ -144,14 +110,14 @@ function sameEverywhere(
   };
 }
 
-// a district with no FAR under Ord. 26-7 (resort, industrial): Standard and
-// the TOD base only; no coverage rule, so the engine's fallback applies
+// a district with no FAR under Ord. 26-7 (resort, industrial): the TOD base
+// only; no coverage rule, so the engine's fallback applies
 function noOrdFar(
   far: Schedule,
   extra: Partial<ZoneRules> & { source: string }
 ): ZoneRules {
   return {
-    far: { standard: far, tod: far },
+    far: { tod: far },
     lot_coverage: {},
     commercial_coverage: 0,
     bicycle_required: true,
@@ -171,38 +137,34 @@ const INDUSTRIAL = {
 
 export const zones: Record<string, ZoneRules> = {
   // apartment and apartment mixed use (Table 21-3.3)
-  "A-1": apartment(FAR_LOW_DENSITY, FAR_ORD_LOW, 0.6),
-  "AMX-1": apartment(FAR_LOW_DENSITY, FAR_ORD_LOW, 0.6, {
+  "A-1": apartment(FAR_ORD_LOW, 0.6),
+  "AMX-1": apartment(FAR_ORD_LOW, 0.6, {
     commercial_coverage: 0.3,
   }),
-  "A-2": apartment(FAR_A2, FAR_ORD_MID, 0.5, {
+  "A-2": apartment(FAR_ORD_MID, 0.5, {
     step_back: STEPBACK_40,
   }),
-  "AMX-2": apartment(FAR_A2, FAR_ORD_MID, 0.5, {
+  "AMX-2": apartment(FAR_ORD_MID, 0.5, {
     commercial_coverage: 0.4,
     step_back: STEPBACK_40,
   }),
-  "A-3": apartment(FAR_A3, FAR_ORD_HIGH, 0.4, {
+  "A-3": apartment(FAR_ORD_HIGH, 0.4, {
     step_back: STEPBACK_40,
   }),
-  "AMX-3": apartment(FAR_A3, FAR_ORD_HIGH, 0.4, {
+  "AMX-3": apartment(FAR_ORD_HIGH, 0.4, {
     commercial_coverage: 0.6,
     step_back: STEPBACK_40,
   }),
 
-  // residential: lot-scaled FAR before and in the TOD base; Ord. 26-7 FAR 2.0.
+  // residential: lot-scaled FAR in the TOD base; Ord. 26-7 FAR 2.0.
   // Table 21-5.1 doesn't permit multi-unit dwellings here, so parcel runs skip it
   "R-5": {
     far: {
-      standard: FAR_LOW_DENSITY,
       bill6: FAR_ORD_LOW,
-      h201: FAR_ORD_LOW,
       tod: FAR_LOW_DENSITY,
     },
     lot_coverage: {
-      standard: flat(0.6, T21_3_3),
       bill6: flat(0.6, T21_3_3),
-      h201: flat(0.6, T21_3_3),
       tod: flat(0.6, T21_3_3),
     },
     commercial_coverage: 0,
@@ -253,15 +215,11 @@ export const zones: Record<string, ZoneRules> = {
   Apart: {
     name: "Apartment Precinct",
     far: {
-      standard: FAR_WAIKIKI,
       bill6: FAR_ORD_HIGH,
-      h201: FAR_ORD_HIGH,
       tod: FAR_WAIKIKI,
     },
     lot_coverage: {
-      standard: flat(1.0, "ROH 21-9.80"),
       bill6: flat(1.0, "ROH 21-9.80"),
-      h201: flat(1.0, "ROH 21-9.80"),
       tod: flat(1.0, "ROH 21-9.80"),
     },
     commercial_coverage: 0,
@@ -274,15 +232,11 @@ export const zones: Record<string, ZoneRules> = {
   ApartMix: {
     name: "Apartment Mixed Use Subprecinct",
     far: {
-      standard: FAR_WAIKIKI,
       bill6: FAR_ORD_HIGH,
-      h201: FAR_ORD_HIGH,
       tod: FAR_WAIKIKI,
     },
     lot_coverage: {
-      standard: flat(1.0, "ROH 21-9.80"),
       bill6: flat(1.0, "ROH 21-9.80"),
-      h201: flat(1.0, "ROH 21-9.80"),
       tod: flat(1.0, "ROH 21-9.80"),
     },
     commercial_coverage: 0.6,

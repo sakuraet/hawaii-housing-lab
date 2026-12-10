@@ -1,6 +1,6 @@
 # County of Kauaʻi config: notes, reasoning and sources
 
-`src/localities/hi/kauai/` is the County of Kauaʻi's `Locality`: zoning in `zones.ts`; parking, loading, fees, water, tax and income limits in `rules.ts`; estimates in `assumptions.ts`. It follows the pattern in [ADDING_A_COUNTY.md](ADDING_A_COUNTY.md).
+`src/localities/hi/kauai/` is the County of Kauaʻi's `Locality`: zoning in `zones.ts`; parking, loading, fees, water, tax and income limits in `rules.ts`; estimates in `assumptions.ts`.
 
 - **Id:** `hi-kauai`.
 - **Pathways:** current zoning only (`pathways: ["current"]`).
@@ -315,7 +315,7 @@ Three optional fields, so Honolulu, Maui and Hawaiʻi County are unchanged:
 | `YardRules.side_rear_height_fraction`: side and rear yards are at least this share of the building's height | `core/locality.ts`, `calc-bill6.ts` | Kauaʻi's 5 ft or half the wall height (8-4.3(b)) |
 | `CurrentZoningRules.max_stories`: the most stories, on top of the parcel's height in feet | `core/locality.ts`, `core/zoning.ts`, `calc-bill6.ts` | Kauaʻi caps stories as well as height: 4 in the residential districts (8-4.5(b)(2)) and 2 in CN, whose 35 ft would otherwise allow 3 floors at 10 ft (8-6.3(f)(2)). Without the cap, a lower floor height lever would add stories |
 
-`checkLocality` checks that the first two are shares (0 to 1) and that `max_stories` is a whole number of 1 or more. The `max_stories` lever (`SliderInputs.max_stories`) overrides the zone's cap. The TOD benchmark sets it to Infinity, since the benchmark's height (the baseline × 1.5, at least 65 ft) replaces the zone's height limits. The template and [ADDING_A_COUNTY.md](ADDING_A_COUNTY.md) describe all three.
+`checkLocality` checks that the first two are shares (0 to 1) and that `max_stories` is a whole number of 1 or more. The `max_stories` lever (`SliderInputs.max_stories`) overrides the zone's cap. The TOD benchmark sets it to Infinity, since the benchmark's height (the baseline × 1.5, at least 65 ft) replaces the zone's height limits.
 
 ## Tests
 

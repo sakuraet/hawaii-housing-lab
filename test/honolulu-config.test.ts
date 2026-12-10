@@ -12,7 +12,6 @@ import {
   baseFar,
   bicycleRequired,
   buildingPermitFee,
-  calcFAR,
   calcFarBill6,
   commercialFracByZone,
   DEFAULT_CAP_RATE,
@@ -100,7 +99,6 @@ describe("Honolulu config: coverage of zones", () => {
   });
 
   it("an unlisted zone has no FAR in the code either", () => {
-    expect(calcFAR("XYZ", 20000)).toBe(0);
     expect(calcFarBill6("XYZ")).toBe(0);
   });
 });
@@ -111,19 +109,15 @@ describe("Honolulu config: zoning matches the code", () => {
 
   it.each(ZONES)("%s: FAR in every pathway", (z) => {
     for (const lot of LOTS) {
-      expect(at(far(z, "standard"), lot), `standard ${lot}`).toBe(calcFAR(z, lot));
       expect(at(far(z, "bill6"), lot), `bill6 ${lot}`).toBe(calcFarBill6(z));
-      expect(at(far(z, "h201"), lot), `h201 ${lot}`).toBe(calcFarBill6(z));
       expect(at(far(z, "tod"), lot), `tod ${lot}`).toBe(baseFar(z, lot));
     }
   });
 
   it.each(ZONES)("%s: lot coverage in every pathway", (z) => {
     for (const lot of LOTS) {
-      expect(covAt(cov(z, "standard"), lot), `standard ${lot}`).toBe(lotCoverage(z, lot));
       expect(covAt(cov(z, "tod"), lot), `tod ${lot}`).toBe(lotCoverage(z));
       expect(covAt(cov(z, "bill6"), lot), `bill6 ${lot}`).toBe(lotCoverageBill6(z));
-      expect(covAt(cov(z, "h201"), lot), `h201 ${lot}`).toBe(lotCoverageBill6(z));
     }
   });
 
@@ -295,8 +289,6 @@ describe("Honolulu config: water, tax and income limits match the code", () => {
 describe("Honolulu config: state rules and market assumptions match the code", () => {
   it("state rules", () => {
     expect(honolulu.state.affordable_rent_income_share).toBe(AFFORDABLE_RENT_INCOME_SHARE);
-    // H201_MIN_AFD_FRAC in calc-h201.ts is not exported
-    expect(honolulu.state.h201_min_affordable_frac).toBe(0.5);
   });
 
   it("market assumptions", () => {

@@ -7,15 +7,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  BILL7_FAR,
   conveyanceTax,
   sellingCosts,
-  BILL7_MAX_HEIGHT,
   DEFAULT_INPUTS,
   DEFAULT_TARGET_RETURN,
-  GRANT,
   baseFar,
-  calcFAR,
   calcFarPdt,
   calcFarTod,
   IMX1_PDT_MAX_UNITS,
@@ -86,9 +82,6 @@ import * as feasim from "../src";
 import {
   calcParkArea,
   calcSoftCosts,
-  mixPostGrant,
-  postGrantPerUnit,
-  PREVAILING_WAGE,
   exitCapRate,
   HOLD,
   holdEgi,
@@ -97,8 +90,6 @@ import {
   UNIT_SIZE,
 } from "../src/calculations/calc-shared";
 import { calcbill6Single } from "../src/calculations/calc-bill6";
-import { calcH201Single } from "../src/calculations/calc-h201";
-import { calcStandardSingle } from "../src/calculations/calc-standard";
 import { calcTodSingle } from "../src/calculations/calc-tod";
 
 // These tests and their snapshots are the original package's, which priced
@@ -111,7 +102,7 @@ const calcParcel = (...[program, parcel, levers = {}, opts]: Parameters<typeof c
 const parcelInputs = (...[program, parcel, levers = {}, opts]: Parameters<typeof parcelInputsAt>) =>
   parcelInputsAt(program, parcel, { ...FEASIM_LAND, ...levers }, opts);
 
-const PROGRAMS: ProgramId[] = ["bill6", "bill7", "standard", "tod", "h201"];
+const PROGRAMS: ProgramId[] = ["bill6", "tod"];
 
 // Sample of analytic's parcel data: every zone, with the smallest, median and largest lot and the tallest height in each
 const PARCELS: Parcel[] = [
@@ -154,12 +145,9 @@ const PARCELS: Parcel[] = [
 ];
 
 // One change each from the model's defaults:
-// ie. grant timing, the Bill 7 tax exemption (affordable rent above or below 80% AMI), 
-// park dedication, retail, impact-fee basis, financing and the building envelope
+// affordable rent, park dedication, retail, impact-fee basis, financing and the building envelope
 const SCENARIOS: Record<string, Partial<SliderInputs>> = {
   defaults: {},
-  "no grant": { grant_type: "none" },
-  "pre-construction grant": { grant_type: "pre_construct", grant_amount: 50000 },
   "affordable rent 100% AMI": { affordable_ami: "ami_100" },
   "park in-lieu fee": { park: "in_lieu" },
   "park exempt": { park: "exempt" },
@@ -278,9 +266,8 @@ describe("DSCR-sized loans", () => {
     for (const program of PROGRAMS) {
       for (const { name, inputs } of casesFor(program)) {
         const r = calcSingle(inputs);
-        // the minimum DSCR the loan was sized to: Bill 7 defaults to 1.15, the
-        // other pathways to 1.2
-        const minDscr = inputs.min_dscr ?? (program === "bill7" ? 1.15 : 1.2);
+        // the minimum DSCR the loan was sized to (1.2 by default)
+        const minDscr = inputs.min_dscr ?? 1.2;
         if (r.dev_dscr !== minDscr) continue;
         sized++;
         expect(r.dev_is_bankable, `${program}: ${name}`).toBe(true);
@@ -291,105 +278,21 @@ describe("DSCR-sized loans", () => {
 });
 
 describe("policy behaviour", () => {
-  const bill7: SliderInputs = { program: "bill7", lot_sqft: 20000, height_limit: 60 };
-
-  it("Bill 7 waives park dedication unless the in-lieu fee is chosen", () => {
-    const exempt = calcSingle({ ...bill7, park: "exempt" });
-    const inLieu = calcSingle({ ...bill7, park: "in_lieu" });
-    expect(calcSingle(bill7).soft_cost).toBe(exempt.soft_cost);
-    expect(inLieu.soft_cost).toBeGreaterThan(exempt.soft_cost);
-  });
-
-  it("Bill 7's property tax exemption needs affordable rent at 80% AMI or less", () => {
-    const at80 = calcSingle({ ...bill7, affordable_ami: "ami_80" });
-    const at100 = calcSingle({ ...bill7, affordable_ami: "ami_100" });
-    expect(at100.property_tax).toBeGreaterThan(at80.property_tax);
-  });
-
-  it("Bill 7's post-construction grant pays $40/sqft below 300 sqft and $12,000 at or above", () => {
-    expect(postGrantPerUnit(250)).toBe(10000);
-    expect(postGrantPerUnit(299)).toBe(11960);
-    expect(postGrantPerUnit(300)).toBe(12000);
-    expect(postGrantPerUnit(700)).toBe(12000);
-    // the built-in studio is exactly 300 sqft, so every preset mix gets the flat amount
-    expect(UNIT_SIZE.studio).toBe(300);
-    expect(mixPostGrant("studio_100")).toBe(GRANT.post_construct);
-    expect(mixPostGrant("third_each")).toBeCloseTo(GRANT.post_construct);
-  });
-
-  it("Bill 7 pays the post-construction grant when construction ends", () => {
-    const post = calcSingle({ ...bill7, grant_type: "post_construct" });
-    const none = calcSingle({ ...bill7, grant_type: "none" });
-    const end = post.permitting_months + post.const_months;
-    expect(post.rlv - none.rlv)
-      .toBeCloseTo(post.dev_post_grant / (1 + DEFAULT_TARGET_RETURN) ** (end / 12), -1);
-  });
-
-  describe("Bill 7 pre-construction subsidy", () => {
-    const pre: SliderInputs = { ...bill7, grant_type: "pre_construct" };
-    const noPremium = calcSingle({ ...pre, prevailing_wage_premium: 0 });
-
-    it("charges the prevailing wage premium on labor, and only for pre-construction", () => {
-      const r = calcSingle(pre);
-      const labor = PREVAILING_WAGE.onsite_labor_share * noPremium.hard_cost;
-      expect(r.pw_premium_cost).toBeCloseTo(labor * PREVAILING_WAGE.labor_premium);
-      expect(r.subsidy_labor_cap).toBeCloseTo(labor * (1 + PREVAILING_WAGE.labor_premium));
-      expect(r.hard_cost).toBeCloseTo(noPremium.hard_cost + (r.pw_premium_cost ?? 0));
-      expect(r.soft_cost).toBeGreaterThan(noPremium.soft_cost);
-      expect(noPremium.hard_cost).toBeCloseTo(calcSingle(bill7).hard_cost);
-      expect(calcSingle({ ...bill7, prevailing_wage_premium: 0.2 }).pw_premium_cost).toBe(0);
-    });
-
-    it("pays on every unit unless told to pay on affordable units", () => {
-      const r = calcSingle(pre);
-      expect(r.pre_construction_subsidy).toBe(r.max_units * GRANT.pre_construct);
-      expect(calcSingle({ ...pre, grant_units: "affordable" }).pre_construction_subsidy)
-        .toBe(r.affordable_units * GRANT.pre_construct);
-    });
-
-    it("never pays more than on-site prevailing wages", () => {
-      const capped = calcSingle({ ...pre, onsite_labor_share: 0.02, prevailing_wage_premium: 0.01 });
-      expect(capped.subsidy_cap_binds).toBe(true);
-      expect(capped.pre_construction_subsidy).toBeCloseTo(capped.subsidy_labor_cap ?? 0);
-      expect(calcSingle(pre).subsidy_cap_binds).toBe(false);
-    });
-
-    it("pays the subsidy over the construction months, not at closing", () => {
-      const at = (months: Partial<SliderInputs>) => {
-        const inputs = { ...pre, prevailing_wage_premium: 0, ...months };
-        const withGrant = calcSingle(inputs);
-        const noGrant = calcSingle({ ...inputs, grant_amount: 0 });
-        // subsidy doesn't replace equity
-        expect(withGrant.equity_amount).toBeCloseTo(noGrant.equity_amount);
-        const { permitting_months: p, const_months: c } = withGrant;
-        let pv = 0;
-        for (let m = p + 1; m <= p + c; m++)
-          pv += withGrant.pre_construction_subsidy / c / (1 + DEFAULT_TARGET_RETURN) ** (m / 12);
-        expect(withGrant.rlv - noGrant.rlv).toBeCloseTo(pv, -1);
-      };
-      at({});
-      // payouts follow the construction months
-      at({ permitting_months: 10, const_months: 24 });
-    });
-
-    it("leaves the property tax on the building, not the wages", () => {
-      const at100 = { ...pre, affordable_ami: "ami_100" };
-      expect(calcSingle(at100).property_tax)
-        .toBeCloseTo(calcSingle({ ...at100, prevailing_wage_premium: 0 }).property_tax);
-    });
-  });
+  const bill6: SliderInputs = { program: "bill6", lot_sqft: 20000, height_limit: 60 };
 
   it("a longer amortization supports a larger, DSCR-sized permanent loan", () => {
-    const yrs25 = calcSingle({ ...bill7, amort_years: 25 });
-    const yrs30 = calcSingle({ ...bill7, amort_years: 30 });
+    // at an 8% rate the DSCR, not the cost, sizes the loan
+    const yrs25 = calcSingle({ ...bill6, permanent_rate: 0.08, amort_years: 25 });
+    const yrs30 = calcSingle({ ...bill6, permanent_rate: 0.08, amort_years: 30 });
     expect(yrs30.dev_perm_principal ?? 0).toBeGreaterThan(yrs25.dev_perm_principal ?? 0);
   });
 
   it("charging impact fees on more units raises soft cost", () => {
     const soft = (basis: SliderInputs["waivable_fee_basis"]) =>
-      calcSingle({ ...bill7, waivable_fee_basis: basis }).soft_cost;
+      calcSingle({ ...bill6, waivable_fee_basis: basis }).soft_cost;
     expect(soft("market_units")).toBeGreaterThan(soft("none"));
-    expect(soft("all_units")).toBeGreaterThan(soft("market_units"));
+    // Standard has no affordable units, so the two bases charge the same
+    expect(soft("all_units")).toBeGreaterThanOrEqual(soft("market_units"));
   });
 
   it("a higher FAR never builds less", () => {
@@ -411,27 +314,20 @@ const unknownHeight: Parcel = { lot_sqft: 9000, zone_class: "A-2", height: 0 };
 describe("pathwayEnvelope", () => {
   it("uses each pathway's FAR rule", () => {
     expect(pathwayEnvelope("bill6", low).max_far).toBe(calcFarBill6("A-2"));
-    expect(pathwayEnvelope("bill7", low).max_far).toBe(BILL7_FAR);
-    expect(pathwayEnvelope("standard", low).max_far).toBe(calcFAR("A-2", 20000));
-    expect(pathwayEnvelope("h201", low).max_far).toBe(calcFarBill6("A-2"));
     // no TOD regime on this parcel, so it keeps its base FAR (see "TOD pathway")
     expect(pathwayEnvelope("tod", low).max_far).toBe(baseFar("A-2", 20000));
   });
 
-  it("keeps the zoned height, except Bill 7 caps it at 60 ft", () => {
+  it("keeps the zoned height", () => {
     for (const program of PROGRAMS) {
-      const expected = program === "bill7" ? BILL7_MAX_HEIGHT : 150;
-      expect(pathwayEnvelope(program, tall).height_limit, program).toBe(expected);
+      expect(pathwayEnvelope(program, tall).height_limit, program).toBe(150);
       expect(pathwayEnvelope(program, low).height_limit, program).toBe(40);
     }
   });
 
   it("falls back to the pathway's default height when none is recorded", () => {
-    const defaults = { bill6: 30, bill7: 30, standard: 30, h201: 30 };
-    for (const program of ["bill6", "bill7", "standard", "h201"] as const) {
-      expect(pathwayEnvelope(program, unknownHeight).height_limit, program).toBe(
-        defaults[program]
-      );
+    for (const program of ["bill6", "current"] as const) {
+      expect(pathwayEnvelope(program, unknownHeight).height_limit, program).toBe(30);
     }
   });
 
@@ -465,17 +361,10 @@ describe("parcelInputs", () => {
   });
 
   it("lets levers override defaults and the envelope", () => {
-    const inputs = parcelInputs("standard", low, { land_cost: 300, height_limit: 90, max_far: 2.5 });
+    const inputs = parcelInputs("bill6", low, { land_cost: 300, height_limit: 90, max_far: 2.5 });
     expect(inputs.land_cost).toBe(300);
     expect(inputs.height_limit).toBe(90);
     expect(inputs.max_far).toBe(2.5);
-  });
-
-  it("holds Bill 7 to 60 ft unless a lever asks for more", () => {
-    expect(parcelInputs("bill7", tall).height_limit).toBe(60);
-    expect(parcelInputs("bill7", tall, { height_limit: 30 }).height_limit).toBe(30);
-    expect(parcelInputs("bill7", tall, { height_limit: 75 }).height_limit).toBe(75);
-    expect(parcelInputs("bill7", low, { height_limit: 75 }).height_limit).toBe(75);
   });
 
   it("treats levers set to undefined as not set", () => {
@@ -487,14 +376,14 @@ describe("parcelInputs", () => {
   });
 
   it("leaves the cap rate to the parcel's zone unless one is given", () => {
-    expect(parcelInputs("standard", low).cap_rate).toBeUndefined();
-    expect(parcelInputs("standard", low, { cap_rate: 0.06 }).cap_rate).toBe(0.06);
+    expect(parcelInputs("bill6", low).cap_rate).toBeUndefined();
+    expect(parcelInputs("bill6", low, { cap_rate: 0.06 }).cap_rate).toBe(0.06);
   });
 
   it("does not modify the parcel, the levers or the defaults", () => {
     const before = JSON.stringify(DEFAULT_INPUTS);
     expect(() =>
-      parcelInputs("bill7", Object.freeze({ ...tall }), Object.freeze({ height_limit: 75 }))
+      parcelInputs("bill6", Object.freeze({ ...tall }), Object.freeze({ height_limit: 75 }))
     ).not.toThrow();
     expect(JSON.stringify(DEFAULT_INPUTS)).toBe(before);
   });
@@ -512,34 +401,6 @@ describe("calcParcel", () => {
 
   it("keeps the model's own id when the parcel has no TMK", () => {
     expect(calcParcel("bill6", low).tmk).toBe(calcSingle(parcelInputs("bill6", low)).tmk);
-  });
-
-  it("gives each Bill 7 grant type its own default amount", () => {
-    // pre pays on every unit, post on affordable units
-    const pre = calcParcel("bill7", tall, { grant_type: "pre_construct" });
-    const post = calcParcel("bill7", tall, { grant_type: "post_construct" });
-    expect(pre.pre_construction_subsidy / pre.max_units).toBe(GRANT.pre_construct);
-    expect(post.dev_post_grant / post.affordable_units).toBe(GRANT.post_construct);
-    expect(calcParcel("bill7", tall, { grant_type: "pre_construct", grant_amount: 60000 }).pre_construction_subsidy)
-      .toBe(pre.max_units * 60000);
-  });
-
-  it("builds only the floor area Bill 7's unit cap needs", () => {
-    const site = { lot_sqft: 5000, zone_class: "A-1", max_far: 4, setback: 10 };
-    const r = calcSingle({ ...DEFAULT_INPUTS.bill7, ...site, height_limit: 140 });
-    expect(r.max_units).toBe(25); // 5,000 x 4.0 / 800
-    expect(r.buildable_sqft).toBeCloseTo(12500, 3); // 25 x 400 / 0.8
-    expect(r.built_floors).toBe(8); // ground, 1 podium, 6 of housing
-    // a taller limit adds nothing once the cap is met
-    expect({ ...calcSingle({ ...DEFAULT_INPUTS.bill7, ...site, height_limit: 450 }), height_limit: 80 }).toEqual(
-      calcSingle({ ...DEFAULT_INPUTS.bill7, ...site, height_limit: 80 })
-    );
-  });
-
-  it("builds to the Bill 7 cap unless a lever asks for more", () => {
-    expect(calcParcel("bill7", tall).height_limit).toBe(60);
-    expect(calcParcel("bill7", tall, { height_limit: 75 }).height_limit).toBe(75);
-    expect(calcParcel("bill7", tall, { height_limit: 30 }).height_limit).toBe(30);
   });
 });
 
@@ -559,15 +420,14 @@ describe("open-space bonus", () => {
     expect(lotAfterOpenSpace(20000)).toBe(20000);
   });
 
-  it("applies in Standard, Before Ord. 26-7 and 201H, not Bill 7", () => {
-    for (const program of ["bill6", "standard", "h201"] as const) {
+  it("applies under current zoning", () => {
+    for (const program of ["bill6", "current"] as const) {
       const envelope = pathwayEnvelope(program, bmx4);
       expect(envelope, program).toMatchObject({ max_far: 7.5, open_space_bonus: 3.5 });
       expect(parcelInputs(program, bmx4).open_space_bonus, program).toBe(3.5);
       // the plaza stays set aside when the FAR lever is overridden
       expect(parcelInputs(program, bmx4, { max_far: 5 }).open_space_bonus, program).toBe(3.5);
     }
-    expect(pathwayEnvelope("bill7", bmx4).open_space_bonus).toBeUndefined();
   });
 
   it("never applies under PD-T", () => {
@@ -844,11 +704,11 @@ describe("TOD rules", () => {
     for (const zone of ["A-2", "AMX-3", "I-2", "Resort"]) expect(openSpaceBonus(zone)).toBe(0);
   });
 
-  it("uses the apartment table for A/AMX districts and calcFAR for the rest", () => {
+  it("uses the apartment table for A/AMX districts and the zone's own FAR for the rest", () => {
     for (const zone of ["A-1", "A-2", "A-3", "AMX-1", "AMX-2", "AMX-3"]) {
       expect(baseFar(zone, 30000)).toBe(calcFarBill6(zone));
     }
-    for (const zone of ["B-2", "BMX-3", "I-2"]) expect(baseFar(zone, 30000)).toBe(calcFAR(zone, 30000));
+    for (const zone of ["B-2", "BMX-3", "I-2"]) expect(baseFar(zone, 30000)).toBe(2.5);
   });
 
   it("doubles FAR after the bonus in business districts and before it elsewhere, capped at 7.5", () => {
@@ -1061,22 +921,14 @@ describe("BWS water charges", () => {
   });
 
   it("follows the Impact Fees toggle", () => {
-    const site: SliderInputs = { program: "h201", zone_class: "A-2", lot_sqft: 40000, height_limit: 60 };
+    const site: SliderInputs = { program: "bill6", zone_class: "A-2", lot_sqft: 40000, height_limit: 60 };
     const exempt = calcSingle({ ...site, waivable_fee_basis: "none" });
     const market = calcSingle({ ...site, waivable_fee_basis: "market_units" });
     const all = calcSingle({ ...site, waivable_fee_basis: "all_units" });
-    expect(exempt.affordable_units).toBeGreaterThan(0);
     expect(market.soft_cost).toBeGreaterThan(exempt.soft_cost);
-    expect(all.soft_cost).toBeGreaterThan(market.soft_cost);
+    expect(all.soft_cost).toBeGreaterThanOrEqual(market.soft_cost);
     // the envelope never moves with the toggle
     expect(all.max_units).toBe(exempt.max_units);
-  });
-
-  it("charges Bill 7 only when the toggle is set to all units", () => {
-    const site: SliderInputs = { program: "bill7", zone_class: "A-2", lot_sqft: 10000, height_limit: 40 };
-    const byDefault = calcSingle(site);
-    expect(calcSingle({ ...site, waivable_fee_basis: "none" })).toEqual(byDefault);
-    expect(calcSingle({ ...site, waivable_fee_basis: "all_units" }).soft_cost).toBeGreaterThan(byDefault.soft_cost);
   });
 
   it("caps the affordable waiver at 500 units per project", () => {
@@ -1108,9 +960,6 @@ describe("parking", () => {
 
   it("defaults to a flat ratio by pathway", () => {
     expect(DEFAULT_INPUTS.bill6.parking_ratio).toBe(0.95);
-    expect(DEFAULT_INPUTS.standard.parking_ratio).toBe(0.95);
-    expect(DEFAULT_INPUTS.h201.parking_ratio).toBe(0.9);
-    expect(DEFAULT_INPUTS.bill7.parking_ratio).toBe(0.35);
     expect(DEFAULT_INPUTS.tod.parking_ratio).toBe(0.9);
   });
 
@@ -1119,11 +968,11 @@ describe("parking", () => {
       expect(DEFAULT_INPUTS[program].unit_type, program).toBe("studio50_1br50");
   });
 
-  it("falls back to the same unit mix, and Bill 7 and TOD to the same ratio, when calcSingle gets neither", () => {
+  it("falls back to the same unit mix, and TOD to the same ratio, when calcSingle gets neither", () => {
     const site = { lot_sqft: 20000, zone_class: "BMX-3", height_limit: 60, max_far: 3 };
     for (const program of PROGRAMS) {
       const inputs = { ...DEFAULT_INPUTS[program], ...site };
-      const withParking = program === "bill7" || program === "tod";
+      const withParking = program === "tod";
       const { unit_type, ...noMix } = inputs;
       expect(calcSingle(noMix).max_units, program).toBe(calcSingle(inputs).max_units);
       if (withParking) {
@@ -1222,7 +1071,7 @@ describe("Article 6 parking minimums", () => {
   });
 
   it("builds a set ratio as given, so the exemption never adds stalls per unit", () => {
-    for (const program of ["bill6", "standard", "h201"] as const)
+    for (const program of ["bill6"] as const)
       for (const zone_class of ["B-1", "B-2", "BMX-3", "AMX-2"])
         for (const include_retail of [false, true]) {
           const lot: Parcel = { lot_sqft: 25000, zone_class, height: 60 };
@@ -1239,7 +1088,7 @@ describe("Article 6 parking minimums", () => {
 
   it("requires no stalls on a parcel exempt under § 21-6.20(a)", () => {
     const parcel: Parcel = { lot_sqft: 20000, zone_class: "BMX-3", height: 150 };
-    for (const program of ["bill6", "standard", "h201"] as const) {
+    for (const program of ["bill6"] as const) {
       const levers = { include_retail: true, parking_ratio: 0 };
       const exempt = calcParcel(program, { ...parcel, parking_exempt: true }, levers);
       expect(exempt.parking_stalls, program).toBe(0);
@@ -1268,13 +1117,12 @@ describe("bicycle parking", () => {
     expect(calcBicycleParkingCost(5, 21)).toBe(5 * 225 + 21 * 1250);
   });
 
-  it("applies outside Bill 7 and the industrial districts", () => {
+  it("applies outside the industrial districts", () => {
     expect(bicycleRequired("BMX-3")).toBe(true);
     for (const zone of ["I-1", "I-2", "I-3", "IMX-1"]) expect(bicycleRequired(zone)).toBe(false);
     const inputs: Omit<SliderInputs, "program"> = { zone_class: "BMX-3", lot_sqft: 20000, height_limit: 60 };
-    for (const program of ["bill6", "standard", "h201", "tod"] as const)
+    for (const program of ["bill6", "tod"] as const)
       expect(calcSingle({ ...inputs, program }).bicycle_spaces, program).toBeGreaterThan(0);
-    expect(calcSingle({ ...inputs, program: "bill7" }).bicycle_spaces ?? 0).toBe(0);
   });
 });
 
@@ -1329,8 +1177,8 @@ describe("height step-backs", () => {
     expect(new Set(low).size).toBe(1);
   });
 
-  it("costs units on a tall height-limited lot, and none in Bill 7", () => {
-    const site: SliderInputs = { program: "standard", zone_class: "BMX-3", lot_sqft: 10000, height_limit: 150, max_far: 12, parking_ratio: 0 };
+  it("costs units on a tall height-limited lot", () => {
+    const site: SliderInputs = { program: "bill6", zone_class: "BMX-3", lot_sqft: 10000, height_limit: 150, max_far: 12, parking_ratio: 0 };
     const stepped = calcSingle(site).max_units;
     const flatOut = calcSingle({ ...site, stepback_trigger_ft: Infinity }).max_units;
     expect(stepped).toBeLessThan(flatOut);
@@ -1344,8 +1192,6 @@ describe("open-space bonus", () => {
   // each pathway's own calculator, which takes the bonus as given
   const RUN = {
     bill6: calcbill6Single,
-    standard: calcStandardSingle,
-    h201: calcH201Single,
     tod: calcTodSingle,
   } as const;
   const site = (zone_class: string, height: number): Parcel => ({
@@ -1415,7 +1261,6 @@ describe("open-space bonus", () => {
 
   it("reports no bonus where none is offered", () => {
     expect(calcParcel("bill6", site("A-2", 60)).open_space_bonus).toBe(0);
-    expect(calcParcel("bill7", site("BMX-4", 60)).open_space_bonus).toBe(0);
   });
 
   describe("open_space_bonus_mode", () => {
@@ -1457,7 +1302,7 @@ describe("open-space bonus", () => {
     it("builds an overridden FAR as given when off", () => {
       // BMX-3 at a proposed 4.0 FAR: no plaza, the full 4.0, not 4.0 - 1.0
       const p: Parcel = { lot_sqft: 20000, zone_class: "BMX-3", height: 350 };
-      for (const program of ["bill6", "standard", "h201"] as const) {
+      for (const program of ["bill6"] as const) {
         const inputs = parcelInputs(program, p, { max_far: 4.0, open_space_bonus_mode: "off" });
         expect(inputs.open_space_bonus, program).toBe(0);
         expect(inputs.max_far, program).toBe(4.0);
@@ -1474,9 +1319,6 @@ describe("open-space bonus", () => {
       for (const mode of ["on", "off"] as const) {
         expect(calcParcel("bill6", site("A-2", 60), { open_space_bonus_mode: mode })).toEqual(
           calcParcel("bill6", site("A-2", 60))
-        );
-        expect(calcParcel("bill7", site("BMX-4", 60), { open_space_bonus_mode: mode })).toEqual(
-          calcParcel("bill7", site("BMX-4", 60))
         );
       }
     });
@@ -1571,7 +1413,7 @@ describe("solveIRR", () => {
 
   it("returns a finite IRR for every pathway at every hold length", () => {
     const parcel = { lot_sqft: 20000, zone_class: "BMX-3", height: 150 };
-    for (const program of ["bill6", "standard", "tod", "h201", "bill7"] as const)
+    for (const program of ["bill6", "tod"] as const)
       for (let hold_years = 1; hold_years <= 30; hold_years++) {
         const irr = calcParcel(program, parcel, { hold_years }).dev_levered_irr!;
         expect(Number.isFinite(irr), `${program} ${hold_years}y`).toBe(true);
@@ -1601,7 +1443,7 @@ describe("exit cap", () => {
   });
 
   it("gives higher IRRs on shorter holds, from the flip down to 30 years", () => {
-    for (const program of ["bill6", "standard", "tod", "h201", "bill7"] as const) {
+    for (const program of ["bill6", "tod"] as const) {
       let last = calcParcel(program, parcel, { hold_years: 0 }).dev_levered_irr!;
       for (let hold_years = 1; hold_years <= 30; hold_years++) {
         const irr = calcParcel(program, parcel, { hold_years }).dev_levered_irr!;
@@ -1629,7 +1471,7 @@ describe("aging drag", () => {
     expect(holdEgi(100, -5, 10)).toBeCloseTo(100 * (1 + g - d) ** 10, 9);
   });
 
-  it("lowers long-hold IRRs, and lowers them least where most units are affordable", () => {
+  it("lowers long-hold IRRs", () => {
     const parcel = { lot_sqft: 20000, zone_class: "BMX-3", height: 60 };
     const cut = (program: ProgramId) => {
       const saved = HOLD.age_rent_drag;
@@ -1640,11 +1482,7 @@ describe("aging drag", () => {
       (HOLD as { age_rent_drag: number }).age_rent_drag = saved;
       return without - withDrag;
     };
-    const bill6 = cut("bill6");
-    const bill7 = cut("bill7");
-    expect(bill6).toBeGreaterThan(0.01);
-    expect(bill7).toBeGreaterThan(0);
-    expect(bill7).toBeLessThan(bill6);
+    expect(cut("bill6")).toBeGreaterThan(0.01);
   });
 
   it("leaves the flip alone", () => {
@@ -1667,8 +1505,7 @@ describe("park dedication toggle", () => {
   const inLieu = (r: ParcelOutput) =>
     200 + calcParkArea(r.max_units - r.affordable_units, r.buildable_sqft) * 130;
 
-  it("charges nothing when exempt, Bill 7's default", () => {
-    expect(fee(calcParcel("bill7", site))).toBe(0);
+  it("charges nothing when exempt", () => {
     for (const program of PROGRAMS)
       expect(fee(calcParcel(program, site, { park: "exempt" })), program).toBe(0);
   });
@@ -1678,10 +1515,6 @@ describe("park dedication toggle", () => {
       const r = calcParcel(program, site, { park: "in_lieu" });
       expect(fee(r), program).toBeCloseTo(inLieu(r), 2);
     }
-    // bill 7 has affordable units, so its fee is below the all-units figure
-    const b7 = calcParcel("bill7", site, { park: "in_lieu" });
-    expect(b7.affordable_units).toBeGreaterThan(0);
-    expect(fee(b7)).toBeLessThan(200 + calcParkArea(b7.max_units, b7.buildable_sqft) * 130);
   });
 });
 
@@ -1699,7 +1532,7 @@ describe("ground-floor retail in business districts", () => {
     expect(commercialFracByZone("A-2")).toBe(0);
   });
 
-  it.each(["bill6", "standard", "h201"] as const)("%s builds retail in B-1 and B-2 when it's on", (program) => {
+  it.each(["bill6"] as const)("%s builds retail in B-1 and B-2 when it's on", (program) => {
     for (const zone of ["B-1", "B-2"]) {
       expect(calcParcel(program, lot(zone), retail).net_commercial_sqft, zone).toBeGreaterThan(0);
 
@@ -1712,7 +1545,7 @@ describe("ground-floor retail in business districts", () => {
 
 describe("B-1 and B-2 nonresidential space (§ 21-5.50-1(c))", () => {
   const ACRE = 43560;
-  const FAR_PROGRAMS = ["bill6", "standard", "h201"] as const;
+  const FAR_PROGRAMS = ["bill6"] as const;
   const LOTS: Parcel[] = ["B-1", "B-2"].flatMap((zone_class) =>
     [5000, 20000, 2 * ACRE, 5 * ACRE, 10 * ACRE].map((lot_sqft) => ({
       zone_class,
@@ -1867,8 +1700,7 @@ describe("B-1 and B-2 nonresidential space (§ 21-5.50-1(c))", () => {
     expect(pathwayEnvelope("tod", { ...ipdt, zone_class: "BMX-3" }, { tier: "with_benefits" }).bmx3_uses).toBeUndefined();
   });
 
-  it("leaves Bill 7 and the other districts alone", () => {
-    expect(calcParcel("bill7", { zone_class: "B-2", lot_sqft: 10000, height: 60 }).net_commercial_sqft).toBe(0);
+  it("leaves the other districts alone", () => {
     for (const zone_class of ["A-2", "BMX-3", "BMX-4"]) {
       const p: Parcel = { zone_class, lot_sqft: 20000, height: 60 };
       expect(calcParcel("bill6", p, { business_housing: "min_floor_area" })).toEqual(calcParcel("bill6", p));
@@ -1880,26 +1712,22 @@ describe("B-1 and B-2 nonresidential space (§ 21-5.50-1(c))", () => {
 describe("pathway default constants", () => {
   // the exported per-pathway constants (which callers such as the calculator
   // use as fallbacks) must match DEFAULT_INPUTS, or two tools disagree
-  // each pathway's constants by name (Bill 7's carry no prefix and no equity)
+  // each pathway's constants by name
   const constants = (prefix: string, fields: string[]) =>
     Object.fromEntries(fields.map((f) => [f, (feasim as Record<string, unknown>)[`${prefix}DEFAULT_${f.toUpperCase()}`]]));
   const FIELDS = ["hold_years", "equity", "land_cost", "permanent_rate"];
   it.each([
     ["bill6", "BILL6_", FIELDS],
-    ["standard", "STD_", FIELDS],
-    ["h201", "H201_", FIELDS],
     ["tod", "TOD_", FIELDS],
-    ["bill7", "", ["hold_years", "land_cost", "permanent_rate"]],
   ] as const)("%s matches DEFAULT_INPUTS", (program, prefix, fields) => {
     const c = constants(prefix, [...fields]);
     for (const v of Object.values(c)) expect(v).toBeTypeOf("number");
     expect(DEFAULT_INPUTS[program]).toMatchObject(c);
   });
 
-  it("holds 8 years everywhere but Bill 7, which holds 10", () => {
-    for (const program of ["bill6", "standard", "h201", "tod"] as const)
+  it("holds 8 years everywhere", () => {
+    for (const program of ["bill6", "tod"] as const)
       expect(DEFAULT_INPUTS[program].hold_years, program).toBe(8);
-    expect(DEFAULT_INPUTS.bill7.hold_years).toBe(10);
   });
 });
 
@@ -1927,7 +1755,7 @@ describe("loading and bicycle parking are sized for the units built", () => {
     { lot_sqft: 20000, zone_class: "A-2", height: 40 },
     { lot_sqft: 60000, zone_class: "BMX-4", height: 150 },
   ])("still meets the code minimums for $zone_class, $lot_sqft sq ft, $height ft", (p) => {
-    for (const program of ["bill6", "standard", "h201"] as const) {
+    for (const program of ["bill6"] as const) {
       const r = calcParcel(program, p);
       expect(r.loading_spaces, program).toBeGreaterThanOrEqual(loadingSpaces(r.max_units, 0, 1));
       const bike = bicycleSpaces(r.max_units, 0, 0);

@@ -4,7 +4,7 @@ Maui is a registered county in the model: parcels with `locality: "hi-maui"` run
 
 - **Where it lives:** `src/localities/hi/maui/` (`zones.ts` zoning, `rules.ts` law and fee schedules, `assumptions.ts` estimates, `index.ts` the `Locality`), tested in `test/maui-config.test.ts`.
 - **Coverage:** the County of Maui is Maui island, Molokaʻi and Lānaʻi. One config covers all three; where rules differ by island or community plan area, the note says how that's handled.
-- **Pathways:** current zoning only (`pathways: ["current"]`). `bill6` is Honolulu's name for its current zoning (Ord. 26-7), and Standard (pre-Bill 6), Bill 7, TOD and Waikīkī are Honolulu ordinances too, so they don't apply. Asking for another pathway throws.
+- **Pathways:** current zoning only (`pathways: ["current"]`). `bill6` is Honolulu's name for its current zoning (Ord. 26-7), and TOD and Waikīkī are Honolulu ordinances too, so they don't apply. Asking for another pathway throws.
 - **Check:** a made-up A-2 lot of 20,000 sqft at 60 ft gives 18,000 sqft of floor area (FAR 0.9), 28 units and 28 stalls (1 per one-bedroom, Ord. 5983), 6 of them workforce housing (MCC 2.96).
 
 ## Contents
@@ -428,7 +428,7 @@ Single-family construction quotes weren't compared, because the engine models mu
 
 ## Engine changes
 
-Seven small changes let the engine read Maui's rules. Since then, Maui's zones moved from Honolulu's `far.bill6` and `lot_coverage.bill6` to the generic `current` rules (see [ADDING_A_COUNTY.md](ADDING_A_COUNTY.md)), so the lot-size lookup in the third row now happens in `currentLimits`. Each is optional or a default that leaves Honolulu's results the same, and the v0.2.1 snapshots still match.
+Seven small changes let the engine read Maui's rules. Since then, Maui's zones moved from Honolulu's `far.bill6` and `lot_coverage.bill6` to the generic `current` rules, so the lot-size lookup in the third row now happens in `currentLimits`. Each is optional or a default that leaves Honolulu's results the same, and the v0.2.1 snapshots still match.
 
 | Change | Where | Why Maui needs it | Why Honolulu is unchanged |
 | --- | --- | --- | --- |
@@ -439,8 +439,6 @@ Seven small changes let the engine read Maui's rules. Since then, Maui's zones m
 | `water.demand_per_unit`, used by `mixFixtureUnits` | `core/locality.ts`, `calc-shared.ts` | Maui charges per ESD by beds and baths, not per fixture unit | Unset for Honolulu, so fixture units are used as before |
 | `article6Parking` follows the zone's `bicycle_required` in bill6 | `calc-shared.ts` | Maui requires no bicycle parking; its zeroed bicycle figures produced NaN | Every Honolulu zone with a bill6 FAR requires bicycle parking |
 | `rules.inclusionary`, read by `requiredAffordableUnits` and `inclusionaryRent` in bill6; `checkLocality` checks the share, threshold and AMI levels | `core/locality.ts`, `calc-shared.ts`, `calc-bill6.ts`, `core/check.ts` | Maui requires workforce units in every project of 10+ units | Absent for Honolulu, so bill6 keeps 0 affordable units |
-
-The template (`templates/locality/rules.ts`) now offers both forms of the housing parking minimum and an optional, commented-out inclusionary block for counties with a similar rule.
 
 ## The team's rule sheet, row by row
 
@@ -480,7 +478,7 @@ Every row of the team's Maui County Rule Sheet, with what the config does. "Matc
 | Property tax rate | Apartment $3.50 (search summary of Res. 26-69) | Matches, from App. B p. 12 and MCC 3.48.305 |
 | General excise tax | 4.5% | Not modeled, as for Honolulu |
 | 201H | Applies statewide | Not yet a Maui pathway |
-| Bill 6, Bill 7, TOD, Waikīkī | Honolulu only | Matches: Maui runs current zoning only |
+| Bill 6, TOD, Waikīkī | Honolulu only | Matches: Maui runs current zoning only |
 | Wailuku Redevelopment Area | Own districts; exempt from 2.96 | Not modeled |
 | Timing, hard cost, rents, cap rate | Not researched | Honolulu's figures (see [Estimates](#estimates)) |
 | Water availability, SMA, fire rebuild | Not covered | Not modeled |

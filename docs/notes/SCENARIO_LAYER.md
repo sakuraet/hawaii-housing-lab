@@ -45,9 +45,7 @@ transit data, and production is a teammate's. The rest is design.
   smaller ones keep their zoning (industrial lots have no housing, except up
   to 10 units in IMX-1 under PD-T), and its community benefits are not priced.
   The tier levers can still be moved. Its summary card shows each scenario's change from
-  the Baseline at its default levers, on the same parcels. Bill 7, 201H and
-  the pre-Ord. 26-7 rules are no longer in the tool; they stay in the engine
-  and its tests.
+  the Baseline at its default levers, on the same parcels.
 
 ### Stacking scenarios
 
@@ -119,12 +117,11 @@ and levers), so every county runs the same scenario code through the same
 
 ## Honolulu's pathways
 
-Bill 7, TOD (PD-T / IPD-T), 201H, Standard and Waikīkī are Oʻahu law. They
-stay in the engine as they are. Two of them are now scenarios (decided
-2026-11-13): Honolulu's Standard pathway is its baseline (it is the same as
-`current` there), and its TOD pathway is its TOD scenario. Bill 7, 201H and the
-pre-Ord. 26-7 rules aren't scenarios and aren't in the tool. No refactor of
-`calc-bill7`, `calc-tod`, `calc-h201` or `calc-standard` is needed.
+Standard, TOD (PD-T / IPD-T) and Waikīkī are Oʻahu law. Two of them are the
+scenarios (decided 2026-11-13): Honolulu's Standard pathway is its baseline (it
+is the same as `current` there), and its TOD pathway is its TOD scenario.
+Waikīkī's precincts run under Standard. No refactor of `calc-bill6` or
+`calc-tod` is needed.
 
 ## Scenarios
 
@@ -225,8 +222,7 @@ Maui; with no drag, 994,674 and 296,641. Hawaiʻi and Kauaʻi don't change.
 **As built (December 6, 2026):** every parcel in every county builds 0.9
 stalls per unit (the `parking_ratio` lever), the average for Honolulu
 rentals approved through discretionary review since 2021 (Hawaiʻi
-Appleseed, *Stalled*, 2025, Table 4; ministerial Bill 7 rentals averaged
-0.27). The defaults it replaces are Honolulu's 0.95, Maui's 1 per studio or
+Appleseed, *Stalled*, 2025, Table 4). The defaults it replaces are Honolulu's 0.95, Maui's 1 per studio or
 one-bedroom, Hawaiʻi County's 1.25 (1 in CDH) and Kauaʻi's 2. The dashboard
 runs Honolulu at 0.95 on every parcel; the statewide runs leave Honolulu's
 § 21-6.20(a) parcels at 0 in the Baseline, so there this scenario adds

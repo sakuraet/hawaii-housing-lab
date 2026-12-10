@@ -70,7 +70,7 @@ describe("pathways a county does not have are refused", () => {
   registerLocality(testCounty("test-bill6-only"));
   const there = { ...parcel, locality: "test-bill6-only" };
 
-  it.each(["standard", "bill7", "tod", "h201"] as const)("%s", (program) => {
+  it.each(["tod"] as const)("%s", (program) => {
     expect(() => calcParcel(program, there)).toThrow(/has no "\w+" pathway/);
     expect(() => calcSingle({ ...DEFAULT_INPUTS[program], program, locality: "test-bill6-only" })).toThrow(
       /has no "\w+" pathway/

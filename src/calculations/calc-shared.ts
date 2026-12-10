@@ -418,50 +418,6 @@ export function resolveCapRate(
 // retail cap rate spread above residential cap rate
 export const RETAIL_CAP_SPREAD = 0.015;
 
-// Bill 7's ground-floor commercial share when a lot has no zone: the AMX-1
-// share up to 30 ft of height, the AMX-2 share above (Table 21-3.3)
-export const COMMERCIAL_COVERAGE = {
-  commercial1: 0.3,
-  commercial2: 0.4,
-};
-
-// bill 7 grant amounts: post-construction per affordable unit (units under
-// 300 sf get $40/sf of floor area), pre-construction per unit
-export const GRANT = {
-  pre_construct: 50000,
-  post_construct: 12000,
-  small_unit_sqft: 300,
-  small_unit_per_sqft: 40,
-};
-
-// prevailing wages (HRS 104), required for the pre-construction subsidy only
-export const PREVAILING_WAGE = {
-  // on-site labor share of hard cost (2022 economic census, DBEDT data book
-  // tables 21.05-21.06: 22-27%)
-  onsite_labor_share: 0.25,
-  // prevailing wage premium on that labor: median of 11 trades, dlir bulletin
-  // 509 (basic + fringe) vs bls oews honolulu median wage plus 30% benefits
-  // (27-83% by trade; test 35% and 55%)
-  labor_premium: 0.45,
-};
-
-// post-construction grant for one affordable unit of the given floor area
-export function postGrantPerUnit(unit_sqft: number): number {
-  return unit_sqft < GRANT.small_unit_sqft
-    ? unit_sqft * GRANT.small_unit_per_sqft
-    : GRANT.post_construct;
-}
-
-// blended post-construction grant per affordable unit for a mix key, sized
-// unit type by unit type
-export function mixPostGrant(mix_key: string): number {
-  const mix = UNIT_MIX[mix_key] ?? UNIT_MIX["one_bb_100"];
-  return mix.reduce(
-    (sum, m) => sum + postGrantPerUnit(UNIT_SIZE[m.type] ?? 500) * m.weight,
-    0
-  );
-}
-
 // parking: the default stalls per dwelling unit (TOD), and Honolulu's stall
 // sizes, costs and rent, read from its config (assumptions.market.parking)
 export const PARKING = {
@@ -1708,7 +1664,7 @@ const HHFDC_TABLES: Record<string, HhfdcTable> = {
 // =========================================================
 
 // "current" is current zoning in any county; in Honolulu it is bill6
-export type ProgramId = "bill7" | "standard" | "tod" | "h201" | "bill6" | "current";
+export type ProgramId = "tod" | "bill6" | "current";
 
 export interface SliderInputs {
   program: ProgramId;
@@ -1738,14 +1694,6 @@ export interface SliderInputs {
   market_ami?: string;
   construction_rate?: number;
   equity?: number;
-  grant_type?: "none" | "pre_construct" | "post_construct";
-  grant_amount?: number;
-  // units the pre-construction subsidy pays on (ROH 32-5.2(c)(2): "each unit")
-  grant_units?: "all" | "affordable";
-  // pre-construction only: premium on on-site labor
-  prevailing_wage_premium?: number;
-  // on-site labor share of hard cost
-  onsite_labor_share?: number;
   land_cost?: number;
   permanent_rate?: number;
   hold_years?: number;
@@ -1787,15 +1735,11 @@ export interface SliderInputs {
   const_months?: number;
   unit_type?: string;
   impact_fee?: number;
-  affordability?: number;
   cap_rate?: number;
   target_spread?: number;
   setback?: number;
-  // building-lot coverage cap
-  coverage?: number;
   opex_ratio?: number;
   hard_cost_per_sqft?: number;
-  building_area_per_unit?: number;
   max_far?: number;
   waivable_fee_basis?: FeeBasis;
   // multiplies every fee in the soft costs (the fee scenario: 0.5 halves
@@ -1858,10 +1802,6 @@ export interface ParcelOutput {
   // total_financing_cost above is the deal loan, sized with land in the base
   rlv_financing_cost: number;
   pre_construction_subsidy: number;
-  // bill 7 pre-construction: wage premium in hard_cost, and the subsidy cap
-  pw_premium_cost?: number;
-  subsidy_labor_cap?: number;
-  subsidy_cap_binds?: boolean;
   equity_amount: number;
   loan_balance_at_stab: number;
   permitting_months: number;
@@ -1990,19 +1930,6 @@ export type SoftCostBreakdown = {
 // =========================================================
 // HELPER FUNCTIONS
 // =========================================================
-
-// zone-based FAR formula
-// FAR before Ord. 26-7, scaled by lot size (the Standard pathway). The
-// tables are in the locality's zoning config; the open-space bonus
-// (§ 21-3.120-2(c)) is added by each pathway that allows it
-// (openSpaceBonusOver).
-export function calcFAR(
-  zone_class: string,
-  lot_sqft: number,
-  loc: Locality = honolulu
-): number {
-  return zoneFar(loc, zone_class, "standard", lot_sqft);
-}
 
 // ── Transit permits — see the model documentation ────────────────────────
 
@@ -2272,7 +2199,7 @@ export function todHeightLimit(
   return Math.max(base_height, Math.min(2 * base_height, TOD_MAX_HEIGHT_FT));
 }
 
-// FAR under current zoning, Ord. 26-7 (the bill6 pathway; 201H uses it too).
+// FAR under current zoning, Ord. 26-7 (the bill6 pathway).
 // Ord. 26-7 changed the apartment districts only; business districts keep
 // Table 21-3.4. Honolulu's figures are flat, so its lot size does not
 // matter; another county's can change with lot size (Maui A-1).
@@ -2284,17 +2211,13 @@ export function calcFarBill6(
   return zoneFar(loc, zone_class, "bill6", lot_sqft);
 }
 
-// maximum lot coverage before Ord. 26-7 (Standard). With a lot size, the
-// apartment districts' coverage tiers by lot size apply; without one, the
-// zone's flat figure (the TOD base). Read from the locality's zoning config.
+// maximum lot coverage of the TOD base: the zone's flat figure, read from the
+// locality's zoning config (the `tod` pathway's coverage)
 export function lotCoverage(
   zone_class: string,
-  lot_sqft?: number,
   loc: Locality = honolulu
 ): number {
-  return lot_sqft != null
-    ? zoneCoverage(loc, zone_class, "standard", lot_sqft)
-    : zoneCoverage(loc, zone_class, "tod", 0);
+  return zoneCoverage(loc, zone_class, "tod", 0);
 }
 
 // maximum lot coverage under current zoning (Ord. 26-7 replaced the
@@ -2563,7 +2486,7 @@ function podiumLayout(i: {
   // ground-floor area along the front where no stalls or loading may go
   // (§ 21-9.100-8(c)); the building's frontage holds retail, lobby or housing
   front_strip_sqft?: number;
-  // a legal cap on units (Bill 7)
+  // a legal cap on units (lot area per unit in other counties, IMX-1 under PD-T)
   max_units?: number;
   // a cap on the unit count; only the floor area those units need is built
   unit_cap?: number;
@@ -3263,7 +3186,7 @@ export function calcDevRLV(
   gdv: number,
   dev_cost: number,
   total_financing_cost: number,
-  // grant cash by month (bill 7); empty for none
+  // grant cash by month; empty for none (no pathway in the tool has grants)
   grant_flows: number[],
   lot_sqft: number,
   total_months: number,
@@ -3309,7 +3232,7 @@ export function calcDevRLV(
 }
 
 // stabilized-year property tax (NOI is an after-tax figure)
-// programs with exemptions (Bill 7, TOD) pay tax on land only while the exemption runs
+// programs with exemptions (TOD) pay tax on land only while the exemption runs
 export function calcPropertyTax(
   land_value: number,
   improvement_value: number,

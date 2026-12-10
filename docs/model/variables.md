@@ -29,7 +29,6 @@ The end of the page keeps the [assumption history](#assumption-history): assumpt
 - [Bicycle parking](#bicycle-parking)
 - [Other income](#other-income)
 - [Operating expenses](#operating-expenses)
-- [Bill 7](#bill-7)
 - [Pathway fallback constants](#pathway-fallback-constants)
 - [Feasibility](#feasibility)
 - [Defined but not used](#defined-but-not-used)
@@ -47,13 +46,12 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 | `land_cost` | Lever | 130 | Market price of land, $ per sq ft of lot. Feeds the deal-basis loan, return on cost, the park in-lieu fee and the RLV ratio. |  |  | parcels.ts |
 | `target_return` | Lever | 0.115 | Land carry rate: annual cost of capital on the land purchase, used to discount the residual in calcDevRLV. The required ROC is now cap rate + target_spread (see DEFAULT_TARGET_SPREAD). |  |  | parcels.ts |
 | `unit_type` | Lever | studio50_1br50 | Unit mix key into UNIT_MIX (e.g. one_bb_100, studio50_1br50), no longer a single unit size. |  |  | parcels.ts |
-| `park` | Lever | in_lieu (Bill 7: exempt) | Park dedication: "exempt" or "in_lieu" (fee + fair market value of the park land, on units not exempt under § 22-7.3(j)). The same in every pathway: "in_lieu" charges market units. Bill 7 defaults to "exempt", which charges nothing (ROH 43-10.8). | ROH 22-7.7; ROH 43-10.8 |  | parcels.ts |
+| `park` | Lever | in_lieu | Park dedication: "exempt" or "in_lieu" (fee + fair market value of the park land, on units not exempt under § 22-7.3(j)). The same in every pathway: "in_lieu" charges market units. | ROH 22-7.7 |  | parcels.ts |
 | `floor_height` | Lever | 10 | Floor-to-floor height, ft. Floors = floor(height_limit ÷ floor_height). |  |  | parcels.ts |
-| `grant_type` | Lever | post_construct | Bill 7 only: "none", "pre_construct" ($50,000 per unit, paid evenly over the construction months) or "post_construct" ($12,000 per affordable unit, paid when construction ends). The amount comes from `grant_amount` or `GRANT`. | ROH chp 32 article 4 & 5 |  | parcels.ts |
-| `open_space_bonus_mode` | Lever | auto | Whether B-2, BMX-3 and BMX-4 projects take the § 21-3.120-2(c) open-space bonus: "auto" keeps the better of with and without (higher RLV, or the bigger building where neither pencils), "on" always takes it, "off" never does. Ignored where no bonus is offered (other zones, Bill 7). With "off", an overridden `max_far` is the FAR built, with no plaza set aside. | ROH 21-3.120-2(c) |  | calc-shared.ts |
-| `business_housing` | Lever | auto | Which § 21-5.50-1(c) option a B-1 or B-2 project takes: "above" (housing above a nonresidential use), "min_floor_area" (a minimum nonresidential floor area) or "auto", the better of the two (higher RLV, or more units where neither pencils). Ignored in other zones and Bill 7. The result reports the option taken. | ROH 21-5.50-1(c) |  | calc-shared.ts |
+| `open_space_bonus_mode` | Lever | auto | Whether B-2, BMX-3 and BMX-4 projects take the § 21-3.120-2(c) open-space bonus: "auto" keeps the better of with and without (higher RLV, or the bigger building where neither pencils), "on" always takes it, "off" never does. Ignored where no bonus is offered (other zones). With "off", an overridden `max_far` is the FAR built, with no plaza set aside. | ROH 21-3.120-2(c) |  | calc-shared.ts |
+| `business_housing` | Lever | auto | Which § 21-5.50-1(c) option a B-1 or B-2 project takes: "above" (housing above a nonresidential use), "min_floor_area" (a minimum nonresidential floor area) or "auto", the better of the two (higher RLV, or more units where neither pencils). Ignored in other zones. The result reports the option taken. | ROH 21-5.50-1(c) |  | calc-shared.ts |
 | `bmx3_uses` | Input | false | An approved IPD-T project, which takes BMX-3 uses and so needs no nonresidential space in B-1 or B-2. Set from the parcel's envelope. | ROH 21-9.100-5(d)(1) |  | parcels.ts |
-| `retail_rent` | Lever | 5 (Bill 7: 3) | Ground-floor retail rent, $/sq ft/month; developer interviews indicate Hawaiʻi retail runs $3–12/sq ft/month. Only used when `include_retail` is true and the zone permits ground-floor commercial, or in B-1 and B-2, which require some. |  |  | parcels.ts |
+| `retail_rent` | Lever | 5 | Ground-floor retail rent, $/sq ft/month; developer interviews indicate Hawaiʻi retail runs $3–12/sq ft/month. Only used when `include_retail` is true and the zone permits ground-floor commercial, or in B-1 and B-2, which require some. |  |  | parcels.ts |
 
 ## Zones
 
@@ -100,9 +98,8 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 
 | Name | Kind | Value | What it is | Source | Review | File |
 | --- | --- | --- | --- | --- | --- | --- |
-| `calcFAR` | Function |  | Lot-size-scaled FAR formulas for A/AMX (pre-Ord. 26-7 Table 21-3.3), Waikiki Apart/ApartMix, Resort, Industrial (I-1 1.0, I-2/I-3 2.5, IMX-1 1.5), B-1 1.0, B-2/BMX-3 2.5, BMX-4 4.0. Used by Before Ord. 26-7. | ROH 21-3.90-1: Table 21-3.3, Table 21-3.4, Table 21-3.5, Table 21-9.6(B); [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-19614#JD_Table21-3.3) | 5 Years | calc-shared.ts |
-| `baseFar` | Function |  | Base FAR by district: Table 21-3.3 flat figures (calcFarBill6) for the apartment districts, calcFAR for the rest. Used by TOD. | ROH Table 21-3.3; Table 21-3.4; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-19614#JD_Table21-3.3) | 5 Years | calc-shared.ts |
-| `calcFarBill6` | Function |  | Ord. 26-7 FAR, apartment districts only: low density 2.0, A-2/AMX-2 3.0, A-3/AMX-3/Waikiki 4.0. Business districts keep `BUSINESS_FAR`. Used by Standard and 201H. | Ord. 26-7 | 5 Years | calc-shared.ts |
+| `baseFar` | Function |  | Base FAR by district: Table 21-3.3 flat figures (calcFarBill6) for the apartment districts; for the rest, the zone's own FAR (Table 21-3.4, Table 21-3.5, and the lot-scaled Waikiki and Resort figures), read from the `tod` FAR in the zoning config. Used by TOD. | ROH Table 21-3.3; Table 21-3.4; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-19614#JD_Table21-3.3) | 5 Years | calc-shared.ts |
+| `calcFarBill6` | Function |  | Ord. 26-7 FAR, apartment districts only: low density 2.0, A-2/AMX-2 3.0, A-3/AMX-3/Waikiki 4.0. Business districts keep `BUSINESS_FAR`. Used by Standard. | Ord. 26-7 | 5 Years | calc-shared.ts |
 | `BUSINESS_FAR` | Table | 4 entries | ROH Table 21-3.4 base FAR: B-1 1.0, B-2 2.5, BMX-3 2.5, BMX-4 4.0. | ROH Table 21-3.4; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-19614#JD_Table21-3.3) | 5 Years | calc-shared.ts |
 | `TABLE_21_3_3` | Table | 6 zones | Districts that take baseFar from calcFarBill6: A-1, AMX-1, A-2, AMX-2, A-3, AMX-3. | ROH Table 21-3.3; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-19614#JD_Table21-3.3) | 5 Years | calc-shared.ts |
 | `LOT_COVERAGE` | Table |  | Maximum building area by zone: A-1/AMX-1/R-5 0.6, A-2/AMX-2 0.5, A-3/AMX-3 0.4, B-1/B-2/BMX-3/BMX-4 1.0 (not regulated), Apart/ApartMix 1.0 (podium). Fallback 0.6. | ROH 21-3.90-1: Table 21-3.3, Table 21-3.4, Table 21-9.6(B); [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-19614#JD_Table21-3.3) | 5 Years | calc-shared.ts |
@@ -118,12 +115,9 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 | `WAIKIKI_OPEN_SPACE` | Table | low_far 0.35, high_far 0.5, far_threshold 1.5 | Waikiki precincts keep open space: 35% of the lot below FAR 1.5, 50% at FAR 1.5+. Coverage and open space don't stack; envelopeCoverage takes the stricter. | ROH 21-9.80 | 5 Years | calc-shared.ts |
 | `envelopeCoverage` | Function |  | Effective coverage = min(coverage, 1 - Waikiki open-space share). |  |  | calc-shared.ts |
 | `OPEN_SPACE_FAR_CEILING` | Table | 3.5 / 3.5 / 7.5 | Open-space bonus FAR ceilings; the bonus is the gap from base FAR: B-2 3.5, BMX-3 3.5, BMX-4 7.5. | ROH 21-3.120-2(c) | 5 Years | calc-shared.ts |
-| `openSpaceBonus` / `openSpaceBonusOver` | Function |  | Largest open-space bonus the district allows over base FAR / over a pathway's own FAR. Applied by Standard, Before Ord. 26-7, 201H and IPD-T. | ROH 21-3.120-2(c) |  | calc-shared.ts |
+| `openSpaceBonus` / `openSpaceBonusOver` | Function |  | Largest open-space bonus the district allows over base FAR / over a pathway's own FAR. Applied by Standard and IPD-T. | ROH 21-3.120-2(c) |  | calc-shared.ts |
 | `lotAfterOpenSpace` / `openSpaceRatio` | Function |  | Public open space for the bonus is earned at 5:1 in B-2 and BMX-3 and 10:1 in BMX-4 (`OPEN_SPACE_FLOOR_PER_SQFT`), so 1.0 FAR of bonus gives up lot_sqft/5 (BMX-4: lot_sqft/10) of ground. Arcades are not modeled. | ROH 21-3.110-1(c)(5); 21-3.120-2(c)(7)-(8) |  | calc-shared.ts |
-| `zoneHeightCap` | Function |  | The district's own height rules over the zoning map's, in every pathway but Bill 7 (TOD: the zoned height its tiers start from): BMX-4 above 350 ft only on lots of 35,000 sq ft or more (`BMX4_TALL_HEIGHT`, `BMX4_TALL_MIN_LOT_SQFT`; the major permit and 35% open space it also needs are not modeled). Applied in Standard, Before Ord. 26-7 and 201H as the starting height; the Max Height lever can still go above it. B-1's 40 ft (Table 21-3.4) is in the parcel data as its zoned height. | ROH Table 21-3.4; 21-3.120-1(a) | 5 Years | calc-shared.ts |
-| `BILL7_FAR` | Constant | 4 | Bill 7 statutory FAR. | ROH 32 | Yearly | parcels.ts |
-| `BILL7_MAX_HEIGHT` | Constant | 60 | Bill 7 height cap, ft. Applied in pathwayEnvelope; a height lever overrides it. | ROH 32 | Yearly | parcels.ts |
-| Bill 7 lot coverage (coverage) | Inline constant | 0.8 | Bill 7's own 80% maximum building area; overridable with the coverage lever. | ROH 32 | Yearly | calc-bill7.ts |
+| `zoneHeightCap` | Function |  | The district's own height rules over the zoning map's, in every pathway (TOD: the zoned height its tiers start from): BMX-4 above 350 ft only on lots of 35,000 sq ft or more (`BMX4_TALL_HEIGHT`, `BMX4_TALL_MIN_LOT_SQFT`; the major permit and 35% open space it also needs are not modeled). Applied in Standard as the starting height; the Max Height lever can still go above it. B-1's 40 ft (Table 21-3.4) is in the parcel data as its zoned height. | ROH Table 21-3.4; 21-3.120-1(a) | 5 Years | calc-shared.ts |
 
 ## Building envelope
 
@@ -159,7 +153,7 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 | `frontStripSqft` | Function |  | Ground inside the yards within the no-parking depth of the front lot line. | ROH 21-9.100-8(c)(1) |  | calc-shared.ts |
 | `todIneligibleReason` / `todNotApplicableReason` | Function |  | Eligibility gates (regime, district, 20,000 sq ft minimum, State Land Use urban) and industrial housing permits: IMX-1 under PD-T, and IPD-T approval, which an ineligible lot can't get. Industrial lots outside the TOD districts have no housing. | ROH 21-9.100-5(b); Table 21-5.1; Table 21-9.8 |  | parcels.ts |
 | `TodTier` | Type |  | Permit tiers: base, minor_sd, major_sd, with_benefits (PD-T or IPD-T approval). Minor and major are PD-T only. |  |  | parcels.ts |
-| `pathwayEnvelope` | Function |  | A pathway's height limit and FAR for a parcel: TOD tier rules; Bill 7 FAR 4.0 and 60 ft; Standard and 201H `calcFarBill6`; Before Ord. 26-7 `calcFAR`; each with the open-space bonus where allowed. |  |  | parcels.ts |
+| `pathwayEnvelope` | Function |  | A pathway's height limit and FAR for a parcel: TOD tier rules; Standard `calcFarBill6`; each with the open-space bonus where allowed. |  |  | parcels.ts |
 
 ## Vacancy
 
@@ -187,11 +181,8 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 | `getAffordablePrice` | Function |  | HHFDC affordable sale price lookup: AMI rounded to the nearest 10% (min 50%), closest published rate. | [HHFDC](https://dbedt.hawaii.gov/hhfdc/files/2026/06/2026-HHFDC-Honolulu-County-Income-Limits_Sales-Price-Guidelines-1.pdf) |  | calc-shared.ts |
 | `mixAffordablePrice` | Function |  | Weighted sale price across a unit mix. | [HHFDC](https://dbedt.hawaii.gov/hhfdc/files/2026/06/2026-HHFDC-Honolulu-County-Income-Limits_Sales-Price-Guidelines-1.pdf) |  | calc-shared.ts |
 | `ami_escalation` | Constant | 1.04 | 4%/yr AMI growth (2015–2026 Honolulu MFI CAGR). Escalates AMI-based rents, affordable and market, over the permitting, construction and lease-up months. |  | Yearly | calc-shared.ts |
-| `affordable_ami` / `market_ami` | Lever | ami_80 / ami_120 (Bill 7: ami_80 / ami_100) | AMI level for affordable and market rents (market rent is modeled as a high-AMI rent). |  |  | parcels.ts |
-| Affordable set-aside: Before Ord. 26-7 / `Standard` / `TOD` | Inline constant | 0 | 0 affordable units. The old 5% rental / 15% sale (TOD 15% / 30%) set-asides are commented out (8/26/2026: for-sale discarded, deferred to Chapter 29). | ROH Chp 29 | 5 Years | calc-standard.ts, calc-bill6.ts, calc-tod.ts |
-| Affordable set-aside: Bill 7 | Inline constant | 0.8 | ceil(80% of units) are affordable rentals; no sale units. | ROH 32 | Yearly | calc-bill7.ts |
-| `affordability` | Lever | 0.51 | 201H: share of units affordable (all rental). | HRS 201H | 5 Years | parcels.ts |
-| `H201_MIN_AFD_FRAC` | Constant | 0.5 | 201H needs at least floor(units x 0.5) + 1 affordable units, or the model returns a validation error. | HRS 201H | 5 Years | calc-h201.ts |
+| `affordable_ami` / `market_ami` | Lever | ami_80 / ami_120 | AMI level for affordable and market rents (market rent is modeled as a high-AMI rent). |  |  | parcels.ts |
+| Affordable set-aside: `Standard` / `TOD` | Inline constant | 0 | 0 affordable units. The old 5% rental / 15% sale (TOD 15% / 30%) set-asides are commented out (8/26/2026: for-sale discarded, deferred to Chapter 29). | ROH Chp 29 | 5 Years | calc-bill6.ts, calc-tod.ts |
 
 ## Soft costs
 
@@ -215,7 +206,7 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 | `installation_trench` | Constant | 195 | $195 permit fee, charged per unit together with service_connection. | ROH 14-2.1; Table (A); [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-9521) | 5 Years | calc-shared.ts |
 | `service_connection` | Constant | 50 | $50 permit fee, per unit. | ROH 14-2.1; Table (A); [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-9521) | 5 Years | calc-shared.ts |
 | `ea` / `eis` | Constant | 600 / 1200 | EA and EIS application fees; both charged on every project. | ROH 6-40.2(b); [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-4812) | 5 Years | calc-shared.ts |
-| FeeBasis (waivable_fee_basis) | Lever | market_units (Bill 7: none) | Units charged the building permit, plan review and wastewater fees (and BWS water charges): all_units, market_units or none. | ROH 43-10.8 |  | parcels.ts |
+| FeeBasis (waivable_fee_basis) | Lever | market_units | Units charged the building permit, plan review and wastewater fees (and BWS water charges): all_units, market_units or none. | ROH 43-10.8 |  | parcels.ts |
 | `calcSoftCosts` | Function |  | Sums environmental, building permit, plan review, wastewater, WSFC, water meter, temp occupancy, park dedication, ESCP, utilities, grubbing, stockpiling, grading, impact, construction management, zoning application and special district fees. |  |  | calc-shared.ts |
 
 ## BWS water charges
@@ -262,10 +253,10 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 | `calcAnnualLoanConstant` / `calcDscrMaxLoan` | Function |  | Annual debt service per $1 at permanent_rate over amort_years; DSCR take-out = NOI / (min_dscr x constant). |  |  | calc-shared.ts |
 | `sizeConstructionLoan` | Function |  | Construction loan = min(LTC principal at the equity floor, principal that grows to the DSCR take-out). Two loans: RLV basis (no land) and deal basis (with land). |  |  | calc-shared.ts |
 | `calcPermanentLoan` | Function |  | Permanent loan = min(balance, DSCR max); equity_gap if short; remaining balance at the end of the hold. min_dscr fallback 1.2. |  |  | calc-shared.ts |
-| `calcDevRLV` | Function |  | RLV = (GDV − selling costs − project cost − profit) ÷ (1 + target_return)^(months/12), plus each Bill 7 grant discounted from the month it is paid. |  |  | calc-shared.ts |
+| `calcDevRLV` | Function |  | RLV = (GDV − selling costs − project cost − profit) ÷ (1 + target_return)^(months/12). |  |  | calc-shared.ts |
 | `calcPropertyTax` / `allocatePropertyTax` | Function |  | Stabilized-year tax; split between residential and retail NOI by EGI. |  |  | calc-shared.ts |
 | `solveIRR` | Function |  | Bisection IRR on monthly or annual cash flows (bounds -95% to 100%/month or 1,000%/year). Below 0% it tests the sign on future value instead of NPV, so long schedules (20+ year holds, very large parcels) don't overflow. |  |  | calc-shared.ts |
-| `min_dscr` / `permanent_rate` / `hold_years` / `equity` | Lever | 1.20 / 6.75% / 8 / 30% (Bill 7: 1.15 / 7% / 10 / 30%) | Lender assumptions (defaults set after lender interviews). Per-pathway values are on each pathway page under Default assumptions. |  |  | parcels.ts |
+| `min_dscr` / `permanent_rate` / `hold_years` / `equity` | Lever | 1.20 / 6.75% / 8 / 30% | Lender assumptions (defaults set after lender interviews). Per-pathway values are on each pathway page under Default assumptions. |  |  | parcels.ts |
 
 ## Hold strategy
 
@@ -279,7 +270,7 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 | `annual_assessment_growth` | Constant | 0.02 | Property-tax assessment escalation. |  | Yearly | calc-shared.ts |
 | `exit_cap_spread_per_year` / `exit_cap_spread_max` | Constant | 0.00075 / 0.0075 | Exit cap = entry cap + 7.5 bps per year held, up to 75 bps (reached at 10 years). Replaces a flat 50 bps, which priced a 1-year hold like a 10-year one. CBRE puts the typical going-in to exit spread at 50 to 60 bps. | [CBRE Q4 2025 Multifamily Underwriting Survey](https://cbre.com/insights/briefs/core-multifamily-buyer-sentiment-improves-in-q4-2025); [Wang, Grissom & Chan (1990)](https://ideas.repec.org/a/jre/issued/v5n21990p231-246.html) | Yearly | calc-shared.ts |
 | `exitCapRate` | Function |  | Entry cap plus the hold's spread (`exit_cap_spread_per_year` × hold years, capped at `exit_cap_spread_max`). |  |  | calc-shared.ts |
-| `tax_exemption_years` | Constant | 15 | Improvements exempt from property tax for 15 years: Bill 7 (when affordable AMI <= 80%) and TOD. Land is still taxed. | ROH 32 | 5 Years | calc-shared.ts |
+| `tax_exemption_years` | Constant | 15 | Improvements exempt from property tax for 15 years in TOD. Land is still taxed. |  | 5 Years | calc-shared.ts |
 
 ## Cap rates
 
@@ -294,12 +285,12 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 
 | Name | Kind | Value | What it is | Source | Review | File |
 | --- | --- | --- | --- | --- | --- | --- |
-| `residential_sqft_per_stall` | Constant | 1000 | 1 stall per 1,000 sq ft of private dwelling area, common areas excluded. Standard, Before Ord. 26-7 and 201H apply it unless the parcel is parking_exempt. | ROH 21-6.20; Table 21-6.1; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-20721) | 5 Years | calc-shared.ts |
+| `residential_sqft_per_stall` | Constant | 1000 | 1 stall per 1,000 sq ft of private dwelling area, common areas excluded. Standard applies it unless the parcel is parking_exempt. | ROH 21-6.20; Table 21-6.1; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-20721) | 5 Years | calc-shared.ts |
 | `retail_sqft_per_stall` | Constant | 500 | Commercial 1 (retail, eating and drinking, offices): 1 stall per 500 sq ft. | ROH Table 21-6.1; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-20721) | 5 Years | calc-shared.ts |
 | `joint_use` | Constant | 0.9 | Housing and retail sharing stalls and loading need 90% of the required sum. Not applied to housing stalls set with the Parking lever. | ROH 21-6.30(g); Table 21-6.2 | 5 Years | calc-shared.ts |
 | `legalParkingRatio` | Function |  | Minimum stalls per unit = blended unit size / 1,000. | ROH 21-6.20; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-20721) | 5 Years | calc-shared.ts |
 | `article6Parking` | Function |  | Article 6 inputs to podiumEnvelope: retail stalls (0 if exempt), joint use, loading when lot > 7,500 sq ft, bicycle parking. | ROH 21-6.20(a); 21-6.110; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-20721) |  | calc-shared.ts |
-| `parking_ratio` / `parking_exempt` | Lever | 0.95 (Bill 7: 0.35; TOD and 201H: 0.9) / from the parcel | Stalls per unit. TOD and 201H: 0.90 is the average for discretionary rental projects approved since 2021, which include 201H and IPD-T ([Stalled](https://static1.squarespace.com/static/601374ae84e51e430a1829d8/t/68f15c7cbf563d6a7080bf8f/1760648316670/Stalled_FINAL.pdf) (Hawaiʻi Appleseed, 2025), Table 4). Bill 7: rental projects approved ministerially under Bill 7 averaged 0.27 stalls per unit since 2021 ([Stalled](https://static1.squarespace.com/static/601374ae84e51e430a1829d8/t/68f15c7cbf563d6a7080bf8f/1760648316670/Stalled_FINAL.pdf) (Hawaiʻi Appleseed, 2025), Table 4); 0.35 is set from that and developer interviews. It also applies on `parking_exempt` parcels. Left unset in `calcSingle`, the model applies the Article 6 minimum (0 if exempt). No parking is required under ROH 32-2.3 or in TOD. `parking_exempt`: no off-street parking required (Primary Urban Center and Ewa plan areas, within 0.5 mi of rail, TOD special districts). | ROH 21-6.20(a); ROH 32-2.3; [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-20721) |  | parcels.ts |
+| `parking_ratio` / `parking_exempt` | Lever | 0.95 (TOD: 0.9) / from the parcel | Stalls per unit. TOD: 0.90 is the average for discretionary rental projects approved since 2021, which include 201H and IPD-T ([Stalled](https://static1.squarespace.com/static/601374ae84e51e430a1829d8/t/68f15c7cbf563d6a7080bf8f/1760648316670/Stalled_FINAL.pdf) (Hawaiʻi Appleseed, 2025), Table 4). It also applies on `parking_exempt` parcels. Left unset in `calcSingle`, the model applies the Article 6 minimum (0 if exempt). No parking is required in TOD. `parking_exempt`: no off-street parking required (Primary Urban Center and Ewa plan areas, within 0.5 mi of rail, TOD special districts). | ROH 21-6.20(a); [ROH](https://codelibrary.amlegal.com/codes/honolulu/latest/honolulu/0-0-0-20721) |  | parcels.ts |
 | `stalls_per_unit` | Constant | 0.9 | Default stalls per unit (TOD fallback). |  |  | calc-shared.ts |
 | `stall_sqft` | Constant | 330 | Gross sq ft per structured stall including drive aisles (Ulupono 2020). | ROH 21-6.50(a); Ulupono Initiative 2020; | 5 Years | calc-shared.ts |
 | `monthly_rent_per_stall` | Constant | 100 | Assumed $100 monthly car parking rent. |  |  | calc-shared.ts |
@@ -341,31 +332,14 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 | --- | --- | --- | --- | --- | --- | --- |
 | `application_fee` | Constant | 50 | Application fee ($50), charged on 30% of units per year. |  | 5 Years | calc-shared.ts |
 | `lease_renewal` | Constant | 200 | Lease renewal fee ($200), charged on 70% of units per year. |  | 5 Years | calc-shared.ts |
-| Admin income split | Inline constant | 0.3 / 0.7 | Admin income = units x 0.3 x application_fee + units x 0.7 x lease_renewal (assumed 30% turnover / 70% renewals). |  |  | calc-standard.ts, calc-bill6.ts, calc-bill7.ts, calc-tod.ts, calc-h201.ts |
+| Admin income split | Inline constant | 0.3 / 0.7 | Admin income = units x 0.3 x application_fee + units x 0.7 x lease_renewal (assumed 30% turnover / 70% renewals). |  |  | calc-bill6.ts, calc-tod.ts |
 | `include_retail` / `retail_share` | Lever | false / 0.1 | Whether to build ground-floor retail, and its share of the floor plate. |  |  | parcels.ts |
 
 ## Operating expenses
 
 | Name | Kind | Value | What it is | Source | Review | File |
 | --- | --- | --- | --- | --- | --- | --- |
-| `opex_ratio` | Lever | 0.3 (Bill 7 and 201H: 0.19) | Opex as a share of EGI, excluding property tax (modeled separately). 0.19 for Bill 7 and 201H, which assume the GET exemption. `DEFAULT_INPUTS` sets these, and each pathway's calc file falls back to the same values; `EXPENSES.opex_ratio` (0.2) in calc-shared.ts is not read. |  |  | parcels.ts, calc-*.ts |
-
-## Bill 7
-
-| Name | Kind | Value | What it is | Source | Review | File |
-| --- | --- | --- | --- | --- | --- | --- |
-| `GRANT` | Table | 50000 / 12000 | Bill 7 grant per unit: pre_construct $50,000 on every unit, post_construct $12,000 per affordable unit. The `grant_amount` lever overrides. | ROH chp 32 article 4 & 5 | Yearly | calc-shared.ts |
-| `building_area_per_unit` | Lever | 800 | Bill 7 unit cap: max_units_by_law = floor(lot sq ft x FAR / 800). | ROH 32 | Yearly | parcels.ts |
-| `max_units_by_law` | Inline constant |  | Bill 7 legal unit cap from FAR and building_area_per_unit. Only the floor area these units need is built. | ROH 32 |  | calc-bill7.ts |
-| Bill 7 tax exemption AMI | Inline constant | 80 | 15-year improvement exemption applies only when affordable_ami <= 80%. | ROH 32 | Yearly | calc-bill7.ts |
-| `DEFAULT_RETAIL_RENT` | Constant | 3 | Bill 7 retail rent fallback, $/sq ft/month. |  |  | calc-bill7.ts |
-| `DEFAULT_HEIGHT_LIMIT` | Constant | 30 | Bill 7 height when a parcel has none, ft. |  |  | calc-bill7.ts |
-| `DEFAULT_PERMANENT_RATE` | Constant | 0.07 | Bill 7 fallback. |  |  | calc-bill7.ts |
-| `DEFAULT_HOLD_YEARS` | Constant | 10 | Bill 7 fallback hold, years. |  |  | calc-bill7.ts |
-| `DEFAULT_LAND_COST` | Constant | 130 | Bill 7 fallback land cost, $/sq ft. |  |  | calc-bill7.ts |
-| `DEFAULT_GRANT_TYPE` | Constant | post_construct | Bill 7 fallback grant type. |  |  | calc-bill7.ts |
-| `DEFAULT_INCLUDE_RETAIL` | Constant | False |  |  |  | calc-bill7.ts |
-| `DEFAULT_AFFORDABLE_AMI` / `DEFAULT_MARKET_AMI` | Constant | ami_80 / ami_100 | Bill 7 fallbacks. |  |  | calc-bill7.ts |
+| `opex_ratio` | Lever | 0.3 | Opex as a share of EGI, excluding property tax (modeled separately). `DEFAULT_INPUTS` sets it, and each pathway's calc file falls back to the same values; `EXPENSES.opex_ratio` (0.2) in calc-shared.ts is not read. |  |  | parcels.ts, calc-*.ts |
 
 ## Pathway fallback constants
 
@@ -373,12 +347,6 @@ Each pathway file keeps fallbacks for when a lever is not set. `DEFAULT_INPUTS` 
 
 | Name | Kind | Value | What it is | Source | Review | File |
 | --- | --- | --- | --- | --- | --- | --- |
-| `STD_DEFAULT_EQUITY` | Constant | 0.3 |  |  |  | calc-standard.ts |
-| `STD_DEFAULT_HEIGHT_LIMIT` | Constant | 30 | Height when a parcel has none, ft. |  |  | calc-standard.ts |
-| `STD_DEFAULT_FLOOR_HEIGHT` | Constant | 10 |  |  |  | calc-standard.ts |
-| `STD_DEFAULT_LAND_COST` | Constant | 130 |  |  |  | calc-standard.ts |
-| `STD_DEFAULT_PERMANENT_RATE` | Constant | 0.0675 |  |  |  | calc-standard.ts |
-| `STD_DEFAULT_HOLD_YEARS` | Constant | 10 | DEFAULT_INPUTS sets 8. |  |  | calc-standard.ts |
 | `BILL6_DEFAULT_EQUITY` | Constant | 0.3 |  |  |  | calc-bill6.ts |
 | `BILL6_DEFAULT_HEIGHT_LIMIT` | Constant | 30 | Height when a parcel has none, ft. |  |  | calc-bill6.ts |
 | `BILL6_DEFAULT_FLOOR_HEIGHT` | Constant | 10 |  |  |  | calc-bill6.ts |
@@ -394,16 +362,6 @@ Each pathway file keeps fallbacks for when a lever is not set. `DEFAULT_INPUTS` 
 | `TOD_DEFAULT_HOLD_YEARS` | Constant | 10 | DEFAULT_INPUTS sets 8. |  |  | calc-tod.ts |
 | `TOD_DEFAULT_RETAIL_RENT` | Constant | 5 |  |  |  | calc-tod.ts |
 | `TOD_DEFAULT_AFFORDABLE_AMI` / `TOD_DEFAULT_MARKET_AMI` | Constant | ami_80 / ami_120 |  |  |  | calc-tod.ts |
-| `H201_DEFAULT_HEIGHT_LIMIT` | Constant | 30 |  |  |  | calc-h201.ts |
-| `H201_DEFAULT_ZONE_CLASS` | Constant | A-2 |  |  |  | calc-h201.ts |
-| `H201_DEFAULT_AFFORDABILITY` | Constant | 0.51 |  |  |  | calc-h201.ts |
-| `H201_DEFAULT_EQUITY` | Constant | 0.3 |  |  |  | calc-h201.ts |
-| `H201_DEFAULT_LAND_COST` | Constant | 130 |  |  |  | calc-h201.ts |
-| `H201_DEFAULT_PERMITTING_MO` | Constant | 18 |  |  |  | calc-h201.ts |
-| `H201_DEFAULT_PERMANENT_RATE` | Constant | 0.0675 |  |  |  | calc-h201.ts |
-| `H201_DEFAULT_HOLD_YEARS` | Constant | 10 | DEFAULT_INPUTS sets 8. |  |  | calc-h201.ts |
-| `H201_DEFAULT_RETAIL_RENT` | Constant | 5 |  |  |  | calc-h201.ts |
-| `H201_DEFAULT_AFFORDABLE_AMI` / `H201_DEFAULT_MARKET_AMI` | Constant | ami_80 / ami_120 |  |  |  | calc-h201.ts |
 
 ## Feasibility
 
@@ -433,7 +391,6 @@ These are still in the code but nothing reads them. They are kept for reference 
 | `property_insurance_unit` | Operating expenses | 1000 | Property insurance is $1000 per unit. Not read. | calc-shared.ts |
 | `liability_insurance_unit` | Operating expenses | 150 | Liability insurance is $150 per unit yearly. Not read. | calc-shared.ts |
 | `monitor_unit` | Operating expenses | 60 | Affordable unit monitoring fee per unit. Not read. | calc-shared.ts |
-| `H201_DEFAULT_SALE_SPLIT` | Pathway fallback constants | 0.4 | Exported but not read (no sale units). | calc-h201.ts |
 
 # Assumption history
 
@@ -448,33 +405,26 @@ Earlier versions of the model made these assumptions. Each row gives what the mo
 | TOD (IPD-T / PD-T) projects pay no zoning permit fee. | TOD pays a $15,000 zoning application fee and the special district permit fee ($1,200 plus $300 per acre, at most $15,400), at every tier including Base. | [TOD: Fees, waivers and taxes](pathways/tod.md#fees-waivers-and-taxes) |
 | Every project in a special district applies for the major permit; minor permits are not considered. | Special district permit fees are charged only in TOD, as one fee whether the project would need a minor or a major permit. Outside TOD they are not modeled. | [TOD: Fees, waivers and taxes](pathways/tod.md#fees-waivers-and-taxes), [Special districts](pathways/special-districts.md) |
 | Grading and stockpiling permits are sized on the buildable area. | Grubbing is sized on the whole lot area; grading and stockpiling on the excavated volume, lot area × the zone's excavation depth. | [Soft cost assumptions](simulator-logic.md#soft-cost-assumptions) |
-| The Rental Housing Revolving Fund is a funding source alongside the Bill 7 grants. | The only public funding modeled is the Bill 7 grants. The Rental Housing Revolving Fund is not modeled, because how its awards are distributed is not published. | [Model-wide Assumptions](simulator-logic.md#model-wide-assumptions) |
 | Parking stalls are counted from the buildable area, because there are no blueprints showing how much floor area parking takes. | Stalls are counted from the unit mix and the retail area, and are physically placed on the lot (a surface lot if the stalls fit beside the building, otherwise the ground floor, then podium floors), so parking takes up envelope space as well as cost. | [Parking and Loading](simulator-logic.md#parking-and-loading) |
-| Every pathway uses the same parking ratio, 1 stall per 1,000 sq ft (ROH Chapter 12, Table 12-6.1), and parking is a cost only, with no physical footprint. | Requirements follow LUO Table 21-6.1 and differ by pathway: Bill 7 and TOD require no car parking, and parcels exempt under § 21-6.20(a) (Primary Urban Center, Ewa, or within 0.5 miles of a rail station) require no stalls in the Citywide View. TOD still provides bicycle parking. | [Parking and Loading](simulator-logic.md#parking-and-loading), each pathway's Parking and loading section |
-| The Parking lever defaults to the Article 6 minimum (0 on exempt parcels; Bill 7 and TOD: 0) and follows the unit mix. | The lever defaults to a flat 0.95 stalls per unit (Bill 7 0.35, TOD and 201H 0.9), on exempt parcels too. The legal minimum applies only when `parking_ratio` is left unset in `calcSingle`, and drives the simulator's below-minimum warning. | [Shared Inputs](simulator-logic.md#shared-inputs), [Parking and Loading](simulator-logic.md#parking-and-loading) |
-| Every pathway but Bill 7 defaults to all one-bedroom units. | Every pathway defaults to half studio, half one-bedroom. | [Shared Inputs](simulator-logic.md#shared-inputs) |
-| Bill 7 height cannot go above 60 ft, even when the Max Height lever is set higher. | The 60 ft cap stays as the default, but a height lever overrides it, to test taller buildings the law does not allow today. | [Bill 7: Envelope](pathways/bill7.md) |
-| A Bill 7 building fills FAR 4.0 even after it reaches its unit cap, adding cost with no added units or rent. | The building stops at the floor area the capped units need. | [Bill 7: Envelope](pathways/bill7.md), [Unit type and unit mix](simulator-logic.md#unit-type-and-unit-mix) |
+| Every pathway uses the same parking ratio, 1 stall per 1,000 sq ft (ROH Chapter 12, Table 12-6.1), and parking is a cost only, with no physical footprint. | Requirements follow LUO Table 21-6.1 and differ by pathway: TOD requires no car parking, and parcels exempt under § 21-6.20(a) (Primary Urban Center, Ewa, or within 0.5 miles of a rail station) require no stalls in the Citywide View. TOD still provides bicycle parking. | [Parking and Loading](simulator-logic.md#parking-and-loading), each pathway's Parking and loading section |
+| The Parking lever defaults to the Article 6 minimum (0 on exempt parcels; TOD: 0) and follows the unit mix. | The lever defaults to a flat 0.95 stalls per unit (TOD 0.9), on exempt parcels too. The legal minimum applies only when `parking_ratio` is left unset in `calcSingle`, and drives the simulator's below-minimum warning. | [Shared Inputs](simulator-logic.md#shared-inputs), [Parking and Loading](simulator-logic.md#parking-and-loading) |
+| Every pathway defaults to all one-bedroom units. | Every pathway defaults to half studio, half one-bedroom. | [Shared Inputs](simulator-logic.md#shared-inputs) |
 | The Citywide View's Max Height and Max FAR levers set one value on every parcel. | They start at Baseline and add the same amount to each parcel's own limit, stopping at 0. | [Envelope and Hard Costs](simulator-logic.md#envelope-and-hard-costs) |
 | The Citywide View offers six unit mix presets. | Both views offer all eight. | [Unit type and unit mix](simulator-logic.md#unit-type-and-unit-mix) |
 | A TOD developer builds one project at a time, so the "off-site, same area" affordable housing case is not modeled. | Still true, and it now holds model-wide: each lot is one project by one developer. The off-site affordability cases themselves no longer apply, because Chapter 29 is not applied. | [Model-wide Assumptions](simulator-logic.md#model-wide-assumptions) |
 | On-site, off-site same area and off-site different area affordability (ROH Chapter 29) are treated the same, using the highest unit share and affordability period in each category, without the marketing-period differences. | Chapter 29 is not applied. The model builds rental housing only, and each pathway sets its own affordable share. | Each pathway's Affordability section |
-| Bill 7 and Chapter 29 parcels are mutually exclusive when the Citywide View's parcel table is built. | No longer relevant, because Chapter 29 is not applied. Each run is a single pathway. | [Model-wide Assumptions](simulator-logic.md#model-wide-assumptions) |
 | Lot width and depth are both the square root of the lot area (a square lot). | The lot is twice as deep as it is wide. | [Buildable area](simulator-logic.md#buildable-area) |
 | Utility connection is a flat $50 per unit. | $245 per unit: the $195 trench permit for the first 20 lineal ft plus the $50 service connection (ROH Chapter 14). | [Soft cost assumptions](simulator-logic.md#soft-cost-assumptions) |
 | The only impact fees are the "Impact Fees by Land Use" (ROH Chapter 33A), with A and AMX parcels charged as residential multi-family. | City impact fees by land use are not modeled. The school impact fee (HRS Chapter 302A) is set to $0 per unit for now, and the Impact Fee input can set a value. | [School impact fees](simulator-logic.md#school-impact-fees) |
 | Construction cost is the RLB Q4 2025 average for Oʻahu, by zone. | A single hard cost rate, $450 per sq ft by default, set with the construction cost lever. The by-zone table is still in the code but unused. | [Construction costs](simulator-logic.md#construction-costs), [Variables](variables.md) |
-| Every Bill 7 unit is affordable; the up to 20% of units allowed for owners and their relatives is ignored. | 80% of Bill 7 units are affordable and 20% are rented at market. | [Bill 7: Affordability](pathways/bill7.md#affordability) |
 | Only parcels in A and AMX zones are included. | Apartment (A), apartment mixed use (AMX), business (B), business mixed use (BMX), Waikiki special district and, in TOD, industrial zones are included. | [Pathways](README.md#pathways), [TOD: Industrial zones](pathways/tod.md#industrial-zones) |
 | All parcels in IPD-T zones go through the PD-T permit pathway. | PD-T and IPD-T are separate regimes with their own rules. | [TOD: Regimes](pathways/tod.md#regimes) |
 | When the user picks 30% AMI for sale units, sale prices use HHFDC's 50% AMI sale price, the lowest level HHFDC publishes for sale units. | The model builds rental housing only, so AMI sale prices are not used. Rents for AMI levels HHFDC does not publish are scaled from the 50% AMI row. | [AMI unit rent](simulator-logic.md#ami-unit-rent) |
 | Operating expenses grow 2.7% a year during the hold, following general CPI. | 3.5% a year, the expense escalation rate California's TCAC requires in LIHTC cash flows (4 CCR § 10327(g)(1)). | [Cash flow by developer strategy](simulator-logic.md#cash-flow-by-developer-strategy) |
 | Market rents grow 3.2% a year (Honolulu CPI), and hold-period rents grow at a blended 3.5% (affordable 4%, market 3.2%). | All rents, affordable and market, grow 4% a year, the compound growth of HHFDC's Honolulu County median income. | [Rent growth](simulator-logic.md#rent-growth) |
-| The Bill 7 pre-construction grant pays a 15% prevailing wage premium on the whole hard cost, based on developer interviews and outside studies. | A 45% premium on the labor portion only. Labor is 25% of hard cost, so the premium is 11.25% of hard cost. The 45% is the average gap between Oʻahu prevailing wage rates and Honolulu market wages. | [Bill 7: Prevailing wage premium](pathways/bill7.md#prevailing-wage-premium) |
 | Park dedication has two routes: build a park (the $300 application fee plus the cost of building a public or private park), or pay the $200 in-lieu fee plus the fair market value of the land. | Two options: **in lieu** (the application fee plus the fair market value of the park land) and **exempt** (no park dedication cost). The park construction route was removed; its unused cost code is still in the code. | [Park dedication](simulator-logic.md#park-dedication) |
 
 ## Loopholes
 
 | Loophole | Status |
 | --- | --- |
-| A project that meets the requirements of both Bill 7 and 201H can stack their grants and subsidies (ROH Chapter 32, Articles 4 and 5). | **Not modeled.** Each run is a single pathway. See [Model-wide Assumptions](simulator-logic.md#model-wide-assumptions), [Bill 7](pathways/bill7.md) and [201H](pathways/h201.md). |

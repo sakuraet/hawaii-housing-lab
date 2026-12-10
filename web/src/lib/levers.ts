@@ -3,7 +3,6 @@
 import { useCallback, useState } from "react";
 import {
   countyParkingRatio,
-  GRANT,
   legalParkingRatio,
   type ParcelOutput,
 } from "feasim-challenge";
@@ -20,11 +19,6 @@ import {
 
 export { BILL6_DEFAULTS, defaultsFor, PROGRAM_DEFAULTS };
 
-// unlocked grant amount follows the grant type's statutory award (same rule
-// as the calculator)
-const statutoryGrantFor = (s: GaugeInputs) =>
-  s.grant_type === "pre_construct" ? GRANT.pre_construct : GRANT.post_construct;
-
 // the scenarios checked; none is the baseline
 const scenarioIn = (s: GaugeInputs) => s.scenarios ?? [];
 
@@ -33,8 +27,6 @@ const defaultValueFor = <K extends keyof GaugeInputs>(
   state: GaugeInputs,
   county?: string
 ): GaugeInputs[K] => {
-  if (key === "grant_amount")
-    return statutoryGrantFor(state) as GaugeInputs[K];
   return defaultsFor(scenarioIn(state), county)[key];
 };
 
@@ -71,23 +63,7 @@ export function useLevers(initial?: GaugeInputs, county?: string) {
     key: K,
     value: GaugeInputs[K]
   ) => {
-    // a new grant type moves an unlocked grant amount with it
-    const followGrant =
-      key === "grant_type" && modified.grant_amount === undefined;
-    const nextGrantAmount = followGrant
-      ? statutoryGrantFor({
-          ...inputs,
-          grant_type: value as GaugeInputs["grant_type"],
-        })
-      : undefined;
-
-    setInputs((prev) => ({
-      ...prev,
-      [key]: value,
-      ...(nextGrantAmount !== undefined
-        ? { grant_amount: nextGrantAmount }
-        : {}),
-    }));
+    setInputs((prev) => ({ ...prev, [key]: value }));
     setModified((prev) => {
       const next = { ...prev };
       if (value === defaultValueFor(key, inputs, county)) delete next[key];
@@ -181,9 +157,7 @@ export function derivedLevers(
               county
             ),
       }
-    : inputs.program === "bill6" ||
-    inputs.program === "standard" ||
-    inputs.program === "h201"
+    : inputs.program === "bill6"
       ? {
           parking_ratio: parcel?.row.parking_exempt
             ? 0

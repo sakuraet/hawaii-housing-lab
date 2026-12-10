@@ -7,14 +7,14 @@
 // Rules are law or published schedules, each with a source. Assumptions are
 // estimates we chose, kept apart so they can be varied in sensitivity runs.
 // Values that are the same everywhere (finance terms, BTC construction
-// factors) stay in the engine. See docs/notes/ADDING_A_COUNTY.md.
+// factors) stay in the engine. See the county notes in docs/notes/.
 
 import type { Schedule } from "./schedule";
 
 /** a pathway's program id; matches ProgramId in calculations/calc-shared.
  *  "current" is current zoning in any county; "bill6" is Honolulu's name for
  *  its current zoning (Ord. 26-7), and the two run the same there */
-export type PathwayId = "current" | "bill6" | "standard" | "bill7" | "tod" | "h201";
+export type PathwayId = "current" | "bill6" | "tod";
 
 /** height step-back ("wedding cake") above a trigger height */
 export interface StepBackRule {
@@ -72,8 +72,7 @@ export interface ZoneRules {
    *  from `far.bill6` and `lot_coverage.bill6` instead */
   current?: CurrentZoningRules;
   /** FAR by Honolulu pathway, as a function of lot size. A pathway not
-   *  listed either sets its own FAR whatever the zone (Bill 7's statutory
-   *  4.0) or has no FAR in this zone (0) */
+   *  listed has no FAR in this zone (0) */
   far?: Partial<Record<PathwayId, Schedule>>;
   /** maximum building area as a share of the lot, by Honolulu pathway */
   lot_coverage?: Partial<Record<PathwayId, Schedule>>;
@@ -268,8 +267,6 @@ export interface StateRules {
   name: string;
   /** affordable rent as a share of household income (HHFDC: 30%) */
   affordable_rent_income_share: number;
-  /** HRS 201H: affordable share of units must be more than this */
-  h201_min_affordable_frac: number;
   /** conveyance tax paid by the seller, lowest price bracket first: the
    *  bracket's rate applies to the whole price, not marginally */
   conveyance_tax: ConveyanceTaxBracket[];

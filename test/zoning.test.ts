@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   baseFar,
-  calcFAR,
   calcFarBill6,
   commercialFracByZone,
   excavationDepthByZone,
@@ -35,7 +34,7 @@ const strict: Locality = {
     ...honolulu.rules,
     zones: {
       "R-TEST": {
-        far: { bill6: flat(1.25, "test"), standard: flat(0.75, "test"), tod: flat(2.0, "test") },
+        far: { bill6: flat(1.25, "test"), tod: flat(2.0, "test") },
         lot_coverage: { bill6: flat(0.5, "test") },
         commercial_coverage: 0.25,
         open_space_far_ceiling: 3.0,
@@ -68,25 +67,24 @@ describe("zone lookups", () => {
 
   it("the FAR functions read whichever locality they are given", () => {
     expect(calcFarBill6("R-TEST", strict)).toBe(1.25);
-    expect(calcFAR("R-TEST", 20000, strict)).toBe(0.75);
     expect(baseFar("R-TEST", 20000, strict)).toBe(2.0);
     // and default to Honolulu
     expect(calcFarBill6("A-2")).toBe(3.0);
   });
 
   it("a pathway with no FAR in a zone gives 0", () => {
-    expect(zoneFar(strict, "R-TEST", "h201", 20000)).toBe(0);
+    expect(zoneFar(strict, "R-TEST", "current", 20000)).toBe(0);
   });
 });
 
 describe("coverage, open space, commercial share and step-backs", () => {
   it("Honolulu gives a zone with no coverage rule the 60% fallback", () => {
     expect(zoneCoverage(honolulu, "I-2", "bill6", 20000)).toBe(FALLBACK_LOT_COVERAGE);
-    expect(lotCoverage("XYZ", 20000)).toBe(FALLBACK_LOT_COVERAGE);
+    expect(lotCoverage("XYZ")).toBe(FALLBACK_LOT_COVERAGE);
   });
 
   it("a strict locality stops on a pathway with no coverage rule", () => {
-    expect(() => lotCoverage("R-TEST", 20000, strict)).toThrow(/no standard lot coverage for zone "R-TEST"/);
+    expect(() => lotCoverage("R-TEST", strict)).toThrow(/no tod lot coverage for zone "R-TEST"/);
   });
 
   it("the functions read whichever locality they are given", () => {

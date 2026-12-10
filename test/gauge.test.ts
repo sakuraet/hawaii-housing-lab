@@ -9,7 +9,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  BILL7_MAX_HEIGHT,
   bicycleRequired,
   calcParcel as calcParcelAt,
   calcSingle,
@@ -40,7 +39,7 @@ const parcelInputs = (...[program, parcel, levers = {}, opts]: Parameters<typeof
   parcelInputsAt(program, parcel, { ...FEASIM_LAND, ...levers }, opts);
 
 const SAMPLE = parcels as unknown as Record<ProgramId, Parcel[]>;
-const PROGRAMS: ProgramId[] = ["bill6", "bill7", "standard", "tod", "h201"];
+const PROGRAMS: ProgramId[] = ["bill6", "tod"];
 const TIERS = ["base", "minor_sd", "major_sd", "with_benefits"] as const;
 const INDUSTRIAL = ["I-1", "I-2", "I-3", "IMX-1"];
 
@@ -140,7 +139,6 @@ describe.each(PROGRAMS)("gauge: %s", (program) => {
     for (const { parcel, r } of results) {
       const env = pathwayEnvelope(program, parcel);
       expect(r.height_limit, parcel.tmk).toBe(env.height_limit);
-      if (program === "bill7") expect(r.height_limit, parcel.tmk).toBeLessThanOrEqual(BILL7_MAX_HEIGHT);
     }
   });
 
@@ -168,7 +166,7 @@ describe("gauge: Article 6 parking on real parcels", () => {
   const article6 = (program: ProgramId, parcel: Parcel) =>
     calcSingle({ ...parcelInputs(program, parcel), parking_ratio: undefined });
 
-  for (const program of ["bill6", "standard", "h201"] as const) {
+  for (const program of ["bill6"] as const) {
     it(`${program}: the default ratio builds stalls on exempt parcels too`, () => {
       for (const parcel of SAMPLE[program]) {
         const r = calcParcel(program, parcel);
@@ -206,17 +204,8 @@ describe("gauge: Article 6 parking on real parcels", () => {
     });
   }
 
-  it("bill7: no required parking, loading or bicycle parking", () => {
-    for (const parcel of SAMPLE.bill7) {
-      const r = calcParcel("bill7", parcel, { parking_ratio: 0 });
-      expect(r.parking_stalls, parcel.tmk).toBe(0);
-      expect(r.loading_spaces ?? 0, parcel.tmk).toBe(0);
-      expect(r.bicycle_spaces ?? 0, parcel.tmk).toBe(0);
-    }
-  });
-
   it("a stall minimum never adds units", () => {
-    for (const program of ["bill6", "standard", "h201"] as const)
+    for (const program of ["bill6"] as const)
       for (const parcel of SAMPLE[program].filter((p) => !p.parking_exempt))
         expect(article6(program, parcel).max_units, parcel.tmk).toBeLessThanOrEqual(
           article6(program, { ...parcel, parking_exempt: true }).max_units

@@ -4,7 +4,7 @@ This page documents the logic every pathway runs on. All pathways follow the sam
 
 # Pipeline
 
-Every pathway's calc file (`calc-bill7.ts`, `calc-standard.ts`, etc.) runs these steps in order:
+Every pathway's calc file (`calc-bill6.ts`, `calc-tod.ts`) runs these steps in order:
 
 1. **Envelope and hard costs:** determine buildable area from zoning constraints, split it into residential and commercial, place the parking, size the unit count, and compute construction cost.
 2. **Soft costs:** permits, fees, water and wastewater charges, civil, park dedication, construction management.
@@ -36,7 +36,7 @@ Physical inputs (lot size, height, zone class) are user sliders in the Project V
 | Permitting, construction, lease-up | 18, 12 and 9 months | The same for every pathway and zone, in the Project View and the package (no longer set by zone) |
 | Operating expense ratio | 30% of EGI |  |
 | Unit mix | Half studio, half one-bedroom | Unit sizes: studio 300, one-bedroom 500, two-bedroom 700 sq ft |
-| Parking | 0.95 stalls per unit | Bill 7 0.35, TOD and 201H 0.9 ([Stalled](https://static1.squarespace.com/static/601374ae84e51e430a1829d8/t/68f15c7cbf563d6a7080bf8f/1760648316670/Stalled_FINAL.pdf) (Hawaiʻi Appleseed, 2025), Table 4; Bill 7 also developer interviews). A flat default: it does not follow the unit mix or the § 21-6.20(a) exemption |
+| Parking | 0.95 stalls per unit | TOD 0.9 ([Stalled](https://static1.squarespace.com/static/601374ae84e51e430a1829d8/t/68f15c7cbf563d6a7080bf8f/1760648316670/Stalled_FINAL.pdf) (Hawaiʻi Appleseed, 2025), Table 4). A flat default: it does not follow the unit mix or the § 21-6.20(a) exemption |
 
 ***Note:*** with `parking_ratio` left unset, the model applies the Article 6 minimum (0 on exempt parcels) instead. Only `calcSingle` can do this: `calcParcel` fills an unset lever from `DEFAULT_INPUTS`.
 
@@ -56,18 +56,18 @@ These hold in every pathway:
 
 - **Oʻahu only:** The zoning, fees, rents, sale prices and costs are for the City and County of Honolulu, as of 10/28/2026.
 - **A first-pass screen:** The model estimates whether a typical project could pencil. It is not an appraisal and does not design a specific building.
-- **One pathway per project:** Each run is a single pathway. In practice some projects have combined Bill 7 and 201H, and a project that qualifies for both could stack their grants and subsidies; the model does not combine them.
+- **One pathway per project:** Each run is a single pathway; the model does not combine pathways.
 - **One project per lot:** Each lot is developed alone, as one project, by one developer. The model does not combine adjacent lots or model a developer building several projects at once.
 - **Good standing:** The developer is in good standing with the City, so no fines or penalties apply.
 - **Floor area:** FAR counts housing and retail only, in every pathway. See [Floor area counted toward FAR](#floor-area-counted-toward-far).
-- **Funding:** The only public funding modeled is the Bill 7 grants. Other city and state programs, such as LIHTC, the Rental Housing Revolving Fund, Hula Mae Multi-Family (HMMF) and the Dwelling Unit Revolving Fund (DURF), are not included.
+- **Funding:** No public funding is modeled. City and state programs, such as LIHTC, the Rental Housing Revolving Fund, Hula Mae Multi-Family (HMMF) and the Dwelling Unit Revolving Fund (DURF), are not included.
 - **Housing types:** Multi-family rental buildings only. Every pathway's defaults are 100% rental (`rental_split` 1, `sale_split` 0); for-sale units are planned for later versions. Cluster housing and planned development housing (ROH Chapter 21) are not modeled.
 
 # Envelope and Hard Costs
 
 The envelope is the building the lot allows: the number of floors the height limit permits, each floor's footprint, and the floor area FAR allows. The model fills it with ground-floor retail, parking and homes, then prices the construction. The outputs `built_floors` and `built_height` report the storeys and feet actually built, parking included, which can be under the height limit when FAR or the unit count stops the building first. A partly filled top floor counts as a full storey, so the built height is always a whole number of floors. The project summary shows it as Built Height.
 
-***Note:*** `height_limit` and `max_far` override the pathway's envelope, including Bill 7's 60 ft cap. See the `SliderInputs` type for the full list, with units.
+***Note:*** `height_limit` and `max_far` override the pathway's envelope. See the `SliderInputs` type for the full list, with units.
 
 ***Citywide View levers:*** Max Height (-150 to +450 ft) and Max FAR (-2.0 to +6.0) start at Baseline, the limit the pathway gives each parcel, and add the same amount to every parcel's own limit. The simulator passes the result to `calcParcel` as `height_limit` and `max_far`. A parcel pushed to 0 or below is treated as 0, builds nothing, and shows as gray on the map. TOD parcels that are not applicable or not modeled do not change. The Project View has no parcel, so its sliders set the height and FAR directly.
 
@@ -85,7 +85,7 @@ The envelope is the building the lot allows: the number of floors the height lim
 | Ground-floor lobby | Not listed as excluded | Excluded (assumption) |
 | Attics, basements, lanais | Excluded | Not built by the model |
 
-***Model assumption:*** treating loading, bicycle parking and the ground-floor lobby as outside FAR goes further than the text of § 21-10.1. Loading and bicycle parking may fall under parking structures when they sit inside one, but the ordinance does not say so, and it has not been confirmed with the Department of Planning and Permitting. Where FAR limits the building, counting these spaces would leave less floor area for housing, so the model may slightly overstate units. The model applies the same rule in every pathway, including Bill 7, whose FAR comes from Chapter 32.
+***Model assumption:*** treating loading, bicycle parking and the ground-floor lobby as outside FAR goes further than the text of § 21-10.1. Loading and bicycle parking may fall under parking structures when they sit inside one, but the ordinance does not say so, and it has not been confirmed with the Department of Planning and Permitting. Where FAR limits the building, counting these spaces would leave less floor area for housing, so the model may slightly overstate units. The model applies the same rule in every pathway.
 
 ## Buildable area
 
@@ -106,7 +106,7 @@ Each limit is a cap, and the building is the largest one that fits under all of 
 - **Lot coverage and yards:** how big each floor plate is.
 - **FAR:** the most floor area, FAR × lot area.
 - **Parking:** the units whose required stalls fit on the ground floor, the podium, or a surface lot (see [Parking and Loading](#parking-and-loading)).
-- **Unit caps**, where the law sets one: Bill 7's unit cap and the IMX-1 cap under PD-T.
+- **Unit caps**, where the law sets one: the IMX-1 cap under PD-T.
 
 Units built are the fewest any of these allows. Raising a limit that isn't the binding one leaves the building and its results unchanged: Max FAR on a lot its height already caps, or Setbacks on a lot FAR already caps, for example. Loading and bicycle parking are sized for the units built (see [Loading spaces](#loading-spaces--21-6110-table-21-65)), so they don't change when a limit that doesn't bind is raised.
 
@@ -170,7 +170,7 @@ A B-1 or B-2 lot can't be all housing. Table 21-5.1 permits multi-unit dwellings
 
 **Retail that is required** is built whether or not the Use Mix toggle is on. It counts toward FAR, costs and earns what any retail does, and needs stalls off exempt lots and loading. With the toggle on, the Ground-Floor Retail share sets its size, but never below what option (B) needs; a share of 0% is the same as the toggle off. The slider is hidden while the toggle is off, so the default 10% applies then.
 
-**Where it applies:** Standard, Before Ord. 26-7, 201H (the model assumes no project-specific exemption) and TOD, except an IPD-T project with approval: it takes BMX-3 uses (§ 21-9.100-5(d)(1)), which is our reading and is not confirmed with the Department of Planning and Permitting. IPD-T lots at Base or that can't be approved, and all PD-T lots (§ 21-9.100-7), are covered. Bill 7 sets its own standards and has no B-1 or B-2 parcels.
+**Where it applies:** Standard and TOD, except an IPD-T project with approval: it takes BMX-3 uses (§ 21-9.100-5(d)(1)), which is our reading and is not confirmed with the Department of Planning and Permitting. IPD-T lots at Base or that can't be approved, and all PD-T lots (§ 21-9.100-7), are covered.
 
 **Effect:** on the Citywide View's B-1 and B-2 parcels under Standard at default settings, units fall 6.8% in B-1 (39,612 to 36,900) and 1.1% in B-2 (257,286 to 254,430), 0.3% of all Standard units. Units rated strong fall more, from 749,616 to 594,013 across Standard (188,411 to 31,911 in B-2): many B-2 lots sit within a few hundredths of a point of the return on cost they need, so the space moves them to marginal. That drop comes mostly from the assumed size of (A)'s shop: with a 1,000 sq ft shop instead of 10% of the ground floor, 179,499 units in B-2 would be rated strong.
 
@@ -227,7 +227,7 @@ Apartment, AMX, B-1, industrial and IMX-1 zones have no bonus in the model.
 
 ***Example:*** a 20,000 sq ft BMX-4 lot gets 3.5 bonus FAR, gives up 7,000 sq ft of plaza and builds on the remaining 13,000 sq ft. A 20,000 sq ft BMX-3 lot gets 1.0 bonus FAR and gives up 4,000 sq ft. Arcades, which earn 3 sq ft (5 in BMX-4) per square foot, are not modeled. The plaza stays set aside even when the user overrides Max FAR. An overridden Max FAR includes the bonus, so "auto" may still build it at Max FAR less the bonus. With `open_space_bonus_mode` "off", the override is the FAR built and no plaza is set aside: BMX-3 at a proposed 4.0 builds the full 4.0, not 4.0 less a 1.0 bonus.
 
-***Note:*** Bill 7 never takes the bonus. In TOD the comparison runs only when the FAR without the bonus is known: when the user sets Max FAR, or in the Citywide View, where the parcel's TOD envelope supplies it. Otherwise the TOD tier's FAR, which already includes the bonus, is used as is.
+***Note:*** in TOD the comparison runs only when the FAR without the bonus is known: when the user sets Max FAR, or in the Citywide View, where the parcel's TOD envelope supplies it. Otherwise the TOD tier's FAR, which already includes the bonus, is used as is.
 
 ### Unit type and unit mix
 
@@ -247,7 +247,7 @@ Units = net residential area ÷ average unit size, rounded down. Some pathways a
 
 Several zoning districts require buildings to step back as they get taller. Above a set height, the side and rear setbacks (and in Waikiki the front setback too) grow by 1 ft for every 10 ft of additional height. The model applies this storey by storey, so upper floors get smaller and the building takes a stepped shape. The step-back applies to everything built at that height: ground-floor and podium parking as well as residential floors.
 
-Which zones step back, and by how much, is on the pathway pages: the zone rules are in [Standard](pathways/bill6.md#height-setbacks), the pathways that build to the underlying zone use the same rules, Bill 7 has none, and the Waikiki precincts also step back the front yard (see [Special districts](pathways/special-districts.md#height-setbacks)).
+Which zones step back, and by how much, is on the pathway pages: the zone rules are in [Standard](pathways/bill6.md#height-setbacks), TOD uses the same rules through the underlying zone, and the Waikiki precincts also step back the front yard (see [Special districts](pathways/special-districts.md#height-setbacks)).
 
 ### How it is modeled
 
@@ -297,7 +297,7 @@ The model builds the off-street parking and loading that ROH Chapter 21, Article
 
 ### Requirements
 
-The rules below are the ROH Chapter 21, Article 6 minimum. Each pathway page says which of them apply: Standard, Before Ord. 26-7 and 201H apply the full minimum, TOD requires loading but no car parking, and Bill 7 requires neither.
+The rules below are the ROH Chapter 21, Article 6 minimum. Each pathway page says which of them apply: Standard applies the full minimum, and TOD requires loading but no car parking.
 
 #### Exempt parcels
 § 21-6.20(a) requires no parking in the Primary Urban Center and Ewa development plan areas (except residential, agricultural and preservation districts) or within 0.5 miles of a rail station. Each parcel in the Citywide View carries `parking_exempt`, and the pathways that apply the Article 6 minimum read it. An exempt parcel needs no housing or retail stalls but still needs loading (§ 21-6.110 is not exempted). "Residential districts" means R-3.5 to R-20 only; apartment and apartment mixed-use are separate district classes, so no modeled parcel falls into the carve-out. The Project View has no parcel, so its below-minimum warning always uses the non-exempt minimum.
@@ -312,7 +312,7 @@ Dropping stalls from the exempt parcels frees ground and podium floors for units
 \text{stalls} = \mathrm{round}\left(j_h \times r \times \text{units} + j \times \frac{\text{retail sq ft}}{500}\right)
 ```
 
-- **r:** stalls per unit, set by the Parking lever. It defaults to 0.95 (Bill 7 0.35, TOD and 201H 0.9). With the lever unset, the model uses the legal minimum: the unit mix's average private dwelling area ÷ 1,000. Common areas and accessory recreation areas are excluded (§ 21-6.20(b)(2)(A)), so the unit sizes alone count: studio 300, one-bedroom 500, two-bedroom 700 sq ft.
+- **r:** stalls per unit, set by the Parking lever. It defaults to 0.95 (TOD 0.9). With the lever unset, the model uses the legal minimum: the unit mix's average private dwelling area ÷ 1,000. Common areas and accessory recreation areas are excluded (§ 21-6.20(b)(2)(A)), so the unit sizes alone count: studio 300, one-bedroom 500, two-bedroom 700 sq ft.
 - **j:** 0.9 when housing and retail both need stalls (Table 21-6.2, residential with retail/commercial), else 1. Retail that B-1 and B-2 require counts, whether or not the Use Mix toggle is on.
 - **j<sub>h</sub>:** the same as j with the Parking lever unset, since r is then the legal minimum. With the lever set it is 1: § 21-6.30(g) reduces *required* stalls, and the lever is what the project chooses to build.
 - A fraction of 0.5 or more rounds up (§ 21-6.20(b)(1)).
@@ -371,7 +371,7 @@ the Industrial and Hotel rows of Table 21-6.3 (the model builds no industrial of
 | Ground floor | Inside the building's ground floor (tuck-under), behind any retail | 330 sq ft | $190 per sq ft | $62,700 |
 | Podium | Whole parking floors between the ground floor and the housing | 330 sq ft | $190 per sq ft | $62,700, plus the empty part of the top podium floor, which is built whole |
 
-1. **Surface lot first:** The building is made as slim as the floor area allows. With a tall height limit this can produce an implausibly thin building: a 5,000 sq ft Bill 7 lot at FAR 2 and 450 ft reports 26 floors averaging 231 sq ft. The model sets no minimum floor size, so read Built Height with care on surface-lot projects. If every stall and the loading fit on the open part of the ground plate, they become a surface lot and the building keeps all its units. Surface parking stays inside the yards and the lot-coverage area (§ 21-6.80(a)).
+1. **Surface lot first:** The building is made as slim as the floor area allows. With a tall height limit this can produce an implausibly thin building: a 5,000 sq ft lot at FAR 2 and 450 ft can report 26 floors averaging 231 sq ft. The model sets no minimum floor size, so read Built Height with care on surface-lot projects. If every stall and the loading fit on the open part of the ground plate, they become a surface lot and the building keeps all its units. Surface parking stays inside the yards and the lot-coverage area (§ 21-6.80(a)).
 2. **Then inside the building:** Retail (when on) takes its share of the ground floor, then stalls at 330 sq ft each. A leftover ground floor at least one unit's gross size becomes housing; anything smaller is lobby, charged at the residential hard cost.
 3. **Podium floors:** Stalls that don't fit go on whole podium floors above. For each podium height the model finds the most units whose stalls still fit, and keeps the arrangement with the most units. More parking therefore never produces more units. The unit count is found by a direct search for the most units whose stalls still leave room for them; an earlier version stepped down from an upper bound and could stop short (one 248,815 sq ft A-2 lot showed 597 units where 628 fit), and the fix raised units 0.1–0.6% depending on the pathway.
 4. **Income:** Stalls × $100 per month × 12, added to potential gross income.
@@ -438,11 +438,11 @@ Each pathway's default setting and its waivers are listed on its [pathway page](
 
 The requirement is the lesser of 110 sq ft per unit and 10% of the "maximum permitted floor area" (§ 22-7.5). The same rule covers apartment, resort and mixed-use districts (§ 22-7.5(b)(1)), planned developments such as PD-T (§ 22-7.5(b)(2)) and multifamily housing in special district precincts (§ 22-7.5(c)(2)), so it is the same in every pathway. The model applies it to the floor area it builds, bonus floor area included; DPP counts a project's granted floor area, not the base zoning's ([Halewaiolu Senior Residences, 2020/GEN-16](https://hnldoc.ehawaii.gov/hnldoc/document-download?id=8192), Table 5: 5.9 FAR rather than 4.0).
 
-Park land is charged only on units not exempt under § 22-7.3(j). § 22-7.3(j) exempts four kinds of affordable units: (1) Chapter 29 affordable units; (2) affordable units under a PD-T or IPD-T permit (§ 21-9.100-10, -5); (3) affordable rentals under HRS § 201H-36(a)(5); and (4) Chapter 32 rentals at or below 100% AMI, at or below HUD's 100% AMI rent limits. In the model only 201H (units at 80% AMI) and Bill 7 have affordable units; current zoning, pre-Ord. 26-7 and TOD charge every unit.
+Park land is charged only on units not exempt under § 22-7.3(j). § 22-7.3(j) exempts four kinds of affordable units: (1) Chapter 29 affordable units; (2) affordable units under a PD-T or IPD-T permit (§ 21-9.100-10, -5); (3) affordable rentals under HRS § 201H-36(a)(5); and (4) Chapter 32 rentals at or below 100% AMI, at or below HUD's 100% AMI rent limits. In the model, Standard and TOD have no affordable units by default, so they charge every unit.
 
 The Park Dedication toggle sets how it is paid: in lieu (a $200 application fee plus "the value of the land that would otherwise have been required", § 22-7.3(a), at the land cost) or exempt (no cost). The toggle means the same in every pathway: in lieu charges the units § 22-7.3(j) does not exempt, which in the model are the market units.
 
-**Land value.** The model values the park land at the Land Cost lever. DPP values it at the market value of similar lots in the zone with the proposed development, not the assessed value: in the Halewaiolu report it used $300 per sq ft where the applicant used the $53.20 assessed value. The Land Cost lever is a market price for a developable lot, so it follows DPP's approach rather than the assessed value. It may still run low where a project gets more floor area than the base zoning allows (a TOD bonus, or 201H above the base FAR), since DPP values the land with that development in mind. The code keeps the Land Cost lever; the residual land value can't stand in for it, since the residual land value depends on the fees, park dedication included.
+**Land value.** The model values the park land at the Land Cost lever. DPP values it at the market value of similar lots in the zone with the proposed development, not the assessed value: in the Halewaiolu report it used $300 per sq ft where the applicant used the $53.20 assessed value. The Land Cost lever is a market price for a developable lot, so it follows DPP's approach rather than the assessed value. It may still run low where a project gets more floor area than the base zoning allows (a TOD bonus), since DPP values the land with that development in mind. The code keeps the Land Cost lever; the residual land value can't stand in for it, since the residual land value depends on the fees, park dedication included.
 
 ***Sunset:*** § 22-7.3(j) is repealed on June 30, 2027 (Ords. 18-1 and 19-8). After that, affordable units owe park dedication unless the Council extends it or the project gets another waiver. The model keeps the exemption.
 
@@ -460,7 +460,7 @@ Construction management is 3% of hard cost, in every pathway.
 
 ### Soft cost assumptions
 
-- **Zoning permit fees:** none in Standard, Before Ord. 26-7, Bill 7 or 201H beyond plan review. TOD pays its own zoning and special district fees (see [TOD](pathways/tod.md#fees-waivers-and-taxes)).
+- **Zoning permit fees:** none in Standard beyond plan review. TOD pays its own zoning and special district fees (see [TOD](pathways/tod.md#fees-waivers-and-taxes)).
 - **Building permit valuation:** the "total valuation of work" for the building permit and plan review fees is the hard cost, taken per unit.
 - **Certificate of occupancy:** only the temporary certificate ($200) is charged.
 - **Environmental review:** every project pays both the EA and the EIS application fees ($600 and $1,200).
@@ -563,7 +563,7 @@ The BWS table also has rows for smaller meters, from 5/8" ($500) to 2" ($1,700),
 
 ### 5. Waivers and the Impact Fees toggle
 
-BWS may waive WSFC and new meter charges for affordable or homeless dwelling units certified by the appropriate City and County of Honolulu agency. The waiver is a BWS Board policy (September 2018), not a City ordinance. It is keyed to unit certification rather than to a pathway, so it can reach Bill 7, 201H, TOD (PD-T/IPD-T) and Chapter 29 affordable units alike.
+BWS may waive WSFC and new meter charges for affordable or homeless dwelling units certified by the appropriate City and County of Honolulu agency. The waiver is a BWS Board policy (September 2018), not a City ordinance. It is keyed to unit certification rather than to a pathway, so it can reach TOD (PD-T/IPD-T) and Chapter 29 affordable units alike.
 
 | Toggle setting | WSFC | New meter cost |
 | --- | --- | --- |
@@ -739,8 +739,6 @@ Each pathway sets its affordable share of units, listed in the Affordability sec
 
 Affordable and market rents both grow 4% a year: Honolulu's HUD income limits, which set the affordable rent caps, grew 4.4% a year from 2015 to 2026, and market rents grew 3.6% to 4.3% a year. The constants are `FINANCING.ami_escalation` (to lease-up) and `HOLD.annual_rent_growth` (over the hold) in `src/calculations/calc-shared.ts`.
 
-Bill 7's affordable rent cap is tied to HUD's current limits, so it rises every year (see [Bill 7](pathways/bill7.md#affordability)).
-
 #### Aging
 
 Over the hold, a building's market rents fall behind those of new buildings. Market rent, parking and retail income grow 0.5% a year slower than rent growth, so 3.5% instead of 4% (`HOLD.age_rent_drag`, applied in `holdEgi`). Affordable rents keep the full 4%: they are set by HUD's limits, which bind whatever the building's age.
@@ -749,7 +747,7 @@ Over the hold, a building's market rents fall behind those of new buildings. Mar
 - **Why 0.5% of rent:** depreciation varies widely by metro, from 2.95% a year in Dallas to 0.42% in Los Angeles (their Table 5), and it is notably lower where land is physically scarce. Physical land constraints alone explain over 40% of the variation across metros. Honolulu is not in their sample, so the model takes the land-scarce coastal metros at a new building's age (1 to 10 years): Los Angeles 0.25–0.32%, Boston 0.69–0.70%, San Diego 0.70–0.81%, Seattle 0.76–0.83%, San Francisco 1.09–1.00% and New York 1.19–1.06%, about 0.8% a year. 92% of that from income is about 0.7% a year off NOI. Operating expenses and property tax grow on their own series, so a drag on rent moves NOI about 1.45 times as much (EGI is about 1.45 times NOI): 0.7% of NOI is about 0.5% of rent. Their national 1.38% would be a 1% drag.
 - **What it measures:** buildings of different ages sold in the same year (the model has year and metro dummies), so it is a building's decline relative to new buildings, not after inflation. The model subtracts it from market rent growth, which follows the market as a whole.
 - **Uncertain:** this is inferred from comparable metros, not measured on Oʻahu. Test 0.25% to 1%. Their owners keep spending on capital improvements (over 2% of value a year at NCREIF properties), which this model does not charge.
-- **Effect:** on a 20,000 sq ft BMX-3 lot at 60 ft under current zoning, levered IRR at a 20-year hold falls from 13.2% to 12.2% (11.1% at a 1% drag), and at a 1-year hold from 21.3% to 20.9%. Bill 7 moves least (0.3 points or less), since 80% of its units are affordable.
+- **Effect:** on a 20,000 sq ft BMX-3 lot at 60 ft under current zoning, levered IRR at a 20-year hold falls from 13.2% to 12.2% (11.1% at a 1% drag), and at a 1-year hold from 21.3% to 20.9%.
 
 **Affordable rents follow HUD income limits:** Honolulu's median family income grew 4.05% a year from 2015 ($86,900) to 2025 ($129,300), and the income limits that set rent caps grew 4.4% a year from 2015 to 2026. The 2026 increase of 1.3% followed a 9.2% year. HUD caps any single year's increase at 10%, and the limits used for these projects don't fall. Since 2020, growth has averaged 3.4% a year.
 
@@ -836,14 +834,13 @@ The residual land value is the most a developer could pay for the land and still
 ```
 
 ```math
-\text{RLV} = \frac{\text{residual}}{(1 + \text{target return})^{\text{months}/12}} + \sum_{m} \frac{\text{grant}_m}{(1 + \text{target return})^{m/12}}
+\text{RLV} = \frac{\text{residual}}{(1 + \text{target return})^{\text{months}/12}}
 ```
 
 - **Selling costs:** 3.5% of GDV (the disposition cost) plus the conveyance tax on GDV (see [Selling Costs](#selling-costs)).
 - **Project cost:** development cost (1.1 × hard + soft) plus financing cost, with the loan sized on construction cost only.
 - **Profit:** 15% of project cost.
 - **Target return:** 11.5% a year, the carry on the land from purchase to stabilization.
-- **Grants ([Bill 7](pathways/bill7.md#grants) only):** each grant payment is discounted from the month it is paid (grant_m): the pre-construction subsidy evenly over the construction months, the post-construction grant when construction ends. The package reports the parts as rlv_land_carry (the divisor) and rlv_grants_pv (the grants term), so RLV rebuilds from them to within $1.
 
 RLV per sq ft = RLV ÷ lot area, compared against the land cost per sq ft.
 
@@ -855,7 +852,7 @@ The flip and hold strategies (see Financing) each produce monthly equity cash fl
 
 | Metric | Explanation | Poor | Marginal | Strong |
 | --- | --- | --- | --- | --- |
-| Return on cost | Stabilized NOI ÷ total development cost, net of grants (Bill 7 grants come off the cost at face value) | More than 100 bps below the target | Within 100 bps below the target | At or above the target (cap rate + 1.5%, so 6.6% by default) |
+| Return on cost | Stabilized NOI ÷ total development cost | More than 100 bps below the target | Within 100 bps below the target | At or above the target (cap rate + 1.5%, so 6.6% by default) |
 | RLV per square foot | What the project could pay for land and still hit target returns, as a share of the land price | Below 90% | 90–110% | 110% and above |
 | Equity multiple | Total dollars returned per dollar of equity, ignoring timing | Below 2.0× | 2.0–2.5× | 2.5× and above |
 | Levered IRR | Annualized return on developer equity, sensitive to timing | Below 8% | 8–12% | 12% and above |

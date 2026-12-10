@@ -55,8 +55,8 @@ Values are trusted in this order, and each value below says which kind it is:
 | `id` | `"hi-hawaii"` | State code and place, as `checkLocality` requires |
 | export name | `hawaiiCounty` | `hawaii` is already the state's rules (`../state`) |
 | `name` | County of Hawaiʻi | The official name |
-| `state` | `hawaii` | Statewide rules: affordable rent at 30% of income, the 201H threshold |
-| `pathways` | `["current"]` | Bill 6, Bill 7, TOD and Standard are Honolulu ordinances; 201H isn't modeled for the county yet |
+| `state` | `hawaii` | Statewide rules: affordable rent at 30% of income |
+| `pathways` | `["current"]` | Bill 6 (Standard) and TOD are Honolulu ordinances; 201H isn't modeled for the county yet |
 | `unknown_zone` | `"error"` | A zone not in `zones.ts` stops the run, so a missing code is noticed |
 | `inclusionary` | not set | HCC Chapter 11 applies to rezonings only (see [Income limits](#income-limits-and-affordable-rents)) |
 
@@ -443,7 +443,7 @@ Every row of the team's Hawaiʻi County Rule Sheet against the config. **Same** 
 | Property tax | FY27 Apartment $11.70, Long-Term Rental $7.75, Affordable $5.75 | Same; Apartment used, per the class rules in 19-53 | Same |
 | General excise tax | 4.5% | — | Not modeled (as for Honolulu) |
 | 201H | Applies statewide | — | Not modeled yet |
-| Bill 6, Bill 7, TOD, Waikīkī | Don't apply | Current zoning only | Same |
+| Bill 6, TOD, Waikīkī | Don't apply | Current zoning only | Same |
 | Timing, hard cost, rents, vacancy, opex, cap rate, absorption | Not researched | Honolulu's | Same (still open) |
 | Lava hazard, SMA, water availability | Not covered | — | Not modeled |
 

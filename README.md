@@ -38,7 +38,6 @@ Run these from the repository root, on a clean checkout:
 | `scripts/` | Scripts that collect data, build the parcel set and run it through the engine; see [scripts/README.md](scripts/README.md) |
 | `data/sample/` | Sample set for tests |
 | `docs/` | Documentation |
-| `templates/` | Example county templates |
 
 **Requirements:** Node.js 24 and npm. CI runs the same commands on Ubuntu with Node.js 24 (see `.github/workflows/ci.yml`).
 
@@ -89,4 +88,4 @@ Dependencies are permissively licensed; the full list is in the SBOM, [sbom.spdx
 - **Patrick Spence:** the probability-of-development (take-up) analysis in [`pdev/`](pdev/README.md): the data, the curves and their documentation. The dashboard's homes-in-five-years card runs his apartment curve ([PDEV.md](docs/notes/PDEV.md)).
 - **Phillip Lee:** the transit-oriented density work: the Skyline stations and frequent bus stops (`src/scenarios/transit.ts`, `src/scenarios/gtfs.ts`, `scripts/bus-stops.mjs`), each parcel's distance to them (`scripts/transit-distances.mjs`), and the benchmark TOD rule (`src/scenarios/tod.ts`). See [SCENARIO_LAYER.md § 4](docs/notes/SCENARIO_LAYER.md#4-transit-oriented-density).
 - **Sakura Takahashi:** the model and the tool: the pro forma's later changes in UHERO's `@uhero/feasim` and their port here; the county configs for Maui, Hawaiʻi County and Kauaʻi ([docs/notes](docs/notes/)); the scenario layer (`src/scenarios/`) and the homes-in-five-years card (`src/production/pdev.ts`); the dashboard in `web/`; the Oʻahu rebuild from public data (`scripts/build_oahu.py`); and the submission documents.
-- **Trey Gordner:** gathered the statewide zoning and parcel data and wrote the Python pipeline that downloads it, cleans it and overlays zoning on parcels (`scripts/build_data.py`, `fetch_data.py`, `clean_parcels.py`, `clean_zoning.py`, `join_zoning.py`, `export_parcels.py`, `export_map.py`; see [DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md)). Also policy guidance on how the zoning pathways and rules are modeled, such as Bill 7's parking.
+- **Trey Gordner:** gathered the statewide zoning and parcel data and wrote the Python pipeline that downloads it, cleans it and overlays zoning on parcels (`scripts/build_data.py`, `fetch_data.py`, `clean_parcels.py`, `clean_zoning.py`, `join_zoning.py`, `export_parcels.py`, `export_map.py`; see [DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md)). Also policy guidance on how the zoning pathways and rules are modeled.

@@ -15,7 +15,7 @@ The Standard pathway is baseline development under the apartment and business di
 
 ## Height setbacks
 
-Standard applies each zone's step-back rule. Before Ord. 26-7, 201H and TOD apply the same rules through their underlying zone. Ord. 26-7 left these rules unchanged.
+Standard applies each zone's step-back rule. TOD applies the same rules through the underlying zone. Ord. 26-7 left these rules unchanged.
 
 | Zone | Rule | Yards affected | Source |
 | --- | --- | --- | --- |

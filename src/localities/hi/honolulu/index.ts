@@ -13,7 +13,7 @@ export const honolulu: Locality = {
   state: hawaii,
   // "current" is the same as "bill6" here: Honolulu's current zoning is
   // Ord. 26-7, read from each zone's far.bill6 and lot_coverage.bill6
-  pathways: ["current", "bill6", "standard", "bill7", "tod", "h201"],
+  pathways: ["current", "bill6", "tod"],
   // the original model gives an unlisted zone no FAR and 60% coverage
   unknown_zone: "fallback",
   rules: {

@@ -3,9 +3,6 @@
 
 import {
   BILL6_DEFAULT_HEIGHT_LIMIT,
-  DEFAULT_HEIGHT_LIMIT as BILL7_DEFAULT_HEIGHT_LIMIT,
-  H201_DEFAULT_HEIGHT_LIMIT,
-  STD_DEFAULT_HEIGHT_LIMIT,
   calcSingle,
   type ParcelOutput,
   type ProgramId,
@@ -13,7 +10,6 @@ import {
 } from "./calculations";
 import {
   baseFar,
-  calcFAR,
   legalParkingRatio,
   calcFarBill6,
   calcFarPdt,
@@ -35,10 +31,6 @@ import {
 import type { Locality } from "./core/locality";
 import { currentLimits } from "./core/zoning";
 import { assertPathway, getLocality } from "./localities";
-
-/** Bill 7's height cap, ft, and statutory FAR. */
-export const BILL7_MAX_HEIGHT = 60;
-export const BILL7_FAR = 4.0;
 
 /** A real parcel's physical envelope. */
 export interface Parcel {
@@ -63,7 +55,7 @@ export interface Parcel {
   /** "core" <= 1/4 mi, "tiz" 1/4 to 1/2 mi */
   tod_precinct?: "core" | "tiz";
 
-  // Standard, Bill 6 and 201H
+  // current zoning (Bill 6 in Honolulu)
   /** § 21-6.20(a): no off-street parking required */
   parking_exempt?: boolean;
 }
@@ -330,9 +322,6 @@ function todTierEnvelope(
 const DEFAULT_HEIGHT: Record<Exclude<ProgramId, "tod">, number> = {
   current: BILL6_DEFAULT_HEIGHT_LIMIT,
   bill6: BILL6_DEFAULT_HEIGHT_LIMIT,
-  bill7: BILL7_DEFAULT_HEIGHT_LIMIT,
-  standard: STD_DEFAULT_HEIGHT_LIMIT,
-  h201: H201_DEFAULT_HEIGHT_LIMIT,
 };
 
 /** A pathway's height limit and FAR for a parcel. `opts` is TOD only. */
@@ -343,7 +332,7 @@ export function pathwayEnvelope(
 ): Envelope {
   const loc = getLocality(parcel.locality);
   assertPathway(loc, program);
-  // TOD and Bill 7 are Honolulu pathways, so their rules stay Honolulu's
+  // TOD is a Honolulu pathway, so its rules stay Honolulu's
   if (program === "tod") return todEnvelope(parcel, opts);
   // the district's own height rules over the map's (BMX-4 above 350 ft only
   // on 35,000 sq ft lots); a starting height, which height_limit can override
@@ -362,26 +351,12 @@ export function pathwayEnvelope(
       const envelope = withOpenSpaceBonus(parcel.zone_class, height, limits.far, loc);
       return limits.max_units == null ? envelope : { ...envelope, max_units: limits.max_units };
     }
-    // 201H builds on current zoning, so it takes the Ord. 26-7 FAR too
     case "bill6":
-    case "h201":
-      return withOpenSpaceBonus(
-        parcel.zone_class,
-        height,
-        calcFarBill6(parcel.zone_class, loc, parcel.lot_sqft),
-        loc
-      );
-    case "bill7":
-      return {
-        height_limit: Math.min(height, BILL7_MAX_HEIGHT),
-        max_far: BILL7_FAR,
-      };
-    case "standard":
     default:
       return withOpenSpaceBonus(
         parcel.zone_class,
         height,
-        calcFAR(parcel.zone_class, parcel.lot_sqft, loc),
+        calcFarBill6(parcel.zone_class, loc, parcel.lot_sqft),
         loc
       );
   }
@@ -413,8 +388,8 @@ export function todOpenSpaceCostSqft(
 /** Each pathway's default assumptions, all but the parcel's envelope. With no
  *  `cap_rate` the model uses its flat 5.1%. */
 export const DEFAULT_INPUTS: Record<ProgramId, SliderInputs> = (() => {
-  const standard: SliderInputs = {
-    program: "standard",
+  const bill6: SliderInputs = {
+    program: "bill6",
     unit_type: "studio50_1br50",
     affordable_ami: "ami_80",
     market_ami: "ami_120",
@@ -443,56 +418,13 @@ export const DEFAULT_INPUTS: Record<ProgramId, SliderInputs> = (() => {
     sale_split: 0,
   };
   return {
-    standard,
     // no setback: the zone's yards apply, or 10 ft where it sets none; no
     // parking_ratio: the county's own minimum applies, except in Honolulu,
     // where current is bill6 and takes its 0.95 (see parcelInputs)
-    current: { ...standard, program: "current", setback: undefined, parking_ratio: undefined },
-    bill6: { ...standard, program: "bill6" },
+    current: { ...bill6, program: "current", setback: undefined, parking_ratio: undefined },
+    bill6,
     // stalled (hawaii appleseed 2025): discretionary rentals average 0.90
-    tod: { ...standard, program: "tod", floor_height: 10, parking_ratio: 0.9 },
-    h201: {
-      ...standard,
-      program: "h201",
-      affordable_ami: "ami_80",
-      market_ami: "ami_120",
-      affordability: 0.51,
-      // GET-exempt, so opex matches Bill 7
-      opex_ratio: 0.19,
-      // stalled (hawaii appleseed 2025): discretionary rentals average 0.90
-      parking_ratio: 0.9,
-    },
-    bill7: {
-      program: "bill7",
-      unit_type: "studio50_1br50",
-      affordable_ami: "ami_80",
-      market_ami: "ami_100",
-      include_retail: false,
-      retail_rent: 3,
-      retail_share: 0.1,
-      building_area_per_unit: 800,
-      // no grant_amount: the model takes it from grant_type (GRANT), so a
-      // pre-construction run gets $50,000 rather than the post-construction $12,000
-      grant_type: "post_construct",
-      hard_cost_per_sqft: 450,
-      land_cost: 130,
-      opex_ratio: 0.19,
-      // fees and park dedication waived (ROH 43-10.8)
-      waivable_fee_basis: "none",
-      park: "exempt",
-      setback: 10,
-      // stalled: bill 7 rentals average 0.27; 0.35 also from developer interviews
-      parking_ratio: 0.35,
-      permitting_months: 18,
-      const_months: 12,
-      leaseup_months: 9,
-      equity: 0.3,
-      permanent_rate: 0.07,
-      hold_years: 10,
-      amort_years: 30,
-      min_dscr: 1.15,
-      target_return: 0.115,
-    },
+    tod: { ...bill6, program: "tod", floor_height: 10, parking_ratio: 0.9 },
   };
 })();
 
@@ -516,8 +448,7 @@ export function countyLeverDefaults(locality?: string): Partial<SliderInputs> {
 /**
  * Model inputs for a parcel: pathway defaults, then the county's lever
  * defaults, then `levers` (undefined = not set), then the parcel's envelope.
- * `levers.height_limit` / `max_far` override the envelope, including Bill 7's
- * 60 ft cap. An overridden `max_far` includes any open-space bonus, unless
+ * `levers.height_limit` / `max_far` override the envelope. An overridden `max_far` includes any open-space bonus, unless
  * `open_space_bonus_mode` is "off": then it is the FAR built, with no plaza.
  * `opts` is TOD only.
  */
@@ -558,7 +489,7 @@ export function parcelInputs(
     delete inputs.far_without_bonus;
   }
   // § 21-6.20(a) exemption
-  if (program === "current" || program === "bill6" || program === "standard" || program === "h201")
+  if (program === "current" || program === "bill6")
     inputs.parking_exempt = parcel.parking_exempt;
   // Honolulu's current zoning is bill6, so it takes bill6's parking default;
   // other counties keep their own minimum, which 0.95 can be under

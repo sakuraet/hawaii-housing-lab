@@ -23,7 +23,7 @@ Feasim: Hawaii Housing Lab estimates how many apartment homes each county, and t
 
 - **Single-family homes, accessory dwelling units (ADUs) and missing middle** (2–6 units on single-family lots). The model is a multi-family rental pro forma. Outside Honolulu most new housing is single-family, so the neighbor-island totals are the apartment share only, not the county's total. Adding them needs a for-sale pro forma; see [Future work](notes/PDEV.md#future-work-single-family-homes).
 - **For-sale housing:** every project is a rental building.
-- **Public funding** other than Honolulu's Bill 7 grants (LIHTC, the Rental Housing Revolving Fund and similar programs are not modeled).
+- **Public funding** (LIHTC, the Rental Housing Revolving Fund and similar programs are not modeled).
 - **Combined lots:** each lot is developed alone, as one project.
 
 # Core Assumptions and Their Rationale

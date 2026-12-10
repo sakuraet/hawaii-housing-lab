@@ -75,7 +75,7 @@ export const BILL6_DEFAULT_HEIGHT_LIMIT = 30;
 export const BILL6_DEFAULT_FLOOR_HEIGHT = 10;
 export const BILL6_DEFAULT_LAND_COST = 130;
 export const BILL6_DEFAULT_PERMANENT_RATE = 0.0675;
-// every pathway but Bill 7 holds 8 years (DEFAULT_INPUTS)
+// every pathway holds 8 years (DEFAULT_INPUTS)
 export const BILL6_DEFAULT_HOLD_YEARS = 8;
 
 // =========================================================
@@ -687,8 +687,8 @@ export function calcbill6Single(sliders: SliderInputs): ParcelOutput {
   const hold_years = sliders.hold_years ?? BILL6_DEFAULT_HOLD_YEARS;
   const amort_years = sliders.amort_years ?? HOLD.amort_years;
   const min_dscr = sliders.min_dscr ?? 1.2;
-  // park dedication is only waived under Bill 7 (ROH 43-10.8); every other
-  // pathway pays the in-lieu fee unless the caller says otherwise
+  // every pathway pays the park dedication in-lieu fee unless the caller
+  // says otherwise
   const park = sliders.park ?? "in_lieu";
   const retail_rent = sliders.retail_rent ?? 5;
   const affordable_ami = sliders.affordable_ami ?? "ami_50";

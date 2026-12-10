@@ -3,12 +3,10 @@
 //
 // Architecture:
 //   calc-shared.ts    — shared constants, types, helpers (from assumptions.R)
-//   calc-bill7.ts     — Bill 7 calculator (ROH Chapter 32)
-//   calc-standard.ts  — Standard calculator (from calculator/standard/*.R)
+//   calc-bill6.ts     — current zoning (Honolulu's Ord. 26-7, and every other
+//                       county's "current" pathway)
 //   calc-tod.ts       — TOD calculator (IPDT/PDT/TOD Special Districts)
-//   calc-h201.ts      — 201-H housing
-//   calc-bill6.ts     — Bill 6 calculator (ROH Chapter 25, ordinance)
-//   calculations.ts   — this file: re-exports + dispatch
+//   index.ts          — this file: re-exports + dispatch
 
 import {
   BILL6_DEFAULT_EQUITY,
@@ -19,29 +17,6 @@ import {
   BILL6_DEFAULT_PERMANENT_RATE,
   calcbill6Single,
 } from "./calc-bill6";
-import {
-  calcBill7Single,
-  DEFAULT_AFFORDABLE_AMI,
-  DEFAULT_GRANT_TYPE,
-  DEFAULT_HEIGHT_LIMIT,
-  DEFAULT_HOLD_YEARS,
-  DEFAULT_INCLUDE_RETAIL,
-  DEFAULT_LAND_COST,
-  DEFAULT_MARKET_AMI,
-  DEFAULT_PERMANENT_RATE,
-  DEFAULT_RETAIL_RENT,
-} from "./calc-bill7";
-import {
-  calcH201Single,
-  H201_DEFAULT_AFFORDABILITY,
-  H201_DEFAULT_EQUITY,
-  H201_DEFAULT_HEIGHT_LIMIT,
-  H201_DEFAULT_HOLD_YEARS,
-  H201_DEFAULT_LAND_COST,
-  H201_DEFAULT_PERMANENT_RATE,
-  H201_DEFAULT_PERMITTING_MO,
-  H201_DEFAULT_SALE_SPLIT,
-} from "./calc-h201";
 import {
   commercialFracByZone,
   getAffordablePrice as getAffordablePriceShared,
@@ -55,15 +30,6 @@ import {
   type SliderInputs,
 } from "./calc-shared";
 import {
-  calcStandardSingle,
-  STD_DEFAULT_EQUITY,
-  STD_DEFAULT_FLOOR_HEIGHT,
-  STD_DEFAULT_HEIGHT_LIMIT,
-  STD_DEFAULT_HOLD_YEARS,
-  STD_DEFAULT_LAND_COST,
-  STD_DEFAULT_PERMANENT_RATE,
-} from "./calc-standard";
-import {
   calcTodSingle,
   TOD_DEFAULT_EQUITY,
   TOD_DEFAULT_HEIGHT_LIMIT,
@@ -74,7 +40,7 @@ import {
 } from "./calc-tod";
 import { assertPathway, getLocality } from "../localities";
 
-const PROGRAMS: ProgramId[] = ["current", "bill6", "standard", "bill7", "tod", "h201"];
+const PROGRAMS: ProgramId[] = ["current", "bill6", "tod"];
 
 // =========================================================
 // RE-EXPORTS
@@ -90,30 +56,7 @@ export type {
 };
 export { getAffordablePriceShared as getAffordablePrice };
 export { commercialFracByZone, permitsGroundFloorRetail };
-export { calcFarBill6, calcFAR } from "./calc-shared";
-
-// Bill 7 defaults
-export {
-  DEFAULT_AFFORDABLE_AMI,
-  DEFAULT_GRANT_TYPE,
-  DEFAULT_HEIGHT_LIMIT,
-  DEFAULT_HOLD_YEARS,
-  DEFAULT_INCLUDE_RETAIL,
-  DEFAULT_LAND_COST,
-  DEFAULT_MARKET_AMI,
-  DEFAULT_PERMANENT_RATE,
-  DEFAULT_RETAIL_RENT,
-};
-
-// Standard defaults
-export {
-  STD_DEFAULT_EQUITY,
-  STD_DEFAULT_FLOOR_HEIGHT,
-  STD_DEFAULT_HEIGHT_LIMIT,
-  STD_DEFAULT_HOLD_YEARS,
-  STD_DEFAULT_LAND_COST,
-  STD_DEFAULT_PERMANENT_RATE,
-};
+export { calcFarBill6 } from "./calc-shared";
 
 // TOD defaults
 export {
@@ -123,18 +66,6 @@ export {
   TOD_DEFAULT_LAND_COST,
   TOD_DEFAULT_PERMANENT_RATE,
   TOD_DEFAULT_ZONE_CLASS,
-};
-
-// 201H defaults
-export {
-  H201_DEFAULT_AFFORDABILITY,
-  H201_DEFAULT_EQUITY,
-  H201_DEFAULT_HEIGHT_LIMIT,
-  H201_DEFAULT_HOLD_YEARS,
-  H201_DEFAULT_LAND_COST,
-  H201_DEFAULT_PERMANENT_RATE,
-  H201_DEFAULT_PERMITTING_MO,
-  H201_DEFAULT_SALE_SPLIT,
 };
 
 // Bill 6 defaults
@@ -162,7 +93,6 @@ export function calcSingle(sliders: SliderInputs): ParcelOutput {
   // the bonus, so there is no FAR to compare against
   if (
     bonus <= 0 ||
-    sliders.program === "bill7" ||
     (sliders.program === "tod" &&
       sliders.max_far == null &&
       sliders.far_without_bonus == null)
@@ -208,15 +138,11 @@ function prefersWithout(
 // nonresidential use or builds a minimum nonresidential floor area. Run both
 // and keep the better, on the same terms as the open-space bonus.
 // business_housing "above" or "min_floor_area" takes that choice away.
-// Bill 7 has its own standards (§ 32-2.3).
 function calcProgram(sliders: SliderInputs): ParcelOutput {
   // stop a pathway the locality does not have (other counties: current only)
   const loc = getLocality(sliders.locality);
   assertPathway(loc, PROGRAMS.includes(sliders.program) ? sliders.program : "bill6");
-  if (
-    sliders.program === "bill7" ||
-    !nonresidentialRequired(sliders.zone_class ?? "", sliders.bmx3_uses, loc)
-  )
+  if (!nonresidentialRequired(sliders.zone_class ?? "", sliders.bmx3_uses, loc))
     return runProgram(sliders);
   const run = (business_housing: BusinessHousing): ParcelOutput => ({
     ...runProgram({ ...sliders, business_housing }),
@@ -246,14 +172,8 @@ function prefersMinFloorArea(
 
 function runProgram(sliders: SliderInputs): ParcelOutput {
   switch (sliders.program) {
-    case "standard":
-      return calcStandardSingle(sliders);
     case "tod":
       return calcTodSingle(sliders);
-    case "h201":
-      return calcH201Single(sliders);
-    case "bill7":
-      return calcBill7Single(sliders);
     // current zoning: the same calculator in every county
     case "current":
     case "bill6":
