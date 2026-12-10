@@ -1,7 +1,7 @@
 spec,heldout_loss_leave_one_year_out,heldout_loss_5fold_by_plat,projects_observed,projects_predicted,units_observed,units_predicted_at_feasim_max_units
-flat rate,370.6,370.1,42,42.1,6534,5201
-profit ratio,368.1,366.1,42,42.7,6534,7609
-profit ratio + urban Honolulu (TMK zone 2),362.9,361.7,42,42.7,6534,5955
-urban Honolulu only,365.3,365.5,42,42.1,6534,4419
-profit ratio + size (ln max units),359.6,359.7,42,42.4,6534,28727
-size only,358.2,359.2,42,42.1,6534,28654
+flat rate,370.6,370.1,42,42.1,3836,5201
+profit ratio,368.1,366.1,42,42.7,3836,7609
+profit ratio + urban Honolulu (TMK zone 2),362.9,361.7,42,42.7,3836,5955
+urban Honolulu only,365.3,365.5,42,42.1,3836,4419
+profit ratio + size (ln max units),359.6,359.7,42,42.4,3836,28727
+size only,358.2,359.2,42,42.1,3836,28654

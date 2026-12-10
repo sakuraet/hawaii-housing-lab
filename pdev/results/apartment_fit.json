@@ -10,7 +10,7 @@
    {
     "obs_proj": 27,
     "pred_proj": 8.2,
-    "obs_units": 3887,
+    "obs_units": 2073,
     "pred_units_max": 1377,
     "pred_units_net": 1330
    }
@@ -20,7 +20,7 @@
    {
     "obs_proj": 15,
     "pred_proj": 53.1,
-    "obs_units": 2647,
+    "obs_units": 1762,
     "pred_units_max": 7651,
     "pred_units_net": 7437
    }
@@ -32,7 +32,7 @@
    {
     "obs_proj": 3,
     "pred_proj": 1.5,
-    "obs_units": 431,
+    "obs_units": 306,
     "pred_units_max": 326,
     "pred_units_net": 313
    }
@@ -62,7 +62,7 @@
    {
     "obs_proj": 4,
     "pred_proj": 0.8,
-    "obs_units": 122,
+    "obs_units": 50,
     "pred_units_max": 46,
     "pred_units_net": 44
    }
@@ -72,7 +72,7 @@
    {
     "obs_proj": 6,
     "pred_proj": 13.8,
-    "obs_units": 358,
+    "obs_units": 340,
     "pred_units_max": 3542,
     "pred_units_net": 3439
    }
