@@ -17,9 +17,9 @@ See docs/challenge/REPO_SETUP_GUIDE.md for turning on the repository security se
 - [x] Interactive tool (functional)
 - [ ] Slide deck (≤ 30 slides, PDF)
 - [ ] Demo video (5 minutes, viewable without an account)
-- [x] Model - [ ] Model & Assumptions Assumptions Overview (≤ 25 pages)
+- [x] Model & Assumptions Overview (≤ 25 pages)
 - [x] Source code (public GitHub repo)
-- [ ] Software Bill of Materials (SBOM)
+- [x] Software Bill of Materials (SBOM): [sbom.spdx.json](sbom.spdx.json)
 - [ ] Policy scenario comparison (≤ 4 pages)
 
 ## Scope and disclosures

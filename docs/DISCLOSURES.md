@@ -57,7 +57,7 @@ calls free public services, any of which could change or lapse:
 
 # Dependency Licenses
 
-Runtime dependencies are permissively licensed and compatible with closed-source downstream integration, with the exceptions flagged and resolved below. The SBOM from GitHub's dependency graph is the source of truth.
+Runtime dependencies are permissively licensed and compatible with closed-source downstream integration, with the exceptions flagged and resolved below. The SBOM from GitHub's dependency graph is the source of truth: [`sbom.spdx.json`](../sbom.spdx.json) at the repository root is its export for this submission (SPDX 2.3, Dec. 9, 2026, from `main`; 671 packages: 654 npm, 12 Python, 4 GitHub Actions and the repository itself), and **Insights → Dependency graph → Export SBOM** gives the current one.
 
 | Dependency | License | Runtime or dev-only | Notes |
 | ---------- | ------- | ------------------- | ----- |
@@ -71,9 +71,14 @@ Runtime dependencies are permissively licensed and compatible with closed-source
 | Python data scripts (`scripts/requirements.txt`): pandas, geopandas, shapely, numpy | BSD-3-Clause | Data build only | ok: permissive |
 | pyogrio, pyproj, GDAL (`libgdal-core`) | MIT | Data build only | ok: permissive |
 | Probability-of-development analysis (`pdev/requirements.txt`): scipy, statsmodels, matplotlib, with pandas, numpy and shapely as above | BSD-3-Clause (scipy, statsmodels); Matplotlib License, PSF-based (matplotlib) | Analysis only | ok: permissive. Used to fit the curves in `pdev/`; the tool reads only the fitted coefficients |
+| GitHub Actions: `actions/checkout` 7, `actions/setup-node` 7, `actions/upload-pages-artifact` 5, `actions/deploy-pages` 5 | MIT | CI and deployment only | ok: permissive. Run by `.github/workflows/ci.yml` and `deploy-pages.yml` on GitHub's servers; not part of the built tool |
 | `pdftotext` (xpdf or Poppler), called by `scripts/heleon-timetables.py` | GPL-2.0 or GPL-3.0 | Data build only, optional | Flagged, resolved: an external program the script runs to read Hele-On's PDF timetables, installed separately; it is not linked into, copied into or shipped with the tool, and its output (stop counts) is data |
 
-The license scan read every package in `package-lock.json` (Nov. 10, 2026). Only the packages flagged above aren't permissive:
+The license scan read every package in the SBOM (Dec. 9, 2026, after MapLibre was added). Only the packages flagged above aren't permissive.
+
+The SBOM lists some licenses as `NOASSERTION` (unknown) because their manifests don't state one, not because they are unlicensed: the four GitHub Actions (MIT); the Python packages named in the requirements files without a pinned version (pandas, numpy, shapely, scipy, statsmodels, matplotlib; their licenses are in the table above); and this repository's own `feasim-web` package (Apache-2.0, the repository's license).
+
+The flagged packages:
 
 - **libvips (LGPL-3.0-or-later).** `sharp` is an optional dependency of Next.js, which uses it only to optimize images served through `next/image`. The tool doesn't use `next/image`, so it never loads sharp. When sharp is installed, libvips is a separate, unmodified prebuilt library that sharp links dynamically, which the LGPL permits in closed-source software as long as the library can be replaced. No LGPL code is copied into this repository or into the built pages.
 - **lightningcss (MPL-2.0).** A CSS tool that Vite, under the test runner Vitest, can use. It is a dev dependency only, used to run tests, and isn't part of the built tool.

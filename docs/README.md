@@ -13,6 +13,7 @@ The challenge's required documents, at the top of this folder.
 | [Policy Scenario Comparison](POLICY_SCENARIO_COMPARISON.md) | The scenarios ranked against the baseline, and what drives the differences |
 | [Data Provenance](DATA_PROVENANCE.md) | Every dataset: source, version, license and cleaning steps |
 | [Disclosures](DISCLOSURES.md) | AI tools, models, external services and dependency licenses |
+| [Software Bill of Materials](../sbom.spdx.json) | Every dependency and its license, SPDX 2.3, exported from GitHub's dependency graph |
 | [Running the tool](RUNNING.md) | From a clean checkout to a working dashboard, step by step |
 
 ## How the model works: [`model/`](model/README.md)

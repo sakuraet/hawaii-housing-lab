@@ -52,7 +52,8 @@ build/
 out/
 *.bom
 sbom.json
-sbom.spdx.json
+# sbom.spdx.json at the root is committed: the submission's SBOM snapshot
+# (see docs/DISCLOSURES.md, "Dependency Licenses")
 
 # ==============================================================================
 # Language-specific — paste rules for your stack here
