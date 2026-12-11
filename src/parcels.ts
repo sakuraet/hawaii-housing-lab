@@ -413,9 +413,6 @@ export const DEFAULT_INPUTS: Record<ProgramId, SliderInputs> = (() => {
     amort_years: 30,
     min_dscr: 1.2,
     target_return: 0.115,
-    // 100% rental; for-sale is deferred to Chapter 29
-    rental_split: 1,
-    sale_split: 0,
   };
   return {
     // no setback: the zone's yards apply, or 10 ft where it sets none; no

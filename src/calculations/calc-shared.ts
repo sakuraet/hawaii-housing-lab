@@ -244,23 +244,12 @@ const honoluluMarket = honolulu.assumptions.market;
 export const VACANCY = {
   default: honoluluMarket.vacancy.retail,
   rental: honoluluMarket.vacancy.residential,
-  home: 0.01,
 };
 
 // admin income
 export const INCOME = {
   application_fee: 50,
   lease_renewal: 200,
-};
-
-// operating expense rates
-export const EXPENSES = {
-  property_mgmt_rate: 0.15,
-  property_insurance_unit: 1000,
-  liability_insurance_unit: 150,
-  monitor_unit: 60,
-  // opex as % of EGI, excludes property tax (modeled separately in hold loop)
-  opex_ratio: 0.2,
 };
 
 // timing assumptions
@@ -277,7 +266,6 @@ export const FINANCING = {
   construction_rate: 0.08,
   contingency: 1.1,
   cost_carried: 0.1,
-  equity: 0.1,
   // Honolulu's, from its config: AMI growth escalates AMI-capped rents and
   // sale prices to lease-up/sale; cost inflation escalates hard cost to the
   // construction midpoint; the property tax rate is a county rule
@@ -709,8 +697,6 @@ export interface SliderInputs {
   height_limit?: number;
   floor_height?: number;
   zone_class?: string;
-  rental_split?: number;
-  sale_split?: number;
   market_price?: number;
   target_return?: number;
   profit_margin?: number;
@@ -1290,19 +1276,6 @@ export function envelopeCoverage(
 // (assumptions.timing). The bill6 pathway reads the parcel's county instead.
 export const DEFAULT_PERMITTING_MONTHS = honolulu.assumptions.timing.permitting_months;
 export const DEFAULT_CONST_MONTHS = honolulu.assumptions.timing.construction_months;
-
-// setback-limited footprint (sqft), assuming a 2:1 depth:width lot
-export function setbackFootprint(
-  lot_sqft: number,
-  setback: number,
-  ratio = 2
-): number {
-  const width = Math.sqrt(lot_sqft / ratio);
-  const depth = ratio * width;
-  const usable_width = Math.max(0, width - 2 * setback);
-  const usable_depth = Math.max(0, depth - 2 * setback);
-  return usable_width * usable_depth;
-}
 
 // footprint with separate yards, on the same 2:1 lot fronting its short side
 export function yardFootprint(

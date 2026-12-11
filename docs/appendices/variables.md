@@ -31,7 +31,6 @@ The end of the page keeps the [assumption history](#assumption-history): assumpt
 - [Operating expenses](#operating-expenses)
 - [Pathway fallback constants](#pathway-fallback-constants)
 - [Feasibility](#feasibility)
-- [Defined but not used](#defined-but-not-used)
 - [Assumption history](#assumption-history)
   - [Retired assumptions](#retired-assumptions)
   - [Loopholes](#loopholes)
@@ -330,7 +329,7 @@ Levers are user inputs. The default for each pathway is set in `DEFAULT_INPUTS` 
 
 | Name | Kind | Value | What it is | Source | Review | File |
 | --- | --- | --- | --- | --- | --- | --- |
-| `opex_ratio` | Lever | 0.3 | Opex as a share of EGI, excluding property tax (modeled separately). `DEFAULT_INPUTS` sets it, and each pathway's calc file falls back to the same values; `EXPENSES.opex_ratio` (0.2) in calc-shared.ts is not read. |  |  | parcels.ts, calc-*.ts |
+| `opex_ratio` | Lever | 0.3 | Opex as a share of EGI, excluding property tax (modeled separately). `DEFAULT_INPUTS` sets it, and each pathway's calc file falls back to the same values; |  |  | parcels.ts, calc-*.ts |
 
 ## Pathway fallback constants
 
@@ -364,22 +363,6 @@ Each pathway file keeps fallbacks for when a lever is not set. `DEFAULT_INPUTS` 
 | `irrLevel` | Function | 0.08 / 0.12 | Levered IRR over the hold. |  |  | feasibility.ts |
 | `overallLevel` | Function |  | Verdict from the four scored metrics: poor if at least half are poor; strong if none are poor and at least 75% are strong; else marginal. |  |  | feasibility.ts |
 | `LEVEL_COLOR` | Table | 3 colors | poor #ef4444, marginal #facc15, strong #22c55e. |  |  | feasibility.ts |
-
-## Defined but not used
-
-These are still in the code but nothing reads them. They are kept for reference or for features that may return.
-
-| Name | Group | Value | Notes | File |
-| --- | --- | --- | --- | --- |
-| `rental_split` | Levers | 1 | Share of units built as rentals. Every pathway builds 0 sale units (for-sale discarded 8/26/2026, deferred to Chapter 29), so the lever is not read. | parcels.ts |
-| `sale_split` | Levers | 0 | Share of units built for sale. Not read; see rental_split. | parcels.ts |
-| `setbackFootprint` | Building envelope |  | Older single-setback footprint. Defined but no longer called (replaced by yardFootprint). | calc-shared.ts |
-| `home` | Vacancy | 0.01 | Homeowner vacancy. Not read. | calc-shared.ts |
-| `equity` | Financing | 0.1 | 10% equity share. Not read; the equity lever (default 0.3) is used and acts as a floor once the loan is sized to the DSCR take-out. | calc-shared.ts |
-| `property_mgmt_rate` | Operating expenses | 0.15 | Property management fees are 15% of total rent yearly. Not read since opex_ratio. | calc-shared.ts |
-| `property_insurance_unit` | Operating expenses | 1000 | Property insurance is $1000 per unit. Not read. | calc-shared.ts |
-| `liability_insurance_unit` | Operating expenses | 150 | Liability insurance is $150 per unit yearly. Not read. | calc-shared.ts |
-| `monitor_unit` | Operating expenses | 60 | Affordable unit monitoring fee per unit. Not read. | calc-shared.ts |
 
 # Assumption history
 

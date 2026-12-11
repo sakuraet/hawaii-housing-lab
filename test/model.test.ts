@@ -85,7 +85,6 @@ import {
   exitCapRate,
   HOLD,
   holdEgi,
-  setbackFootprint,
   solveIRR,
   UNIT_SIZE,
 } from "../src/calculations/calc-shared";
@@ -1172,7 +1171,9 @@ describe("height step-backs", () => {
   });
 
   it("leaves equal yards as before and short buildings untouched", () => {
-    expect(yardFootprint(10000, 10, 10, 10)).toBe(setbackFootprint(10000, 10));
+    // equal 10 ft yards on a 2:1 lot of 10,000 sq ft: (w - 20) x (2w - 20)
+    const w = Math.sqrt(5000);
+    expect(yardFootprint(10000, 10, 10, 10)).toBeCloseTo((w - 20) * (2 * w - 20), 9);
     const low = floorPlates({ floors: 3, floor_height: 10, height_limit: 30, lot_sqft: 20000, coverage_plate: 1e9, setback: 10, stepback: zoneStepBack("A-2") });
     expect(new Set(low).size).toBe(1);
   });
