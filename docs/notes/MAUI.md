@@ -2,7 +2,7 @@
 
 Maui is a registered county in the model: parcels with `locality: "hi-maui"` run the current-zoning pathway (`current`) end to end. This note explains every value in Maui's config: what it is, where it came from, why it was fitted to the model the way it was, and what is left to decide. Read it alongside the code; each choice below is also noted in a comment where it is made.
 
-- **Where it lives:** `src/localities/hi/maui/` (`zones.ts` zoning, `rules.ts` law and fee schedules, `assumptions.ts` estimates, `index.ts` the `Locality`), tested in `test/maui-config.test.ts`.
+- **Where it lives:** `src/localities/hi/maui/` (`zones.ts` zoning, `rules.ts` law and fee schedules, `assumptions.ts` estimates, `index.ts` the `Locality`), tested in `test/counties.test.ts`.
 - **Coverage:** the County of Maui is Maui island, Molokaʻi and Lānaʻi. One config covers all three; where rules differ by island or community plan area, the note says how that's handled.
 - **Pathways:** current zoning only (`pathways: ["current"]`). `bill6` is Honolulu's name for its current zoning (Ord. 26-7), and TOD and Waikīkī are Honolulu ordinances too, so they don't apply. Asking for another pathway throws.
 - **Check:** a made-up A-2 lot of 20,000 sqft at 60 ft gives 18,000 sqft of floor area (FAR 0.9), 28 units and 28 stalls (1 per one-bedroom, Ord. 5983), 6 of them workforce housing (MCC 2.96).
@@ -485,7 +485,7 @@ Every row of the team's Maui County Rule Sheet, with what the config does. "Matc
 
 ## Tests
 
-`test/maui-config.test.ts` checks the config against the code it comes from:
+`test/counties.test.ts` checks the config against the code it comes from:
 
 - **Zoning:** FAR and coverage for every district; A-1's 3-acre break; B-1 and B-CT stop the run; no zone requires bicycle parking.
 - **Parking, loading and parks:** stalls by bedrooms (1, 1, 2 and their mixes); a unit type with no minimum stops the run; loading at the 2,000 and 10,000 sqft edges; park land of 500 sqft per unit over 3.

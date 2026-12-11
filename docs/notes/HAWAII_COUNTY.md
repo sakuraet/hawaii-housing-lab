@@ -2,7 +2,7 @@
 
 Hawaiʻi County is a registered county in the model: parcels with `locality: "hi-hawaii"` run the current-zoning pathway (`current`) end to end. This note explains every value in the county's config: what it is, where it came from, why it was fitted to the model the way it was, and what is left to decide. Each choice is also noted in a comment where it's made.
 
-- **Where it lives:** `src/localities/hi/hawaii/` (`zones.ts` zoning, `rules.ts` law and fee schedules, `assumptions.ts` estimates, `index.ts` the `Locality`), tested in `test/hawaii-county-config.test.ts`.
+- **Where it lives:** `src/localities/hi/hawaii/` (`zones.ts` zoning, `rules.ts` law and fee schedules, `assumptions.ts` estimates, `index.ts` the `Locality`), tested in `test/counties.test.ts`.
 - **Check:** a made-up RM-2 lot of 20,000 sqft at 45 ft gives 10 units (20,000 ÷ 2,000 sqft per unit), 6,250 sqft of floor area and 13 stalls (1.25 × 10, rounded up).
 - **Status:** every rule comes from the County's own code or schedules. The market estimates are Honolulu's, as for Maui. Every value was cross-checked against the team's Hawaiʻi County Rule Sheet; see [the rule sheet, row by row](#the-teams-rule-sheet-row-by-row).
 
@@ -449,7 +449,7 @@ Every row of the team's Hawaiʻi County Rule Sheet against the config. **Same** 
 
 ## Tests
 
-`test/hawaii-county-config.test.ts` checks:
+`test/counties.test.ts` checks:
 
 - **Zoning:** units by land area per unit for RM, RCX, V, CN, CG and CDH; no FAR; coverage; yards; zone codes as the GIS list writes them; MCX stops the run.
 - **Parking and loading:** 1.25 stalls per unit, 1 in CDH; loading at each band edge for housing and commercial.

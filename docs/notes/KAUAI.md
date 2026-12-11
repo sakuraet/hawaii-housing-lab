@@ -319,13 +319,13 @@ Three optional fields, so Honolulu, Maui and Hawaiʻi County are unchanged:
 
 ## Tests
 
-- `test/kauai-config.test.ts`:
+- `test/counties.test.ts`, the kauai-config block:
     - zoning: density and rounding, coverage, yards, story caps (and the TOD benchmark lifting them), districts left out;
     - parking and loading;
     - fees: building permit, plan review, grading, sewer, park land;
     - water, tax, income limits and rents, the workforce exemption;
     - an end-to-end run, and completeness.
-- `test/current-zoning.test.ts`: the two engine options on the generic test county.
+- `test/counties.test.ts`, the current-zoning block: the two engine options on the generic test county.
 
 ## Sources
 

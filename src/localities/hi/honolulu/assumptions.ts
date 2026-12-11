@@ -1,6 +1,6 @@
 // City and County of Honolulu: estimates we chose (not law). Values from
 // @uhero/feasim 0.1.0 (calculations/calc-shared.ts), with two changes made
-// later in the package by the team (see test/honolulu-config.test.ts):
+// later in the package by the team (see test/counties.test.ts):
 // one permitting and construction time for every zone, and 4% rent growth.
 
 import type {

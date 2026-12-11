@@ -19,12 +19,15 @@ The challenge's required documents, at the top of this folder.
 ## Appendices to the overview: [`appendices/`](appendices/README.md)
 
 The whole method is in the [Model & Assumptions Overview](MODEL_AND_ASSUMPTIONS.md).
-These hold only the lookup material it cites.
+These hold only what it doesn't already explain.
 
 | Document | What it covers |
 | --- | --- |
 | [variables.md](appendices/variables.md) | Appendix A: every variable, its value and source, and the retired assumptions |
 | [reference-tables.md](appendices/reference-tables.md) | Appendix B: BWS water charges, conveyance tax, loading and bicycle parking, Chapter 29, TOD heights and parcels |
+| [pro-forma-details.md](appendices/pro-forma-details.md) | Appendix D: pro forma rules and derivations the overview doesn't repeat |
+| [honolulu-pathway-details.md](appendices/honolulu-pathway-details.md) | Appendix E: Standard and TOD details the overview doesn't repeat |
+| [scenario-details.md](appendices/scenario-details.md) | Appendix F: the TOD rule's sources, TOD areas and runs, and the scenario decisions |
 
 ## Counties and research notes: [`notes/`](notes/)
 

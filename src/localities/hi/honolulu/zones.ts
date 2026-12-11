@@ -1,6 +1,6 @@
 // City and County of Honolulu: zoning district rules (ROH Ch. 21, the Land
 // Use Ordinance). Values copied unchanged from @uhero/feasim 0.1.0
-// (calculations/calc-shared.ts); test/honolulu-config.test.ts checks every
+// (calculations/calc-shared.ts); test/counties.test.ts checks every
 // value against that code.
 //
 // FAR and lot coverage are given per pathway:
