@@ -8,7 +8,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -237,31 +236,6 @@ function hasSeen(key: string) {
   }
 }
 
-// Whether a tour is open anywhere on the page, for controls that don't work
-// under the tour's overlay (the Copy menu's dropdown sits beneath it)
-let tourOpen = false;
-const tourListeners = new Set<() => void>();
-
-function setTourOpen(value: boolean) {
-  tourOpen = value;
-  tourListeners.forEach((listener) => listener());
-}
-
-function subscribeTour(listener: () => void) {
-  tourListeners.add(listener);
-  return () => {
-    tourListeners.delete(listener);
-  };
-}
-
-export function useTourOpen() {
-  return useSyncExternalStore(
-    subscribeTour,
-    () => tourOpen,
-    () => false
-  );
-}
-
 function markSeen(key: string) {
   try {
     window.localStorage.setItem(key, "1");
@@ -358,12 +332,6 @@ export function GuidedTour({
     setOpen(false);
     markSeen(storageKey);
   }, [storageKey]);
-
-  useEffect(() => {
-    if (!open) return;
-    setTourOpen(true);
-    return () => setTourOpen(false);
-  }, [open]);
 
   const next = useCallback(() => {
     const j = nearest(index, 1);

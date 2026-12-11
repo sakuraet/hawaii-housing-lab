@@ -105,8 +105,6 @@ export function benchmarkEligible(
  *  Height and parking follow the benchmark either way. */
 export type TodDensity = "benchmark" | "act159";
 
-export const TOD_DENSITIES: readonly TodDensity[] = ["benchmark", "act159"];
-
 /** Act 159's transit-supportive FAR in a county-designated TOD area (the
  *  higher figures it sets near mass transit stations do not apply off Oʻahu) */
 export const ACT159_MIN_FAR = 4.0;

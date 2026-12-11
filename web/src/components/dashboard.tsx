@@ -22,7 +22,6 @@ import {
   SCENARIO_TOD_TIER,
   scenarioIds,
   scenarioOf,
-  stackLabel,
   todBenchmarkLevers,
   type Envelope,
   type SliderInputs,
@@ -792,10 +791,9 @@ export function PolicyGaugeDashboard() {
       expectedDelta:
         Math.round(summary.expected.homes) - Math.round(baseline.expected.homes),
       countyPermits: COUNTY_PERMITS_2020_24[mapCounty],
-      stack: stackLabel(mapInputs.scenarios),
       breakdown,
     }),
-    [summary, baseline, areaTitle, mapCounty, mapInputs.scenarios, breakdown]
+    [summary, baseline, areaTitle, mapCounty, breakdown]
   );
 
   const parcelCard = (compact: boolean) =>

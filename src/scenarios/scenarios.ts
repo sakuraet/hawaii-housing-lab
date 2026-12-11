@@ -134,8 +134,6 @@ export const SCENARIOS: readonly Scenario[] = [
   },
 ];
 
-export const DEFAULT_SCENARIO: ScenarioId = "baseline";
-
 /** a scenario by id; an unknown id is the baseline */
 export const scenarioOf = (id: string): Scenario =>
   SCENARIOS.find((s) => s.id === id) ?? SCENARIOS[0];

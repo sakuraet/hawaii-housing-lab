@@ -19,7 +19,6 @@ import {
 } from "./calc-bill6";
 import {
   commercialFracByZone,
-  getAffordablePrice as getAffordablePriceShared,
   nonresidentialRequired,
   permitsGroundFloorRetail,
   type BusinessHousing,
@@ -54,7 +53,6 @@ export type {
   ProgramId,
   SliderInputs,
 };
-export { getAffordablePriceShared as getAffordablePrice };
 export { commercialFracByZone, permitsGroundFloorRetail };
 export { calcFarBill6 } from "./calc-shared";
 

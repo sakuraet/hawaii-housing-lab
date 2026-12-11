@@ -29,8 +29,6 @@ import {
   envelopeCoverage,
   equityFirstDraws,
   excavationDepthByZone,
-  EXPENSES,
-  FEES,
   FINANCING,
   floorPlates,
   HOLD,
@@ -38,7 +36,6 @@ import {
   inclusionaryRent,
   legalParkingRatio,
   lotAfterOpenSpace,
-  mixAffordablePrice,
   mixFixtureUnits,
   mixRentByAmi,
   mixUnitSize,
@@ -56,7 +53,6 @@ import {
   holdEgi,
   StepBack,
   stepBackOf,
-  VACANCY,
   zeroOutput,
   zoneStepBack,
   sellingCosts,
@@ -88,8 +84,6 @@ function bill6Hard(
   height_limit: number,
   floor_height: number,
   unit_type: string,
-  rental_split: number,
-  sale_split: number,
   retail: ReturnType<typeof retailProgram>,
   // the setback lever, ft; unset = the zone's yards, or 10 ft
   setback: number | undefined,
@@ -339,42 +333,6 @@ function bill6Rental(
 }
 
 // =========================================================
-// STEP 5: SALE VALUE
-// =========================================================
-
-function bill6Sale(
-  afd_sale_units: number,
-  mkt_sale_units: number,
-  const_months: number,
-  permitting_months: number,
-  total_carry_months: number,
-  unit_type: string,
-  affordable_ami_pct: number,
-  market_ami_pct: number,
-  permanent_rate: number,
-  // HHFDC sale prices are Honolulu's tables; only the AMI growth is local
-  loc: Locality = honolulu
-) {
-  const afd_sale_multiplier =
-    loc.assumptions.market.ami_escalation ** ((const_months + total_carry_months) / 12);
-  const mkt_sale_multiplier =
-    loc.assumptions.market.ami_escalation **
-    ((permitting_months + const_months + total_carry_months) / 12);
-
-  const afd_price =
-    mixAffordablePrice(unit_type, affordable_ami_pct, permanent_rate) *
-    afd_sale_multiplier;
-  const mkt_price =
-    mixAffordablePrice(unit_type, market_ami_pct, permanent_rate) *
-    mkt_sale_multiplier;
-
-  const afd_sales = afd_sale_units * afd_price;
-  const mkt_sales = mkt_sale_units * mkt_price;
-
-  return { gross_sales: afd_sales + mkt_sales, afd_sales, mkt_sales };
-}
-
-// =========================================================
 // STEP 6: OPERATING EXPENSES
 // =========================================================
 
@@ -400,7 +358,6 @@ function bill6Noi(
   residential_opex: number,
   retail_opex: number,
   gross_sales: number,
-  zone_class: string,
   const_months: number,
   permitting_months: number,
   total_carry_months: number,
@@ -445,11 +402,9 @@ function bill6DevFlip(
   noi: number,
   dev_cost: number,
   total_financing_cost: number,
-  total_predev_cost: number,
   total_months: number,
   permitting_months: number,
   monthly_predev_spend: number,
-  construction_equity: number,
   land_cost_sqft: number,
   lot_sqft: number,
   loc: Locality = honolulu
@@ -523,7 +478,6 @@ function bill6Hold(
   operating_expenses: number,
   dev_cost: number,
   total_financing_cost: number,
-  total_predev_cost: number,
   hard_cost: number,
   total_months: number,
   permitting_months: number,
@@ -679,8 +633,6 @@ export function calcbill6Single(sliders: SliderInputs): ParcelOutput {
   const unit_type = sliders.unit_type ?? "studio50_1br50";
   const zone_class = sliders.zone_class ?? "AMX-1";
   const max_far = sliders.max_far;
-  const rental_split = 1;
-  const sale_split = 0;
   const equity = sliders.equity ?? BILL6_DEFAULT_EQUITY;
   const land_cost = sliders.land_cost ?? BILL6_DEFAULT_LAND_COST;
   const permanent_rate = sliders.permanent_rate ?? BILL6_DEFAULT_PERMANENT_RATE;
@@ -720,8 +672,6 @@ export function calcbill6Single(sliders: SliderInputs): ParcelOutput {
     height_limit,
     floor_height,
     unit_type,
-    rental_split,
-    sale_split,
     retail,
     setback,
     hard_cost_per_sqft,
@@ -852,7 +802,6 @@ export function calcbill6Single(sliders: SliderInputs): ParcelOutput {
     opex.residential_opex,
     opex.retail_opex,
     sale.gross_sales,
-    zone_class,
     const_months,
     permitting_months_val,
     total_carry_months,
@@ -888,7 +837,7 @@ export function calcbill6Single(sliders: SliderInputs): ParcelOutput {
     deal_ltc.leaseup.final_principal,
     take_out
   );
-  const { loan, predev, const_int, leaseup, total_financing_cost } =
+  const { loan, predev, leaseup, total_financing_cost } =
     sizing.dscr_binds
       ? financeAt(land_cost_total, sizing.loan_principal)
       : deal_ltc;
@@ -916,11 +865,9 @@ export function calcbill6Single(sliders: SliderInputs): ParcelOutput {
           noi_result.noi,
           loan.total_dev_cost,
           total_financing_cost,
-          predev.total_predev_cost,
           total_months,
           permitting_months_val,
           predev.monthly_predev_spend,
-          predev.construction_equity,
           land_cost,
           lot_sqft,
           loc
@@ -934,7 +881,6 @@ export function calcbill6Single(sliders: SliderInputs): ParcelOutput {
           opex.operating_expenses,
           loan.total_dev_cost,
           total_financing_cost,
-          predev.total_predev_cost,
           hard_cost,
           total_months,
           permitting_months_val,

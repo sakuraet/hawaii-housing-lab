@@ -62,7 +62,6 @@ import {
   exitCapRate,
   holdEgi,
   stepBackOf,
-  todHeightLimit,
   todUseZone,
   specialDistrictTotal,
   VACANCY,
@@ -97,8 +96,6 @@ export function calcTodSingle(sliders: SliderInputs): ParcelOutput {
   const floor_height = sliders.floor_height ?? TOD_DEFAULT_FLOOR_HEIGHT;
   const zone_class = sliders.zone_class ?? TOD_DEFAULT_ZONE_CLASS;
   const unit_type = sliders.unit_type ?? "studio50_1br50";
-  const rental_split = 1;
-  const sale_split = 0;
   const leaseup_override = sliders.leaseup_months;
   const equity = sliders.equity ?? TOD_DEFAULT_EQUITY;
   const land_cost = sliders.land_cost ?? TOD_DEFAULT_LAND_COST;
@@ -391,10 +388,7 @@ export function calcTodSingle(sliders: SliderInputs): ParcelOutput {
   );
   const {
     equity_amount,
-    loan_principal,
-    loan_fee,
     predev,
-    constInt,
     leaseup,
     total_financing_cost,
   } = sizing.dscr_binds
