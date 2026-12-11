@@ -1,6 +1,6 @@
 // Runs the parcel table through the engine under a scenario (the baseline,
 // current zoning, unless one is given): each parcel's result, or why it was
-// not run, and totals by county. See docs/notes/SCENARIO_LAYER.md.
+// not run, and totals by county. See docs/MODEL_AND_ASSUMPTIONS.md.
 
 import type { ParcelOutput, SliderInputs } from "../calculations";
 import { zoneKey } from "../core/zoning";

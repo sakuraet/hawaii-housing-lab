@@ -50,5 +50,5 @@ the medians in the table. They aren't the output of a formula.
   Its QPub median ($79.97) is well above Title Guaranty's ($42.69).
 - **Land, not land with a building.** Most redevelopment sites in these
   zones have a building on them, which this default doesn't price. The
-  scenario layer's design uses each parcel's assessed value where it's known
-  ([SCENARIO_LAYER.md](SCENARIO_LAYER.md)).
+  probability of development uses each parcel's assessed value where it's known
+  ([the overview](../MODEL_AND_ASSUMPTIONS.md#5-from-profitable-to-built)).

@@ -63,7 +63,7 @@ python scripts/build_data.py
 
 - [Running the tool](docs/RUNNING.md) — from a clean checkout to a working dashboard
 - [Model & Assumptions Overview](docs/MODEL_AND_ASSUMPTIONS.md) — how the tool works and what it assumes
-- [Model documentation](docs/model/README.md) — the pipeline every pathway runs, each Honolulu pathway, and every variable with its source
+- [Appendices](docs/appendices/README.md) — every variable with its source, and the reference tables the overview cites
 - [Policy Scenario Comparison](docs/POLICY_SCENARIO_COMPARISON.md) — scenario ranking and drivers
 - [Data Provenance](docs/DATA_PROVENANCE.md) — sources, licenses, and cleaning steps
 - [Disclosures](docs/DISCLOSURES.md) — AI tools, pretrained models, external services and dependency licenses
@@ -86,6 +86,6 @@ Dependencies are permissively licensed; the full list is in the SBOM, [sbom.spdx
 ### Contributions
 
 - **Patrick Spence:** the probability-of-development (take-up) analysis in [`pdev/`](pdev/README.md): the data, the curves and their documentation. The dashboard's homes-in-five-years card runs his apartment curve ([PDEV.md](docs/notes/PDEV.md)).
-- **Phillip Lee:** the transit-oriented density work: the Skyline stations and frequent bus stops (`src/scenarios/transit.ts`, `src/scenarios/gtfs.ts`, `scripts/bus-stops.mjs`), each parcel's distance to them (`scripts/transit-distances.mjs`), and the benchmark TOD rule (`src/scenarios/tod.ts`). See [SCENARIO_LAYER.md § 4](docs/notes/SCENARIO_LAYER.md#4-transit-oriented-density).
+- **Phillip Lee:** the transit-oriented density work: the Skyline stations and frequent bus stops (`src/scenarios/transit.ts`, `src/scenarios/gtfs.ts`, `scripts/bus-stops.mjs`), each parcel's distance to them (`scripts/transit-distances.mjs`), and the benchmark TOD rule (`src/scenarios/tod.ts`). See [Transit-oriented density](docs/MODEL_AND_ASSUMPTIONS.md#transit-oriented-density).
 - **Sakura Takahashi:** the model and the tool: the pro forma's later changes in UHERO's `@uhero/feasim` and their port here; the county configs for Maui, Hawaiʻi County and Kauaʻi ([docs/notes](docs/notes/)); the scenario layer (`src/scenarios/`) and the homes-in-five-years card (`src/production/pdev.ts`); the dashboard in `web/`; the Oʻahu rebuild from public data (`scripts/build_oahu.py`); and the submission documents.
 - **Trey Gordner:** gathered the statewide zoning and parcel data and wrote the Python pipeline that downloads it, cleans it and overlays zoning on parcels (`scripts/build_data.py`, `fetch_data.py`, `clean_parcels.py`, `clean_zoning.py`, `join_zoning.py`, `export_parcels.py`, `export_map.py`; see [DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md)). Also policy guidance on how the zoning pathways and rules are modeled.

@@ -184,7 +184,7 @@ Lots smaller than their district's minimum building site stay in the model. The 
 - **Not limited to one use.** The exception isn't limited to single-family homes, so district density, yards, height and parking still apply. The engine already applies them.
 - **Can't shrink further.** An undersized site can't be reduced further (25-4-32(a)).
 
-Honolulu's undersized lots are kept on the same reasoning ([simulator logic](../model/simulator-logic.md)).
+Honolulu's undersized lots are kept on the same reasoning ([the overview](../MODEL_AND_ASSUMPTIONS.md#the-building-envelope)).
 
 **How many.** In the build of December 2, 2026, 687 of the 3,282 lots on the map are under their district's minimum:
 
@@ -222,7 +222,7 @@ The minimum building site isn't checked, so a lot under its district's minimum c
 
 - the baseline;
 - the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`);
-- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [SCENARIO_LAYER.md, Stacking scenarios](SCENARIO_LAYER.md#stacking-scenarios)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
+- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [Stacking](../MODEL_AND_ASSUMPTIONS.md#stacking)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
 
 Keeping the TOD runs means lots that reach 3 units only at TOD density near transit stay on the map for that scenario.
 

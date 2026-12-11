@@ -1,6 +1,7 @@
 // Frequent bus stops from a GTFS schedule, for the transit-oriented density
 // scenario's "major transit stop": a bus stop served every 15 minutes or
-// better at the weekday morning peak. See docs/notes/SCENARIO_LAYER.md § 4.
+// better at the weekday morning peak. See docs/MODEL_AND_ASSUMPTIONS.md,
+// "Transit-oriented density".
 //
 // GTFS (General Transit Feed Specification) is the zip of CSV tables every
 // agency publishes its schedule in. This reads the tables as text, so it runs

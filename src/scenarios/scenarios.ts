@@ -1,7 +1,7 @@
 // The four scenarios the tool and the statewide runs compare: the baseline
 // and the three benchmark policies the challenge asks for. A scenario says,
 // for a county, which pathway the engine runs and which levers it starts
-// from; a lever the user sets still wins. See docs/notes/SCENARIO_LAYER.md.
+// from; a lever the user sets still wins. See docs/MODEL_AND_ASSUMPTIONS.md.
 //
 // In Honolulu the baseline is the Standard pathway (bill6, which is current
 // zoning there) and TOD is Honolulu's own TOD pathway (PD-T / IPD-T). Every
@@ -46,8 +46,8 @@ const isHonolulu = (locality?: string) => (locality ?? HONOLULU) === HONOLULU;
 export const baselinePathway = (locality?: string): ProgramId =>
   isHonolulu(locality) ? "bill6" : "current";
 
-// The scenario settings (see SCENARIO_LAYER.md, "Decisions"). Each is a lever
-// value, so the tool's lever can still move it.
+// The scenario settings (see docs/MODEL_AND_ASSUMPTIONS.md, "Scenarios").
+// Each is a lever value, so the tool's lever can still move it.
 
 /** parking: stalls per unit on every parcel in every county, the average for
  *  Honolulu rentals approved through discretionary review since 2021

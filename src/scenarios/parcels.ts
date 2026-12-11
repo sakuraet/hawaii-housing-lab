@@ -2,7 +2,7 @@
 // in any county, with what the scenarios need beyond the engine's Parcel
 // (assessed values, what is on the lot now, distance to transit). Rows come
 // from a CSV with the columns in PARCEL_COLUMNS; data/sample/parcels.csv is a
-// small made-up example. See docs/notes/SCENARIO_LAYER.md.
+// small made-up example. See docs/MODEL_AND_ASSUMPTIONS.md.
 
 import { localityIds } from "../localities";
 import type { Parcel } from "../parcels";

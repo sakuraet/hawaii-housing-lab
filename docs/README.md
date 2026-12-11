@@ -16,25 +16,23 @@ The challenge's required documents, at the top of this folder.
 | [Software Bill of Materials](../sbom.spdx.json) | Every dependency and its license, SPDX 2.3, exported from GitHub's dependency graph |
 | [Running the tool](RUNNING.md) | From a clean checkout to a working dashboard, step by step |
 
-## How the model works: [`model/`](model/README.md)
+## Appendices to the overview: [`appendices/`](appendices/README.md)
 
-The pro forma every pathway runs, each Honolulu pathway (Standard, TOD,
-special districts) and every variable with its source.
-
-| Document | What it covers |
-| --- | --- |
-| [simulator-logic.md](model/simulator-logic.md) | The pipeline from lot to verdict |
-| [variables.md](model/variables.md) | Every variable, its value and source |
-| [pathways/](model/pathways/) | One page per Honolulu pathway |
-
-## Counties and scenarios: [`notes/`](notes/)
+The whole method is in the [Model & Assumptions Overview](MODEL_AND_ASSUMPTIONS.md).
+These hold only the lookup material it cites.
 
 | Document | What it covers |
 | --- | --- |
-| [SCENARIO_LAYER.md](notes/SCENARIO_LAYER.md) | How the scenarios (fees, parking, TOD) are built |
+| [variables.md](appendices/variables.md) | Appendix A: every variable, its value and source, and the retired assumptions |
+| [reference-tables.md](appendices/reference-tables.md) | Appendix B: BWS water charges, conveyance tax, loading and bicycle parking, Chapter 29, TOD heights and parcels |
+
+## Counties and research notes: [`notes/`](notes/)
+
+| Document | What it covers |
+| --- | --- |
 | [PDEV.md](notes/PDEV.md) | Expected homes in five years: the probability-of-development curve |
 | [LAND_COST.md](notes/LAND_COST.md) | Each county's default land cost |
-| [MAUI.md](notes/MAUI.md), [HAWAII_COUNTY.md](notes/HAWAII_COUNTY.md), [KAUAI.md](notes/KAUAI.md) | Each county's config: every value, its source and the choices made |
+| [MAUI.md](notes/MAUI.md), [HAWAII_COUNTY.md](notes/HAWAII_COUNTY.md), [KAUAI.md](notes/KAUAI.md) | Appendix C: each county's config, every value, its source and the choices made |
 
 ## From the challenge: [`challenge/`](challenge/)
 

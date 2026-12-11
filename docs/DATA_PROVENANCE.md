@@ -105,47 +105,14 @@ The rules write down what the hand cleaning did; each "in" means at least 25% of
 
 ## Transit stops and distances (TOD scenario)
 
-These steps are separate from `build_data.py` for now. From the repo root, after `npm run build`:
+The transit inputs (HART's Skyline stations, the TheBus, Maui Bus and Kauaʻi Bus GTFS feeds, Hele-On's PDF timetables and the State's TOD Pilot Areas) are listed in the inventory above. They are built by separate scripts after `build_data.py`; the commands are in [RUNNING.md, step 2c](RUNNING.md#2c-transit-for-the-tod-scenario-under-a-minute). How frequent stops and distances are defined, and the limits of that method, are in the overview's [Transit-oriented density](MODEL_AND_ASSUMPTIONS.md#transit-oriented-density) section.
 
-1. `node scripts/bus-stops.mjs` writes `data/bus_stop_frequency.csv` for the next weekday, adding the hand-counted Hele-On stops in `scripts/inputs/heleon_peak_stops.csv`. The runs reported here used `--date 2026-11-18`; Maui Bus replaced its feed on 2026-12-02 (Kahana Bridge detour), so that date no longer finds Maui service, and a current weekday gives the same five Maui stops.
-2. `python scripts/parcel-centroids.py` writes every parcel's centroid to `data/parcel_centroids.csv` from the downloaded parcel layer.
-3. `node scripts/transit-distances.mjs --centroids data/parcel_centroids.csv --parcels data/parcels_statewide.csv` writes `data/transit_distances.csv` and the parcel table with `transit_distance_mi` filled in, `data/parcels_statewide_tod.csv`. Without `--centroids` the script queries the State's map service instead, which gives the same parcels but often fails large queries and can take hours.
-4. For the all-routes rule, copy the parcel table to `data/parcels_statewide_combined.csv` and run step 3 again with `--bus-rule combined --out data/transit_distances_combined.csv --parcels data/parcels_statewide_combined.csv`.
-5. The TOD scenario statewide: copy the parcel table to `data/parcels_statewide_scenario.csv`, run step 3 with `--bus-rule scenario --out data/transit_distances_scenario.csv --parcels data/parcels_statewide_scenario.csv`, then `node scripts/run-parcels.mjs data/parcels_statewide_scenario_tod.csv <out-dir> --scenario tod`. Honolulu runs only the city's TOD rules, on the district parcels in `web/public/data/parcels-tod.json`; the other counties run the benchmark in the State's TOD Pilot Areas and within ½ mile of their transit hub or an all-routes stop (`todScenarioStops` and `TOD_SCENARIO_AREAS`; the Līhuʻe area needs `--centroids`; see [SCENARIO_LAYER.md § 4](notes/SCENARIO_LAYER.md#4-transit-oriented-density)). `--bus-rule hubs` gives the hubs alone. Add `--tod-density act159` for Act 159's FAR 4.0 in place of the benchmark's FAR and density × 2.
-6. For testing locally, `node scripts/run-parcels.mjs data/parcels_statewide_tod.csv <out-dir> --scenario tod --honolulu-tod benchmark` puts the benchmark on Oʻahu too, districts included, to compare it with the city's rules; the TOD scenario does not use it there.
-7. For the web map, after `build_data.py` has written the map files, rewrite them with the TOD runs from step 5 and the same table run with every scenario stacked (`--scenario tod,parking,fees`, at both TOD densities), so Kauaʻi, Hawaiʻi County and Maui keep lots that reach their minimum (2, 3 and 3 units) only under TOD or a stack of scenarios: `python scripts/export_map.py --also-runs <out-dir>/runs.csv <stack-dir>/runs.csv` (add the `--tod-density act159` runs' `runs.csv` too). Then `node scripts/add-map-transit.mjs` adds each Maui, Hawaiʻi and Kauaʻi parcel's distance to the nearest of its county's transit hub and all-routes stops (`data/transit_distances_scenario.csv`, step 5), which the TOD scenario uses there. Honolulu's map files are not changed.
-8. For the homes-in-five-years card: `node scripts/fetch-assessments.mjs` and `node scripts/fetch-dwelling-units.mjs`, then `node scripts/add-map-pdev-fields.mjs` adds each map parcel's assessed value and existing units. Refitting the curve (`node scripts/fit-pdev-apartments.mjs`) also needs the housing database export; see [PDEV.md](notes/PDEV.md#rerunning).
+Cleaning steps specific to these inputs:
 
-Counting: `scripts/heleon-timetables.py` counts each stop's weekday departures between 7:00 and 8:59 AM from the timetable grids; the intercity routes and Route 204 use other layouts and were added by hand at the hubs. A terminus's arrival is not counted, as with GTFS `pickup_type` 1.
-
-**Frequent bus stops** (`scripts/bus-stops.mjs`, `src/scenarios/gtfs.ts`):
-each GTFS feed is read for one weekday (2026-11-18 in the runs reported in
-`docs/notes/SCENARIO_LAYER.md`). Services running that day come from
-`calendar.txt` and `calendar_dates.txt`. Only bus routes (`route_type` 3)
-count; Skyline, which TheBus's feed also carries, is taken from HART's
-station list instead. Departures between 7:00 and 8:59 AM are counted per
-stop and route, leaving out stops where boarding is not allowed
-(`pickup_type` 1, e.g. a terminal's arrivals). A stop is frequent when one
-route runs 4 or more buses in each of the two peak hours (every 15 minutes or
-better); the sensitivity rule counts all routes at the stop together.
-Only the weekday morning peak is counted, by choice; California's transit
-definitions also count the afternoon peak (see [SCENARIO_LAYER.md § 4](notes/SCENARIO_LAYER.md#4-transit-oriented-density)).
-
-**Distance to the nearest major stop** (`scripts/transit-distances.mjs`):
-major stops are the Skyline stations open by the horizon date (default
-2031-12-31: segments 1–3, 19 stations) and the frequent bus stops. With
-`--centroids`, each parcel's centroid comes from the downloaded statewide
-parcel layer (`scripts/parcel-centroids.py`); without it, parcels
-intersecting a ½-mile radius of any stop are queried from the same layer's
-map service in WGS84, 25 stops per query (split in half when the server
-fails one). Both give the same 51,200 Oʻahu parcels under the main rule. Each
-parcel's point is its outer ring's area centroid; its distance is the great-circle distance to the
-nearest major stop in its county. Parcels whose centroid is beyond the
-radius are dropped. The distance to the nearest station is kept separately
-(`rail_distance_mi`) for Honolulu's own TOD pathway. The two stations past
-Civic Center (Kūkuluaeʻo, Kālia) have no date and are excluded unless
-`--as-of all`. Segment 3 is counted from 2031-01-01 because HART gives only
-a year.
+- Only bus routes (GTFS `route_type` 3) are read from the feeds; Skyline, which TheBus's feed also carries, is taken from HART's station list instead. Services running on the chosen weekday come from `calendar.txt` and `calendar_dates.txt`.
+- Hele-On's departures are counted from its timetable grids by `scripts/heleon-timetables.py`; the intercity routes and Route 204 were added by hand at the hubs. The timetables give no stop coordinates, so the one stop that qualifies (Moʻoheau Bus Terminal) is placed at its street address.
+- Parcel centroids come from the downloaded statewide parcel layer (`scripts/parcel-centroids.py`); a multi-part parcel uses its first ring.
+- The two Skyline stations past Civic Center (Kūkuluaeʻo, Kālia) have no opening date; segment 3 is dated 2031-01-01 because HART gives only a year.
 
 # Known Limitations
 
@@ -153,16 +120,9 @@ a year.
 - **The largest-share rule picks one district per parcel.** Split-zoned parcels are modeled entirely in their largest district, and parcels whose largest district covers less than 10% are left out.
 - **The parcel lines aren't survey accurate,** so lot areas are approximate.
 - **Two height areas are approximated by TMK** (Hilo, and Keauhou–Kahaluʻu; see step 5).
-- **Neighbor-island parcels have no street address,** because the public layers don't include them; the map shows each parcel's TMK. The pro forma's land cost uses the county's default ([LAND_COST.md](notes/LAND_COST.md)), which the user can change. The homes-in-five-years card uses each lot's 2026 assessed value where published (Honolulu, Maui and Hawaiʻi County; Kauaʻi publishes none) and its existing dwelling units from the State's 2024 layer.
+- **Neighbor-island parcels have no street address,** because the public layers don't include them; the map shows each parcel's TMK. The pro forma's land cost uses the county's default ([Land cost](MODEL_AND_ASSUMPTIONS.md#land-cost)), which the user can change. The homes-in-five-years card uses each lot's 2026 assessed value where published (Honolulu, Maui and Hawaiʻi County; Kauaʻi publishes none) and its existing dwelling units from the State's 2024 layer.
 - **The State and county layers carry no explicit license.** They are published for free public download, with use limitations (disclaimers) only.
-- **Transit distances and bus frequency (TOD):**
-  - Distances are straight-line from a stop's point, not walking distance along streets to an entrance; they understate the walk where the H-1, Nimitz Highway or a large block is in the way.
-  - A multi-part parcel uses its first ring's centroid; a large parcel partly inside the radius is left out if its centroid is not.
-  - Condominium (CPR) units share their lot's TMK in the parcel layer, so they count as one parcel.
-  - Segment 3's 2031 date is a target; a slip moves its six stations outside a 2026–2031 horizon. Run with `--as-of 2026-11-10` for open stations only.
-  - Bus frequency is from the published schedule for one weekday, not from observed service; a schedule change after the feed date is not reflected.
-  - Hawaiʻi County's frequency is counted from Hele-On's 2026 PDF timetables, not a GTFS feed; the timetables give no stop coordinates, so only the stop that qualifies (Moʻoheau Bus Terminal) is placed, at its street address. The timetables are Monday–Saturday; a weekday-only difference would not show.
-  - Stops are directional in GTFS, so a corridor counts its two sides as two stops; each is judged on its own direction's buses.
+- **Transit distances and bus frequency** have their own limits, listed in the overview's [Limitations](MODEL_AND_ASSUMPTIONS.md#limitations-and-known-edge-cases).
 - **Transit data licenses are still to be confirmed.** No licensed or restricted data is used for the TOD work (Phillip Lee, 2026-11-30): the HART station points, the four bus agencies' schedules and the State GIS parcel layer are all published for free public download. None states a license, though:
   - HART's Skyline station layer has no license, and its disclaimer says "visualization purposes only". Only the 21 station coordinates are used, transcribed into `src/scenarios/transit.ts`.
   - The TheBus, Maui Bus and Kauaʻi Bus GTFS feeds, and Hele-On's PDF timetables, have no license in the files or on their download pages. They are not redistributed; only the stops found frequent, and the distances derived from them, are used.

@@ -1,6 +1,7 @@
 // Major transit stops for the transit-oriented density scenario: Oʻahu's
 // Skyline rail stations, when each opens, and a parcel's distance to the
-// nearest station open by a given date. See docs/notes/SCENARIO_LAYER.md § 4.
+// nearest station open by a given date. See docs/MODEL_AND_ASSUMPTIONS.md,
+// "Transit-oriented density".
 //
 // Station points: HART, "Rail Transit - Station Points"
 // (services6.arcgis.com/2cZSk3EXXiOHcbOl/.../HART_Transit_Stations_PUBLIC/FeatureServer/0),

@@ -1,5 +1,6 @@
 // The benchmark TOD rule: more height and density near major transit stops,
-// the same in every county (docs/notes/SCENARIO_LAYER.md § 4). It sits beside
+// the same in every county (docs/MODEL_AND_ASSUMPTIONS.md, "Transit-oriented
+// density"). It sits beside
 // Honolulu's own TOD pathway (PD-T / IPD-T), which only reaches parcels in its
 // special districts around rail stations; the benchmark also reaches the
 // frequent bus stops, and the neighbor islands. Major stops and each parcel's

@@ -133,6 +133,28 @@ did on 2026-12-02, for the Kahana Bridge detour), so a later run can find
 different frequent stops. If the counts above differ, that is the likely
 reason; `node scripts/bus-stops.mjs --date <YYYY-MM-DD>` picks the weekday.
 
+#### Other transit runs
+
+These are not needed for the map, only for the sensitivity runs in the
+[overview](MODEL_AND_ASSUMPTIONS.md#transit-oriented-density):
+
+- **All-routes rule everywhere:** copy the parcel table to
+  `data/parcels_statewide_combined.csv` and run `transit-distances.mjs` again
+  with `--bus-rule combined --out data/transit_distances_combined.csv --parcels data/parcels_statewide_combined.csv`.
+- **Hubs alone:** `--bus-rule hubs`.
+- **Open stations only:** `--as-of 2026-11-10` leaves out the stations not yet
+  open; `--as-of all` adds the two past Civic Center that have no date.
+- **The benchmark on Oʻahu:** `node scripts/run-parcels.mjs data/parcels_statewide_tod.csv <out-dir> --scenario tod --honolulu-tod benchmark`
+  puts the neighbor-island rule on Oʻahu too, districts included, to compare
+  it with the city's rules. The TOD scenario does not use it.
+- **Without `--centroids`:** `transit-distances.mjs` queries the State's map
+  service instead. It finds the same parcels but often fails large queries
+  and can take hours; the Līhuʻe pilot area needs `--centroids`.
+- **Hele-On:** `python scripts/heleon-timetables.py` recounts the departures
+  in Hele-On's PDF timetables into `scripts/inputs/heleon_peak_stops.csv`,
+  which `bus-stops.mjs` adds to the GTFS counts. The intercity routes and
+  Route 204 use other layouts and are entered by hand at the hubs.
+
 ### 2d. Assessed values, for the homes-in-five-years card (about 5 minutes)
 
 ```bash

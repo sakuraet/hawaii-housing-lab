@@ -148,7 +148,7 @@ The County's [R-6 parcel build-out guide](https://www.kauai.gov/files/assets/pub
 
 - the baseline (`out/parcel-runs/runs.csv`);
 - the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`);
-- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [SCENARIO_LAYER.md, Stacking scenarios](SCENARIO_LAYER.md#stacking-scenarios)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
+- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [Stacking](../MODEL_AND_ASSUMPTIONS.md#stacking)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
 
 Keeping the TOD runs means lots that reach 2 units only at TOD density near transit stay on the map for that scenario. In the baseline those lots show 1 unit.
 

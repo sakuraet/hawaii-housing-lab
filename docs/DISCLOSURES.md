@@ -33,11 +33,9 @@ with their coefficients written in the source:
 | OpenFreeMap, Positron style (`tiles.openfreemap.org`), drawn from OpenStreetMap data | The map's background (`web/src/lib/site.ts`, drawn by MapLibre GL in `web/src/components/map.tsx`) | Free, no API key or account | OpenFreeMap's [terms](https://openfreemap.org) allow any use, commercial included, with credit to OpenFreeMap, OpenMapTiles and OpenStreetMap, which the map shows; it offers no uptime guarantee. The map data is © OpenStreetMap contributors under the [Open Database License (ODbL 1.0)](https://www.openstreetmap.org/copyright), an open data license (OSI approves software licenses only, so it lists no data licenses), and the tile schema is OpenMapTiles'. Showing the map is a Produced Work under the ODbL, so its share-alike terms don't reach this repository's code or data. `NEXT_PUBLIC_TILE_URL` and `NEXT_PUBLIC_TILE_ATTRIBUTION`, set at build time, switch to another provider's image tiles. The map works without a background (parcels still draw) |
 | GitHub Pages (`sakuraet.github.io`) | Hosts the live copy of the dashboard, built and deployed by `.github/workflows/deploy-pages.yml` | Free for public repositories; no account needed to view | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits): a 1 GB site and a soft 100 GB of traffic a month. Running the tool locally (docs/RUNNING.md) doesn't need it |
 
-An earlier version drew Esri's World Light Gray Canvas basemap. Esri's terms
-allow its basemaps only with Esri software or a paid ArcGIS subscription, which
-the tool's users would not have, so it was replaced by OpenStreetMap's standard
-tiles, and those by OpenFreeMap's Positron style for a plainer map without
-terrain (CARTO's similar Positron tiles now need an API key).
+An earlier version drew Esri's World Light Gray Canvas basemap, which Esri's
+terms allow only with Esri software or a paid ArcGIS subscription, so it was
+replaced.
 
 Everything else the tool shows is computed in the browser from its own data
 files. The Rubik font is downloaded once when the tool is built and served with
@@ -104,7 +102,7 @@ Model changes made later by a team member (Sakura Takahashi) during the Coding P
 
 Her later changes, released in `@uhero/feasim` 0.3.0 and on the package's `minor-fixes` branch, were ported the same way:
 - **Code:** commits `46046a0` (no Bill 7 height cap), `9c153ee` (parking and unit mix defaults), `a1c3f57` (built height and floors), `ef4aa9f` (Bill 7 built to its unit caps), `5f7f1a3` (no Bill 7 height step-backs), `43ecb49` (HHFDC 2026 income limits and sale prices), `e7bc18c` (conveyance tax) and `c1e767b` (comments).
-- **Documentation:** the package's `docs/` folder, at `minor-fixes`, is in `docs/model/`, without its developer guide.
+- **Documentation:** the package's `docs/` folder, at `minor-fixes`, was ported without its developer guide. It has since been condensed into the Model & Assumptions Overview; its variables page is Appendix A (`docs/appendices/variables.md`) and its longer tables are in Appendix B.
 - **Adapted, not copied:** Honolulu's income limits are in its county config, and the conveyance tax schedule is in the state config. The neighbor-island counties' current-zoning runs keep their own parking minimums.
 - **Checked:** Honolulu's results match the package's snapshot tests at `minor-fixes`, at the package's $130 land cost (Honolulu's own default is now $170).
 
