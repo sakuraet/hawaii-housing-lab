@@ -61,7 +61,7 @@ Git ignores everything these steps write. `common.py` holds the paths they share
 
 ### Not built yet
 
-- **Honolulu's map files:** the tool reads Honolulu from the team's cleaned Oʻahu files (`parcels-bill6.json`, `parcels-tod.json`, `parcel-shapes.json`), not from step 7, which writes `parcels-hi-honolulu.json` to check against them. `build_oahu.py` rebuilds the Oʻahu files themselves from the City's open data layers into `data/oahu/`, and `compare-oahu.mjs` compares the two sets (see [Rebuilding them from public data](../docs/DATA_PROVENANCE.md#rebuilding-them-from-public-data)).
+- **Honolulu's map files:** the tool reads Honolulu from the team's cleaned Oʻahu files (`parcels-bill6.json`, `parcels-tod.json`, `parcel-shapes.json`), not from step 7, which writes `parcels-hi-honolulu.json` to check against them. `build_oahu.py` rebuilds the Oʻahu files themselves from the City's open data layers into `data/oahu/` (see [Rebuilding them from public data](../docs/DATA_PROVENANCE.md#rebuilding-them-from-public-data)).
 - **Assessed values, existing use and transit distance:** blank in the table.
 - **Parking exemptions:** set for Hawaiʻi County only (downtown Hilo and Kainaliu, HCC 25-4-59.2; see `parking_exempt.py`). Honolulu's are in its pathway files, and Maui and Kauaʻi have none in the model.
 - **Street addresses:** not in the public layers; the map shows each parcel's TMK.

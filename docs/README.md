@@ -16,15 +16,16 @@ The challenge's required documents, at the top of this folder.
 | [Software Bill of Materials](../sbom.spdx.json) | Every dependency and its license, SPDX 2.3, exported from GitHub's dependency graph |
 | [Running the tool](RUNNING.md) | From a clean checkout to a working dashboard, step by step |
 
-## Appendices to the overview: [`appendices/`](appendices/README.md)
+## Appendices to the overview: [`appendices/`](appendices/)
 
 The whole method is in the [Model & Assumptions Overview](MODEL_AND_ASSUMPTIONS.md).
-These hold only what it doesn't already explain.
+These hold only what it doesn't already explain. Where the engine comes from, and what changed from UHERO's package, is in [Disclosures](DISCLOSURES.md#uheros-model-package).
 
 | Document | What it covers |
 | --- | --- |
 | [variables.md](appendices/variables.md) | Appendix A: every variable, its value and source, and the retired assumptions |
 | [reference-tables.md](appendices/reference-tables.md) | Appendix B: BWS water charges, conveyance tax, loading and bicycle parking, Chapter 29, TOD heights and parcels |
+| [MAUI.md](notes/MAUI.md), [HAWAII_COUNTY.md](notes/HAWAII_COUNTY.md), [KAUAI.md](notes/KAUAI.md) | Appendix C: each county's rule sheet, in [`notes/`](#counties-and-research-notes-notes) |
 | [pro-forma-details.md](appendices/pro-forma-details.md) | Appendix D: pro forma rules and derivations the overview doesn't repeat |
 | [honolulu-pathway-details.md](appendices/honolulu-pathway-details.md) | Appendix E: Standard and TOD details the overview doesn't repeat |
 | [scenario-details.md](appendices/scenario-details.md) | Appendix F: the TOD rule's sources, TOD areas and runs, and the scenario decisions |

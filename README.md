@@ -63,7 +63,7 @@ python scripts/build_data.py
 
 - [Running the tool](docs/RUNNING.md) — from a clean checkout to a working dashboard
 - [Model & Assumptions Overview](docs/MODEL_AND_ASSUMPTIONS.md) — how the tool works and what it assumes
-- [Appendices](docs/appendices/README.md) — every variable with its source, and the reference tables the overview cites
+- [Appendices](docs/README.md#appendices-to-the-overview-appendices) — every variable with its source, and the reference tables the overview cites
 - [Policy Scenario Comparison](docs/POLICY_SCENARIO_COMPARISON.md) — scenario ranking and drivers
 - [Data Provenance](docs/DATA_PROVENANCE.md) — sources, licenses, and cleaning steps
 - [Disclosures](docs/DISCLOSURES.md) — AI tools, pretrained models, external services and dependency licenses

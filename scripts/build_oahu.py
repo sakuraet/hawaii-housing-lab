@@ -4,7 +4,7 @@ The Honolulu view reads three files: parcels-bill6.json (the parcels the Baselin
 scenarios run), parcels-tod.json (the TOD parcels and their district fields) and parcel-shapes.json
 (lot outlines). The tool ships with the team's Oahu parcel set, cleaned by hand; this script rebuilds
 it from the City and County of Honolulu's open data layers, so anyone can reproduce it from public
-data, and scripts/compare-oahu.mjs compares the two. It writes to data/oahu/, not to
+data (docs/DATA_PROVENANCE.md says how close it comes). It writes to data/oahu/, not to
 web/public/data/.
 
 Inputs:
