@@ -1,4 +1,4 @@
-# Homes in five years
+# Appendix G: Homes in five years
 
 The dashboard's summary card shows how many homes each scenario is expected to
 produce in five years, next to how many it would allow. Allowed capacity

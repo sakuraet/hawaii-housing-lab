@@ -665,8 +665,9 @@ Reference material and additional reading. None of it is needed to follow the me
 
 - **Appendix A, [Variables](appendices/variables.md):** every lever, constant and function in the code, with its value, source and review cycle, and the record of retired assumptions.
 - **Appendix B, [Reference tables](appendices/reference-tables.md):** the BWS fixture-unit tables and worked examples, the conveyance tax schedule, Chapter 29's requirement table, the loading table, and the TOD parcel counts and hand edits.
-- **Appendix C, county rule sheets:** [Maui](notes/MAUI.md), [Hawaiʻi County](notes/HAWAII_COUNTY.md) and [Kauaʻi](notes/KAUAI.md): every rule and fee, its source, and the choices still to revisit.
-- **Appendix D, [Pro forma details](appendices/pro-forma-details.md):** what FAR counts, the business district and open-space bonus rules in full, how stalls are counted, and the aging derivation, behind section 1.
+- **Appendix C, county rule sheets:** [Maui](appendices/county-maui.md), [Hawaiʻi County](appendices/county-hawaii.md) and [Kauaʻi](appendices/county-kauai.md): every rule and fee, its source, and the choices still to revisit.
+- **Appendix D, [Pro forma details](appendices/pro-forma-details.md):** what FAR counts, the business district and open-space bonus rules in full, how stalls are counted, the aging derivation, and how the land cost defaults were set, behind section 1.
 - **Appendix E, [Honolulu pathway details](appendices/honolulu-pathway-details.md):** step-backs by zone, TOD eligibility statuses, industrial lots, PD-T ground-floor rules and where the model differs from the law, behind section 2.
 - **Appendix F, [Scenario details](appendices/scenario-details.md):** the TOD rule's sources, the neighbor islands' TOD areas and runs, the fee scenario's runs, the scenarios set aside and the decisions made, behind section 4.
-- **Additional reading:** the probability-of-development curve and its validation ([PDEV.md](notes/PDEV.md), and Patrick Spence's research in [pdev/](../pdev/README.md)), and how each county's land cost was set ([LAND_COST.md](notes/LAND_COST.md)).
+- **Appendix G, [Homes in five years](appendices/homes-in-five-years.md):** the probability-of-development curve, its refit and validation, behind section 5.
+- **Additional reading:** Patrick Spence's probability-of-development research and data, in [pdev/](../pdev/README.md).

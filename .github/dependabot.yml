@@ -14,8 +14,7 @@ updates:
       interval: "weekly"
 
   # --- Python -----------------------------------------------------------------
-  # The data scripts' packages (scripts/requirements.txt). environment.yml pins
-  # the same versions for conda; keep the two in step when an update lands.
+  # The data scripts' packages (scripts/requirements.txt).
   - package-ecosystem: "pip"
     directory: "/scripts"
     schedule:

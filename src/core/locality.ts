@@ -7,7 +7,7 @@
 // Rules are law or published schedules, each with a source. Assumptions are
 // estimates we chose, kept apart so they can be varied in sensitivity runs.
 // Values that are the same everywhere (finance terms, BTC construction
-// factors) stay in the engine. See the county notes in docs/notes/.
+// factors) stay in the engine. See the county appendices, docs/appendices/county-*.md.
 
 import type { Schedule } from "./schedule";
 

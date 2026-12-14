@@ -162,10 +162,10 @@ export interface RunSummary {
 
 /** the fewest units a multi-family project holds, by county, where the
  *  county code defines it: Kauaʻi's multiple-family dwelling has two or more
- *  units (docs/notes/KAUAI.md, Two-unit filter); Hawaiʻi County's has three
- *  or more, two being a double-family dwelling (docs/notes/HAWAII_COUNTY.md,
+ *  units (docs/appendices/county-kauai.md, Two-unit filter); Hawaiʻi County's has three
+ *  or more, two being a double-family dwelling (docs/appendices/county-hawaii.md,
  *  Three-unit filter); Maui's has three or more, two being a duplex
- *  (docs/notes/MAUI.md, Three-unit filter). Where density leaves a lot
+ *  (docs/appendices/county-maui.md, Three-unit filter). Where density leaves a lot
  *  fewer, only a single- or two-family home fits */
 export const MULTIFAMILY_MIN_UNITS: Readonly<Record<string, number>> = {
   "hi-kauai": 2,

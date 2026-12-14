@@ -24,6 +24,7 @@ secrets.*
 *.secret
 
 # --- Local environment / OS ---------------------------------------------------
+.venv/
 .DS_Store
 Thumbs.db
 .idea/

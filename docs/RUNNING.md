@@ -42,24 +42,14 @@ npm run build:web
 
 ### 2a. Set up Python, once
 
-With conda or [Miniforge](https://conda-forge.org/download/):
-
-```bash
-conda env create -f scripts/environment.yml
-```
-
-```bash
-conda activate feasim-data
-```
-
-Or with pip, in a virtual environment:
+With Python 3.12, in a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
 Then activate it (`.venv\Scripts\activate` on Windows,
-`source .venv/bin/activate` on macOS and Linux) and install:
+`source .venv/bin/activate` on macOS and Linux) and install the pinned packages (pyogrio's wheels include the GDAL library):
 
 ```bash
 pip install -r scripts/requirements.txt
@@ -206,7 +196,7 @@ names.
 To check it worked, close the tour and read the summary card on the right.
 With the Baseline scenario it should show **2,044** apartment homes in five
 years for Honolulu and **1,133** for Maui (the results in
-[PDEV.md](notes/PDEV.md#results-statewide-parcel-table-2026-12-02)).
+[Appendix G](appendices/homes-in-five-years.md#results-statewide-parcel-table-2026-12-02)).
 
 ## Publishing the live site
 
@@ -290,7 +280,7 @@ set `NEXT_PUBLIC_TILE_URL` and `NEXT_PUBLIC_TILE_ATTRIBUTION` when building
 
 - **UHERO's housing database.** Only the refit of the homes-in-five-years
   curve reads it, and the fitted coefficients are already in
-  `src/production/pdev.ts` ([PDEV.md](notes/PDEV.md#rerunning)).
+  `src/production/pdev.ts` ([Appendix G](appendices/homes-in-five-years.md#rerunning)).
 - **Hele-On's timetables.** The one stop they qualify is already in
   `scripts/inputs/heleon_peak_stops.csv`.
 - **Anything in `data/` beyond what these steps download.** Git ignores it.

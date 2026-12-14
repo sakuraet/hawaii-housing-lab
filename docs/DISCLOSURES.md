@@ -22,7 +22,7 @@ with their coefficients written in the source:
 | Model / asset | Source | License / terms | Restrictions |
 | ------------- | ------ | --------------- | ------------ |
 | Probability-of-development curves (`pdev/pdev_params.json`) | Fitted by the team (Patrick Spence) on public permit, assessment and hazard data; see `pdev/DATA_SOURCES.md` | Apache-2.0, as this repository | None |
-| Five-year development curve for apartment zones (`PDEV` in `src/production/pdev.ts`) | Patrick Spence's apartment curve (`pdev/pdev_params.json`), refit and calibrated (share of capacity built) by the team on the tool's Honolulu parcels with Honolulu building permits (Honolulu Open Data) and UHERO's Hawaiʻi Housing Database; see `docs/notes/PDEV.md` | Apache-2.0, as this repository | None: only the coefficients are in the repository, not the data they were fitted on |
+| Five-year development curve for apartment zones (`PDEV` in `src/production/pdev.ts`) | Patrick Spence's apartment curve (`pdev/pdev_params.json`), refit and calibrated (share of capacity built) by the team on the tool's Honolulu parcels with Honolulu building permits (Honolulu Open Data) and UHERO's Hawaiʻi Housing Database; see [Appendix G](appendices/homes-in-five-years.md) | Apache-2.0, as this repository | None: only the coefficients are in the repository, not the data they were fitted on |
 
 # External APIs and Hosted Services
 

@@ -9,7 +9,7 @@
 // "Revenues - Fees, Rates, Assessments and Taxes" (July 1, 2026 to June 30,
 // 2027), cited below as "FY27 App. B" with its page. Water charges are from
 // the Department of Water Supply's own FY 2027 appendix. The choices made in
-// fitting these to the model are listed in docs/notes/MAUI.md.
+// fitting these to the model are listed in docs/appendices/county-maui.md.
 
 import type {
   BicycleRules,

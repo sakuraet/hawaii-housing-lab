@@ -1,4 +1,4 @@
-# County of Kauaʻi config: notes, reasoning and sources
+# Appendix C: County of Kauaʻi config, reasoning and sources
 
 `src/localities/hi/kauai/` is the County of Kauaʻi's `Locality`: zoning in `zones.ts`; parking, loading, fees, water, tax and income limits in `rules.ts`; estimates in `assumptions.ts`.
 
@@ -50,7 +50,7 @@ The ones most likely to move results come first.
 | Choice | Current value | Alternative | Why it matters |
 | --- | --- | --- | --- |
 | Market estimates (cap rate, vacancy, cost escalation, opex and assessment growth, parking costs, timing) | Honolulu's | Kauaʻi figures | These drive land value directly |
-| Land cost | $50/sqft (`assumptions.lever_defaults`) | Each parcel's assessed value | Team estimate, set after looking at Title Guaranty ($42.69) and QPub ($79.97) land sales in Kauaʻi's multi-family, resort and commercial zones, 2020–2025; QPub's test for vacant land is weaker here. See the [land cost note](LAND_COST.md) |
+| Land cost | $50/sqft (`assumptions.lever_defaults`) | Each parcel's assessed value | Team estimate, set after looking at Title Guaranty ($42.69) and QPub ($79.97) land sales in Kauaʻi's multi-family, resort and commercial zones, 2020–2025; QPub's test for vacant land is weaker here. See the [land cost note](pro-forma-details.md#land-cost-defaults-how-they-were-set) |
 | Engine defaults: hard cost, sale prices | $450/sqft, Honolulu HHFDC sale tables | Kauaʻi figures | They live in the engine, so the county inherits Honolulu's |
 | Parking | 2 stalls per unit | — | Twice Hawaiʻi County's 1.25; it drives the parking cost and often the unit count |
 | Property tax rate | $9.40 per $1,000, the top Non-Owner-Occupied Residential tier | The blended rate for the building's value ($8.47 at $8 million); Commercial $8.10 with retail | The engine takes one rate |
@@ -60,7 +60,7 @@ The ones most likely to move results come first.
 | Water facilities reserve charge | $9,880 per unit at every size | The larger of that and the meter-size charge | Smaller projects on large meters are undercharged |
 | Commercial yards | 5 ft front, no side or rear | The residential side yard and a 10 ft rear next to a residential district | The parcel data has no neighboring zone |
 | CN density | R-10's | An adjoining residential district's, where higher | Not known from the parcel data |
-| Map lots | Lots that hold 2 or more units at baseline or under TOD ([Two-unit filter](#two-unit-filter)) | Every lot in a zone that permits multi-family | 12,557 of the 16,912 lots the engine runs hold one unit, only a single-family home; Hawaiʻi County is filtered at 3 units, its code's multi-family minimum ([HAWAII_COUNTY.md](HAWAII_COUNTY.md#three-unit-filter)), and so is Maui ([MAUI.md](MAUI.md#three-unit-filter)) |
+| Map lots | Lots that hold 2 or more units at baseline or under TOD ([Two-unit filter](#two-unit-filter)) | Every lot in a zone that permits multi-family | 12,557 of the 16,912 lots the engine runs hold one unit, only a single-family home; Hawaiʻi County is filtered at 3 units, its code's multi-family minimum ([Hawaiʻi County](county-hawaii.md#three-unit-filter)), and so is Maui ([Maui](county-maui.md#three-unit-filter)) |
 
 ## Modeling assumptions
 

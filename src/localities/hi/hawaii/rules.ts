@@ -4,7 +4,7 @@
 // Parking and loading are from HCC Chapter 25 (Supp. 20, 7-2026); fees from
 // Chapters 5 (building permits), 8 (park dedication), 10 (grading) and 21
 // (sewers). The choices made in fitting these to the model are in
-// docs/notes/HAWAII_COUNTY.md.
+// docs/appendices/county-hawaii.md.
 
 import type {
   BicycleRules,

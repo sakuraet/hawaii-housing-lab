@@ -1,6 +1,6 @@
 // Expected homes in five years: the chance that each parcel is built within
 // five years (probability of development, "p-dev"), from its profit ratio,
-// times the homes a project there adds. See docs/notes/PDEV.md.
+// times the homes a project there adds. See docs/appendices/homes-in-five-years.md.
 //
 // The curve is Patrick Spence's apartment curve (pdev/pdev_params.json,
 // apartment_curve; pdev/code/apartments): an annual logistic on the log of

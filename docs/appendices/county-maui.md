@@ -1,4 +1,4 @@
-# County of Maui config: notes, reasoning and sources
+# Appendix C: County of Maui config, reasoning and sources
 
 Maui is a registered county in the model: parcels with `locality: "hi-maui"` run the current-zoning pathway (`current`) end to end. This note explains every value in Maui's config: what it is, where it came from, why it was fitted to the model the way it was, and what is left to decide. Read it alongside the code; each choice below is also noted in a comment where it is made.
 
@@ -46,7 +46,7 @@ These are judgment calls made to fit Maui's rules into the model. The ones most 
 | --- | --- | --- | --- |
 | Market estimates (cap rate, vacancy, cost escalation, opex and assessment growth, parking costs, timing) | Honolulu's figures | Maui-specific sources | These drive land value directly; none have a Maui source yet |
 | Map lots | Lots that hold 3 or more units at baseline or under TOD ([Three-unit filter](#three-unit-filter)) | 2 or more units, as for Kauaʻi | 38 of the 1,133 lots the engine runs hold fewer than 3 units; 11 of them hold 2, a duplex under the code |
-| Land cost and unit mix | $75/sqft land, all studios (`assumptions.lever_defaults`) | The original model's $130 and half studios, half one-bedrooms; each parcel's assessed value | Team estimates. The land cost is in line with Title Guaranty ($72.70) and QPub ($81.37) land sales in these zones, 2020–2025 (see the [land cost note](LAND_COST.md)). Together they move a 20,000 sqft A-2 lot from 5.06% to 6.39% return on cost (2026 income limits); see [Estimates](#estimates) |
+| Land cost and unit mix | $75/sqft land, all studios (`assumptions.lever_defaults`) | The original model's $130 and half studios, half one-bedrooms; each parcel's assessed value | Team estimates. The land cost is in line with Title Guaranty ($72.70) and QPub ($81.37) land sales in these zones, 2020–2025 (see the [land cost note](pro-forma-details.md#land-cost-defaults-how-they-were-set)). Together they move a 20,000 sqft A-2 lot from 5.06% to 6.39% return on cost (2026 income limits); see [Estimates](#estimates) |
 | Engine defaults: hard cost, sale prices | $450/sqft hard cost, Honolulu HHFDC sale tables | Maui figures (post-fire rebuilding may push costs up) | They live in the engine, not the county config, so Maui inherits Honolulu's. See the [cost cross-check](#cost-cross-check-november-2026) |
 | Workforce housing: how it's met | On-site rentals, 25% of market units, rents at the 80/100/120% AMI caps | 20% if conveyed to a qualified provider in perpetuity; or the in-lieu fee | The in-lieu fee may be cheaper than building the units; the model doesn't compare them |
 | Workforce units' fees and park land | Charged like Honolulu's affordable units under the fee toggle (waived fees, no park land) | Maui's actual treatment: 50% building permit fee, 250 sqft park land per unit | The toggle waives these units' fees in full; Maui gives only partial relief |
@@ -149,7 +149,7 @@ The map shows only Maui lots that can hold 3 or more units. The tool is about wh
 
 **Why 3, not 2.** The County Code defines a multifamily dwelling as a building of three or more dwelling units, and a duplex (two-family dwelling) as a building of only two (MCC 19.04.040). An apartment house means the same as a multifamily dwelling. The code also lists the two separately: B-2 and B-3 permit multifamily dwellings, duplexes and bungalow courts as separate uses. So a lot the model gives 1 or 2 units can hold a home or a duplex, not multi-family housing.
 
-This is the same rule as Hawaiʻi County's ([HAWAII_COUNTY.md, Three-unit filter](HAWAII_COUNTY.md#three-unit-filter)). Kauaʻi defines multiple-family as two or more units, so its filter is set at 2 ([KAUAI.md, Two-unit filter](KAUAI.md#two-unit-filter)).
+This is the same rule as Hawaiʻi County's ([HAWAII_COUNTY.md, Three-unit filter](county-hawaii.md#three-unit-filter)). Kauaʻi defines multiple-family as two or more units, so its filter is set at 2 ([KAUAI.md, Two-unit filter](county-kauai.md#two-unit-filter)).
 
 **How units are counted.** No Maui district caps units per acre. Units are the floor area the FAR, coverage and height allow, divided by the unit size (all studios by default). So a lot falls short where its envelope fits fewer than 3 units, usually a small lot or one where coverage or parking leaves little room.
 
@@ -377,7 +377,7 @@ Affordable rent is a statewide rule: 30% of income, utilities included (`state.a
 | `market.parking` | 330 sqft and $190/sqft structured; 360 sqft and $30/sqft surface; $100 a month per stall | Honolulu's (Ulupono 2020, RLB Q2 2026) |
 | `zones.*.excavation_depth_ft` | 3 ft (A-1, H-1: FAR 0.5 or less), 5 ft (A-2, H-M, H-2, Hotel, B-2: FAR 0.9–2.0), 9 ft (B-3: FAR 4.0) | Honolulu's depths for districts of like density |
 | `default_zone` | 4 ft excavation | Honolulu's default |
-| `lever_defaults.land_cost` | $75 per sqft of lot | Team estimate (Nov. 2026), in line with the median Title Guaranty ($72.70, 34 sales) and QPub ($81.37, 68 sales) land sale prices in Maui's A-1, A-2, H-1, H-M, H-2, B-2 and B-3 zones, 2020–2025 ([land cost note](LAND_COST.md)); Honolulu's default is $170. The Land Cost lever overrides it |
+| `lever_defaults.land_cost` | $75 per sqft of lot | Team estimate (Nov. 2026), in line with the median Title Guaranty ($72.70, 34 sales) and QPub ($81.37, 68 sales) land sale prices in Maui's A-1, A-2, H-1, H-M, H-2, B-2 and B-3 zones, 2020–2025 ([land cost note](pro-forma-details.md#land-cost-defaults-how-they-were-set)); Honolulu's default is $170. The Land Cost lever overrides it |
 | `lever_defaults.unit_type` | All studios (`studio_100`) | Team estimate (Nov. 2026); Honolulu's default is half studios, half one-bedrooms. The Unit Mix lever overrides it |
 
 Honolulu's AMI growth (4%) is measured on median family income, while Maui's (3.9%) is measured on the HHFDC 100% row the model actually uses for rents. Maui's median family income grew more slowly over the same years ($84,900 to $110,900, 2.25% a year).

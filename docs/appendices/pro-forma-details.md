@@ -181,3 +181,44 @@ Over the hold, a building's market rents fall behind those of new buildings. Mar
 - **Effect:** on a 20,000 sq ft BMX-3 lot at 60 ft under current zoning, levered IRR at a 20-year hold falls from 13.2% to 12.2% (11.1% at a 1% drag), and at a 1-year hold from 21.3% to 20.9%.
 
 **Affordable rents follow HUD income limits:** Honolulu's median family income grew 4.05% a year from 2015 ($86,900) to 2025 ($129,300), and the income limits that set rent caps grew 4.4% a year from 2015 to 2026. The 2026 increase of 1.3% followed a 9.2% year. HUD caps any single year's increase at 10%, and the limits used for these projects don't fall. Since 2020, growth has averaged 3.4% a year.
+
+## Land cost defaults: how they were set
+
+Each county's default land cost (the Land Cost lever, `land_cost`, set in its `assumptions.lever_defaults`) is a team estimate from November 2026, set after looking at the median prices in the overview's [Land cost](../MODEL_AND_ASSUMPTIONS.md#land-cost) table, not the output of a formula. The pathway defaults (`DEFAULT_INPUTS`) keep the original model's $130, so the package's snapshot tests still run at that value.
+
+### The sales we looked at
+
+- **Sources:** Title Guaranty deed records and the counties' QPub sales
+  records, 2020–2025, from UHERO's housing database. MLS land listings were
+  also checked, but there are none for Oʻahu and only 1 to 12 elsewhere, so
+  they weren't used.
+- **Land sales:** sales of land without a building. In Title Guaranty, a $0
+  building value at the sale; in QPub, a $0 building assessment. Kauaʻi's QPub
+  records have no land/building split, so a Kauaʻi parcel counts as land when
+  no house or commercial building is on record for it today. Condominium
+  units (CPRs) are left out.
+- **Zones:** the multi-family, resort and business zones the model builds in,
+  by each parcel's current zoning:
+  - Honolulu: A-1, A-2, A-3, AMX-1 to 3, the Waikīkī apartment and resort
+    precincts, B-2, BMX-3, BMX-4 and Resort (from the State GIS zoning layer).
+  - Maui: A-1, A-2, H-1, H-M, H-2, B-2 and B-3.
+  - Hawaiʻi: RM, RCX, V, CG, CN, CV and CDH (from the State GIS zoning layer).
+  - Kauaʻi: R-10, R-20, RR-10, RR-20, CG and CN.
+- **Price per square foot:** the sale price over the lot area. A deed covering
+  several parcels is one sale over their combined area.
+- **Cleaning:** sales under $10,000 or on less than 1,000 sqft are left out.
+  On Oʻahu these included $10 transfers, slivers of a few square feet, and
+  assemblages where only part of the land made it into the records.
+
+### Limits of the land cost defaults
+
+- **Small samples.** Maui and Kauaʻi rest on 24 to 68 sales each.
+- **Current zoning.** Zoning is each parcel's today, not at the sale.
+- **Not every sale is at market.** Only Honolulu's QPub records flag valid
+  sales; the other counties' QPub figures include non-market transfers.
+- **Kauaʻi's QPub test is weaker,** since it uses buildings on record today.
+  Its QPub median ($79.97) is well above Title Guaranty's ($42.69).
+- **Land, not land with a building.** Most redevelopment sites in these
+  zones have a building on them, which this default doesn't price. The
+  probability of development uses each parcel's assessed value where it's known
+  ([the overview](../MODEL_AND_ASSUMPTIONS.md#5-from-profitable-to-built)).

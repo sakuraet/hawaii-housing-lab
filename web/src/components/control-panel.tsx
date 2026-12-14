@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 
 import { SliderSlim as Slider } from "@/components/slider-slim";
-import { PROGRAMS as CALCULATOR_PROGRAMS } from "@/localities/honolulu/pathways";
+import { factorDescription, TOD_TIER_OPTIONS } from "@/localities/honolulu/pathways";
 import { InfoTip } from "@/components/info-tip";
 import { CountyTabs } from "@/components/county-tabs";
 import { ScenarioPicker } from "@/components/scenario-picker";
@@ -519,14 +519,10 @@ const CALCULATOR_FACTOR_KEY: Partial<Record<keyof GaugeInputs, string>> = {
   target_return: "Total_Project_Target_Return",
 };
 
-// the calculator's TOD tier toggle: same options and description
-const TOD_TIER_FACTOR = CALCULATOR_PROGRAMS.find(
-  (p) => p.id === "tod"
-)?.factors.find((f) => f.key === "TOD_Tier");
-
+// the calculator's TOD tier toggle: same options
 // the tier options each regime offers; special district permits are PD-T only
 const tierOptions = (regime: "pdt" | "ipdt") =>
-  (TOD_TIER_FACTOR?.toggleOptions ?? [])
+  TOD_TIER_OPTIONS
     .filter(
       (o) =>
         regime === "pdt" || o.value === "base" || o.value === "with_benefits"
@@ -603,12 +599,7 @@ function leverDescription(
   if (key === "land_cost") return COUNTY_LAND_INFO[county];
   const factorKey = CALCULATOR_FACTOR_KEY[key];
   if (!factorKey) return undefined;
-  const describe = (p: (typeof CALCULATOR_PROGRAMS)[number] | undefined) =>
-    p?.factors.find((f) => f.key === factorKey)?.chartDescription;
-  return (
-    describe(CALCULATOR_PROGRAMS.find((p) => p.id === program)) ??
-    CALCULATOR_PROGRAMS.map(describe).find(Boolean)
-  );
+  return factorDescription(program, factorKey);
 }
 
 // =========================================================

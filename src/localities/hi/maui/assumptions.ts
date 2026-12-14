@@ -1,6 +1,6 @@
 // County of Maui: estimates we chose (not law). Where no Maui figure has
 // been found, the value is Honolulu's, marked "Honolulu's" below, so the
-// model runs; each is a choice to revisit (see docs/notes/MAUI.md). AMI growth
+// model runs; each is a choice to revisit (see docs/appendices/county-maui.md). AMI growth
 // and hold-period rent growth are Maui's own.
 
 import type {
@@ -40,7 +40,7 @@ export const zones: Record<string, ZoneAssumptions> = {
 // Maui's own defaults for the land cost ($ per sqft of lot) and unit mix
 // levers (Honolulu's: $170, and half studios, half one-bedrooms). Team
 // estimates (Nov. 2026); the land cost is in line with Title Guaranty and
-// QPub land sales, see docs/notes/LAND_COST.md
+// QPub land sales, see docs/appendices/pro-forma-details.md, Land cost defaults
 export const lever_defaults: LeverDefaults = {
   land_cost: 75,
   unit_type: "studio_100",

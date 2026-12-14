@@ -1,4 +1,4 @@
-# County of Hawaiʻi config: notes, reasoning and sources
+# Appendix C: County of Hawaiʻi config, reasoning and sources
 
 Hawaiʻi County is a registered county in the model: parcels with `locality: "hi-hawaii"` run the current-zoning pathway (`current`) end to end. This note explains every value in the county's config: what it is, where it came from, why it was fitted to the model the way it was, and what is left to decide. Each choice is also noted in a comment where it's made.
 
@@ -67,7 +67,7 @@ These are judgment calls with a realistic alternative. The ones most likely to m
 | Choice | Current value | Alternative | Why it matters |
 | --- | --- | --- | --- |
 | Market estimates (cap rate, vacancy, cost escalation, opex and assessment growth, parking costs, timing) | Honolulu's figures | Hawaiʻi County sources (Hilo and Kona may differ) | These drive land value directly |
-| Land cost | $55/sqft (`assumptions.lever_defaults`) | Each parcel's assessed value | Team estimate, set after looking at Title Guaranty ($48.30) and QPub ($44.78) land sales in the county's multi-family, resort and commercial zones, 2020–2025; see the [land cost note](LAND_COST.md) |
+| Land cost | $55/sqft (`assumptions.lever_defaults`) | Each parcel's assessed value | Team estimate, set after looking at Title Guaranty ($48.30) and QPub ($44.78) land sales in the county's multi-family, resort and commercial zones, 2020–2025; see the [land cost note](pro-forma-details.md#land-cost-defaults-how-they-were-set) |
 | Unit mix | All studios (`assumptions.lever_defaults`), as for Maui | Honolulu's half studios, half one-bedrooms | Team estimate. Density is capped by land area per unit, so the cap sets the unit count and smaller units cut the cost of each. On a 17,000 sqft CV-10 lot the return on cost rises from 4.88% to 5.91% |
 | Engine defaults: hard cost, sale prices | $450/sqft hard cost, Honolulu HHFDC sale tables | County figures (shipping and labor likely raise hard cost) | They live in the engine, so the county inherits Honolulu's |
 | Property tax class | Apartment, $11.70/$1,000 | Long-Term Rental, $7.75 | Long-Term Rental excludes property "used for commercial or income-producing purposes" (19-53(k)(4)), so whether a rental apartment building qualifies is unclear; it would cut the tax by a third |
@@ -206,7 +206,7 @@ Honolulu's undersized lots are kept on the same reasoning ([the overview](../MOD
 
 The map shows only Hawaiʻi County lots that can hold 3 or more units. The tool is about where multi-family housing could be built, and in Hawaiʻi County that means three or more units.
 
-**Why 3, not 2.** The County Code defines a multiple-family dwelling as one with three or more dwelling units, and a building with two as a double-family dwelling (HCC 25-1-5). The code also has separate districts for these: RD for double-family and RM for multiple-family (see [Left out](#left-out)). A lot in one of these zones whose density allows only 1 or 2 units can hold a single-family home or a duplex, not multi-family housing. Kauaʻi defines multiple-family as two or more units, so its filter is set at 2 ([KAUAI.md, Two-unit filter](KAUAI.md#two-unit-filter)).
+**Why 3, not 2.** The County Code defines a multiple-family dwelling as one with three or more dwelling units, and a building with two as a double-family dwelling (HCC 25-1-5). The code also has separate districts for these: RD for double-family and RM for multiple-family (see [Left out](#left-out)). A lot in one of these zones whose density allows only 1 or 2 units can hold a single-family home or a duplex, not multi-family housing. Kauaʻi defines multiple-family as two or more units, so its filter is set at 2 ([KAUAI.md, Two-unit filter](county-kauai.md#two-unit-filter)).
 
 Units are the lot area over the land per unit, rounded down, so a lot needs 3 times its district's land per unit:
 

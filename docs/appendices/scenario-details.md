@@ -356,4 +356,4 @@ with a wide range.
   market ratios by county ([§ 2](#parking-reduction)).
 - **Current property value:** each lot's 2026 assessed land and building
   value where published (Honolulu, Maui, Hawaiʻi County); the county's land
-  cost on Kauaʻi, which publishes none ([PDEV.md](../notes/PDEV.md)).
+  cost on Kauaʻi, which publishes none ([Appendix G](homes-in-five-years.md)).
