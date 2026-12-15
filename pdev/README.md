@@ -4,7 +4,7 @@ Patrick Spence. Draft, November 2026. Version 2 (November 25): the existing-hous
 
 ## Purpose
 
-Feasim, the parcel-level pro forma model in this repository, estimates whether a housing project is financially feasible on a given parcel. It does not estimate how likely that parcel is to actually be built within the next five years. That likelihood is what turns feasible capacity into expected housing production. This folder holds the estimates for that step and the parameters the simulator reads.
+Feasim, the parcel-level pro forma model in this repository, estimates whether a housing project is financially feasible on a given parcel. It does not estimate how likely that parcel is to actually be built within the next five years. That likelihood is what turns feasible capacity into expected housing production. This folder holds the estimates for that step. The dashboard's five-year estimate uses the apartment curve below, refit on its own parcels, and takes three figures from this folder: the share of permits finished within five years, the market range and the county permit counts (see [Appendix G](../docs/appendices/homes-in-five-years.md)).
 
 ## Method
 
@@ -51,7 +51,7 @@ House rates count building permits issued. About 73% of those homes are finished
 
 Owner-occupied houses are identified by the homeowner property-tax exemption, which only applies to an owner's primary residence. They are rebuilt at about 40% of the rate of rented houses and second homes. On the other islands, the existing-house curves are borrowed from Oʻahu (see Validation). The 20% profit column is slightly beyond the profit levels observed for existing houses (99% fall below 15%).
 
-The full curves are in `pdev_table.csv`, and the simulator reads `pdev_params.json`.
+The full curves are in `pdev_table.csv`, and their coefficients in `pdev_params.json`.
 
 ### Apartment and business-zoned parcels (Honolulu)
 
@@ -61,7 +61,7 @@ The simulator's parcels are mostly in apartment, mixed-use and business district
 - **Outcome:** a permit for a new building of five or more units that year. There were 42, with 6,534 units.
 - **Result:** the chance rises with profit (slope 3.3, 90% range 1.7 to 5.8, about half the house curve's) and is about three times higher in urban Honolulu (TMK zone 2). No project went to a lot with a profit ratio below 0.85.
 
-Five-year results, feasim's Honolulu parcels (expected units = chance × net new units):
+Five-year results, feasim's Honolulu parcels (expected units = chance × net new units). These are this analysis's own runs, with its fit and the scenario settings at the time (parking then meant 0.5 stalls per unit); the dashboard's current figures, from the refit curve, are in [Appendix G](../docs/appendices/homes-in-five-years.md#results-statewide-parcel-table-2026-12-02):
 
 | Scenario | Units in five years | 90% range | Change from its baseline |
 |---|---|---|---|
@@ -128,13 +128,13 @@ Rejected:
 
 ## Files
 
-- `pdev_params.json`: model coefficients, read by the simulator.
+- `pdev_params.json`: model coefficients. The dashboard does not read this file: the figures it uses are copied into `src/production/pdev.ts`, and its apartment curve is refit by `scripts/fit-pdev-apartments.mjs`.
 - `pdev_table.csv`: the same curves as a lookup table.
 - `results/`: charts, zone-level checks, out-of-sample tests (including `panel_holdout.csv` and `panel_leave_one_year_out.csv`), quarterly rebuilding counts and the Arizona, Oregon and Hawaiʻi county table.
 - `code/oahu/`: builds the Oʻahu dataset and the first version of the existing-house curve (Python 3.11; pandas, numpy, scipy, shapely, statsmodels, matplotlib).
 - `code/oahu_panel/`: the 2017–2025 panel, the current existing-house curve, the year tests, the apartment-zone rates and the permit-to-finished conversion.
 - `code/hawaii_islands/`: Maui and Hawaiʻi County measurements, the vacant-lot curves, slope and hazard joins, and the island chart.
 - `code/mainland_check/`: the Arizona and Oregon comparison.
-- `DATA_SOURCES.md`: the source of every dataset. Raw data is not committed; the scripts expect it in the working folder.
+- Data sources: every dataset is listed in [DATA_PROVENANCE.md](../docs/DATA_PROVENANCE.md). Raw data is not committed; the scripts expect it in the working folder.
 
 Analysis was conducted with AI assistance (Claude).
