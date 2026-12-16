@@ -2,7 +2,7 @@
 # pyogrio's wheels include the GDAL library, so pip needs nothing else.
 #   pip install -r scripts/requirements.txt
 pandas==3.1.0
-geopandas==1.2.0
+geopandas==1.2.1
 pyogrio==0.13.0
 shapely==2.2.0
 numpy==2.5.4
