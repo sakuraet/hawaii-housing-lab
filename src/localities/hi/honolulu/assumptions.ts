@@ -1,6 +1,6 @@
 // City and County of Honolulu: estimates we chose (not law). Values from
 // @uhero/feasim 0.1.0 (calculations/calc-shared.ts), with two changes made
-// later in the package by the team (see test/honolulu-config.test.ts):
+// later in the package by the team (see test/counties.test.ts):
 // one permitting and construction time for every zone, and 4% rent growth.
 
 import type {
@@ -41,7 +41,7 @@ export const zones: Record<string, ZoneAssumptions> = {
 
 // Honolulu's land cost lever default (the pathway defaults' $130 is the original model's), $ per sqft of lot.
 // Team estimate (Nov. 2026), set after looking at Title Guaranty and QPub
-// land sales; see docs/notes/LAND_COST.md
+// land sales; see docs/appendices/pro-forma-details.md, Land cost defaults
 export const lever_defaults: LeverDefaults = {
   land_cost: 170,
   source:

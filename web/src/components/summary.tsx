@@ -29,8 +29,6 @@ interface SummaryOverlayProps {
     /** the county's homes permitted in five years (2020-24), all types and
      *  in buildings of 5+ units, for context */
     countyPermits?: { all: number; five_plus: number };
-    /** the scenarios checked, e.g. "TOD + Parking" */
-    stack?: string;
     /** the change from Baseline in parts, which add up to it; only for a
      *  stack of scenarios, or one with moved levers */
     breakdown?: BreakdownRow[];
@@ -70,13 +68,6 @@ function fmt(v: number | null, decimals = 2, suffix = "") {
   return `${v.toFixed(decimals)}${suffix}`;
 }
 
-function feasibilityColor(v: number | null) {
-  if (v == null) return "text-neutral-600";
-  if (v >= 0.5) return "text-emerald-600";
-  if (v >= 0.25) return "text-amber-500";
-  return "text-rose-500";
-}
-
 export function ScenarioSummaryOverlay({
   summary,
   compact = false,
@@ -103,11 +94,6 @@ export function ScenarioSummaryOverlay({
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold tracking-tight">
               {summary.title}
-              {summary.stack && (
-                <span className="ml-1.5 text-xs font-normal text-slate-500">
-                  {summary.stack}
-                </span>
-              )}
             </div>
             {/* the desktop card's two counts, each with its change */}
             <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 text-xs tabular-nums text-slate-500">
@@ -166,9 +152,6 @@ export function ScenarioSummaryOverlay({
       <div className="text-lg font-semibold tracking-tight text-slate-900">
         {summary.title}
       </div>
-      {summary.stack && (
-        <div className="text-xs text-slate-500">{summary.stack}</div>
-      )}
 
       {/* Max potential units; the other two counts fold under it in the
           same format */}

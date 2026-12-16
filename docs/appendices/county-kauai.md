@@ -1,6 +1,6 @@
-# County of Kauaʻi config: notes, reasoning and sources
+# Appendix C: County of Kauaʻi config, reasoning and sources
 
-`src/localities/hi/kauai/` is the County of Kauaʻi's `Locality`: zoning in `zones.ts`; parking, loading, fees, water, tax and income limits in `rules.ts`; estimates in `assumptions.ts`. It follows the pattern in [ADDING_A_COUNTY.md](ADDING_A_COUNTY.md).
+`src/localities/hi/kauai/` is the County of Kauaʻi's `Locality`: zoning in `zones.ts`; parking, loading, fees, water, tax and income limits in `rules.ts`; estimates in `assumptions.ts`.
 
 - **Id:** `hi-kauai`.
 - **Pathways:** current zoning only (`pathways: ["current"]`).
@@ -50,7 +50,7 @@ The ones most likely to move results come first.
 | Choice | Current value | Alternative | Why it matters |
 | --- | --- | --- | --- |
 | Market estimates (cap rate, vacancy, cost escalation, opex and assessment growth, parking costs, timing) | Honolulu's | Kauaʻi figures | These drive land value directly |
-| Land cost | $50/sqft (`assumptions.lever_defaults`) | Each parcel's assessed value | Team estimate, set after looking at Title Guaranty ($42.69) and QPub ($79.97) land sales in Kauaʻi's multi-family, resort and commercial zones, 2020–2025; QPub's test for vacant land is weaker here. See the [land cost note](LAND_COST.md) |
+| Land cost | $50/sqft (`assumptions.lever_defaults`) | Each parcel's assessed value | Team estimate, set after looking at Title Guaranty ($42.69) and QPub ($79.97) land sales in Kauaʻi's multi-family, resort and commercial zones, 2020–2025; QPub's test for vacant land is weaker here. See the [land cost note](pro-forma-details.md#land-cost-defaults-how-they-were-set) |
 | Engine defaults: hard cost, sale prices | $450/sqft, Honolulu HHFDC sale tables | Kauaʻi figures | They live in the engine, so the county inherits Honolulu's |
 | Parking | 2 stalls per unit | — | Twice Hawaiʻi County's 1.25; it drives the parking cost and often the unit count |
 | Property tax rate | $9.40 per $1,000, the top Non-Owner-Occupied Residential tier | The blended rate for the building's value ($8.47 at $8 million); Commercial $8.10 with retail | The engine takes one rate |
@@ -60,7 +60,7 @@ The ones most likely to move results come first.
 | Water facilities reserve charge | $9,880 per unit at every size | The larger of that and the meter-size charge | Smaller projects on large meters are undercharged |
 | Commercial yards | 5 ft front, no side or rear | The residential side yard and a 10 ft rear next to a residential district | The parcel data has no neighboring zone |
 | CN density | R-10's | An adjoining residential district's, where higher | Not known from the parcel data |
-| Map lots | Lots that hold 2 or more units at baseline or under TOD ([Two-unit filter](#two-unit-filter)) | Every lot in a zone that permits multi-family | 12,557 of the 16,912 lots the engine runs hold one unit, only a single-family home; Hawaiʻi County is filtered at 3 units, its code's multi-family minimum ([HAWAII_COUNTY.md](HAWAII_COUNTY.md#three-unit-filter)), and so is Maui ([MAUI.md](MAUI.md#three-unit-filter)) |
+| Map lots | Lots that hold 2 or more units at baseline or under TOD ([Two-unit filter](#two-unit-filter)) | Every lot in a zone that permits multi-family | 12,557 of the 16,912 lots the engine runs hold one unit, only a single-family home; Hawaiʻi County is filtered at 3 units, its code's multi-family minimum ([Hawaiʻi County](county-hawaii.md#three-unit-filter)), and so is Maui ([Maui](county-maui.md#three-unit-filter)) |
 
 ## Modeling assumptions
 
@@ -148,7 +148,7 @@ The County's [R-6 parcel build-out guide](https://www.kauai.gov/files/assets/pub
 
 - the baseline (`out/parcel-runs/runs.csv`);
 - the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`);
-- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [SCENARIO_LAYER.md, Stacking scenarios](SCENARIO_LAYER.md#stacking-scenarios)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
+- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [Stacking](../MODEL_AND_ASSUMPTIONS.md#stacking)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
 
 Keeping the TOD runs means lots that reach 2 units only at TOD density near transit stay on the map for that scenario. In the baseline those lots show 1 unit.
 
@@ -315,17 +315,17 @@ Three optional fields, so Honolulu, Maui and Hawaiʻi County are unchanged:
 | `YardRules.side_rear_height_fraction`: side and rear yards are at least this share of the building's height | `core/locality.ts`, `calc-bill6.ts` | Kauaʻi's 5 ft or half the wall height (8-4.3(b)) |
 | `CurrentZoningRules.max_stories`: the most stories, on top of the parcel's height in feet | `core/locality.ts`, `core/zoning.ts`, `calc-bill6.ts` | Kauaʻi caps stories as well as height: 4 in the residential districts (8-4.5(b)(2)) and 2 in CN, whose 35 ft would otherwise allow 3 floors at 10 ft (8-6.3(f)(2)). Without the cap, a lower floor height lever would add stories |
 
-`checkLocality` checks that the first two are shares (0 to 1) and that `max_stories` is a whole number of 1 or more. The `max_stories` lever (`SliderInputs.max_stories`) overrides the zone's cap. The TOD benchmark sets it to Infinity, since the benchmark's height (the baseline × 1.5, at least 65 ft) replaces the zone's height limits. The template and [ADDING_A_COUNTY.md](ADDING_A_COUNTY.md) describe all three.
+`checkLocality` checks that the first two are shares (0 to 1) and that `max_stories` is a whole number of 1 or more. The `max_stories` lever (`SliderInputs.max_stories`) overrides the zone's cap. The TOD benchmark sets it to Infinity, since the benchmark's height (the baseline × 1.5, at least 65 ft) replaces the zone's height limits.
 
 ## Tests
 
-- `test/kauai-config.test.ts`:
+- `test/counties.test.ts`, the kauai-config block:
     - zoning: density and rounding, coverage, yards, story caps (and the TOD benchmark lifting them), districts left out;
     - parking and loading;
     - fees: building permit, plan review, grading, sewer, park land;
     - water, tax, income limits and rents, the workforce exemption;
     - an end-to-end run, and completeness.
-- `test/current-zoning.test.ts`: the two engine options on the generic test county.
+- `test/counties.test.ts`, the current-zoning block: the two engine options on the generic test county.
 
 ## Sources
 

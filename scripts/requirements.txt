@@ -1,6 +1,5 @@
-# Python packages for the data scripts, the same versions as environment.yml (Python 3.12).
-# environment.yml (conda) is the main way to install them; this file lets pip install them too,
-# and lets Dependabot watch them. pyogrio's wheels include the GDAL library.
+# Python packages for the data scripts (Python 3.12), pinned; Dependabot watches this file.
+# pyogrio's wheels include the GDAL library, so pip needs nothing else.
 #   pip install -r scripts/requirements.txt
 pandas==3.1.0
 geopandas==1.2.0

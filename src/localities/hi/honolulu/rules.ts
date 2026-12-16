@@ -1,7 +1,7 @@
 // City and County of Honolulu: parking, loading, bicycle parking, fees,
 // water charges, property tax and income limits. Values copied unchanged
 // from @uhero/feasim 0.1.0 (calculations/calc-shared.ts);
-// test/honolulu-config.test.ts checks every value against that code.
+// test/counties.test.ts checks every value against that code.
 
 import type {
   BicycleRules,

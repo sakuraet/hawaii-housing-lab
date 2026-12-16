@@ -1,6 +1,7 @@
 // Major transit stops for the transit-oriented density scenario: Oʻahu's
 // Skyline rail stations, when each opens, and a parcel's distance to the
-// nearest station open by a given date. See docs/notes/SCENARIO_LAYER.md § 4.
+// nearest station open by a given date. See docs/MODEL_AND_ASSUMPTIONS.md,
+// "Transit-oriented density".
 //
 // Station points: HART, "Rail Transit - Station Points"
 // (services6.arcgis.com/2cZSk3EXXiOHcbOl/.../HART_Transit_Stations_PUBLIC/FeatureServer/0),
@@ -277,8 +278,9 @@ export const NEIGHBOR_ISLAND_HUBS: readonly MajorStop[] = [
 
 /** The TOD scenario's stops on the neighbor islands: each county's transit
  *  hub (NEIGHBOR_ISLAND_HUBS, the Act 159 TOD areas) and the bus stops where
- *  all routes together run every 15 minutes at peak (the all-routes rule,
- *  frequent_combined in scripts/bus-stops.mjs's table). A parcel within ½ mile
+ *  all routes together run every 15 minutes through the morning peak or the
+ *  afternoon peak (the all-routes rule, either peak; frequent_combined in
+ *  scripts/bus-stops.mjs's table). A parcel within ½ mile
  *  of either gets the benchmark rule. Honolulu's stops are left out: its TOD
  *  scenario runs only the city's own TOD districts */
 export function todScenarioStops(frequency: readonly Record<string, string>[]): MajorStop[] {

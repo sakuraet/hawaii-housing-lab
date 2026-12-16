@@ -1,6 +1,6 @@
 // County of Kauaʻi: estimates we chose (not law). Where no Kauaʻi figure has
 // been found, the value is Honolulu's, marked "Honolulu's" below, so the
-// model runs; each is a choice to revisit (see docs/notes/KAUAI.md). AMI
+// model runs; each is a choice to revisit (see docs/appendices/county-kauai.md). AMI
 // growth and hold-period rent growth are the county's own.
 
 import type {
@@ -26,7 +26,7 @@ export const zones: Record<string, ZoneAssumptions> = {};
 
 // Kauaʻi's land cost lever default (Honolulu's: $170), $ per sqft of lot.
 // Team estimate (Nov. 2026), set after looking at Title Guaranty and QPub
-// land sales; see docs/notes/LAND_COST.md
+// land sales; see docs/appendices/pro-forma-details.md, Land cost defaults
 export const lever_defaults: LeverDefaults = {
   land_cost: 50,
   source:

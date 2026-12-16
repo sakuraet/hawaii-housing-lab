@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 
 import { SliderSlim as Slider } from "@/components/slider-slim";
-import { PROGRAMS as CALCULATOR_PROGRAMS } from "@/localities/honolulu/pathways";
+import { factorDescription, TOD_TIER_OPTIONS } from "@/localities/honolulu/pathways";
 import { InfoTip } from "@/components/info-tip";
 import { CountyTabs } from "@/components/county-tabs";
 import { ScenarioPicker } from "@/components/scenario-picker";
@@ -476,9 +476,9 @@ const PROGRAM_FACTORS: Record<string, FactorConfig[]> = {
  * Used to decide which of the user's locks a pathway re-applies, and which
  * ones the "N locked" badge counts. Gate on this rather than on the defaults
  * object: a key can exist in a program's defaults without being exposed as a
- * lever (impact_fee is in the Standard defaults but is not a Bill 7 factor).
+ * lever.
  *
- * Locks are never discarded on a switch — one set in Bill 7 lies dormant in
+ * Locks are never discarded on a switch — one set in Standard lies dormant in
  * TOD and comes back on return, same as the development calculator.
  */
 export function factorKeysFor(program: string): Set<keyof GaugeInputs> {
@@ -500,10 +500,6 @@ const CALCULATOR_FACTOR_KEY: Partial<Record<keyof GaugeInputs, string>> = {
   retail_rent: "Retail_Rent",
   retail_share: "Retail_Share",
   parking_ratio: "Parking_Ratio",
-  building_area_per_unit: "Building_Area_Per_Unit",
-  grant_type: "Grant_Type",
-  grant_amount: "Grant_Amount",
-  affordability: "Affordability",
   hard_cost_per_sqft: "Hard_Cost",
   land_cost: "Land_Cost",
   opex_ratio: "Opex_Ratio",
@@ -523,14 +519,10 @@ const CALCULATOR_FACTOR_KEY: Partial<Record<keyof GaugeInputs, string>> = {
   target_return: "Total_Project_Target_Return",
 };
 
-// the calculator's TOD tier toggle: same options and description
-const TOD_TIER_FACTOR = CALCULATOR_PROGRAMS.find(
-  (p) => p.id === "tod"
-)?.factors.find((f) => f.key === "TOD_Tier");
-
+// the calculator's TOD tier toggle: same options
 // the tier options each regime offers; special district permits are PD-T only
 const tierOptions = (regime: "pdt" | "ipdt") =>
-  (TOD_TIER_FACTOR?.toggleOptions ?? [])
+  TOD_TIER_OPTIONS
     .filter(
       (o) =>
         regime === "pdt" || o.value === "base" || o.value === "with_benefits"
@@ -607,12 +599,7 @@ function leverDescription(
   if (key === "land_cost") return COUNTY_LAND_INFO[county];
   const factorKey = CALCULATOR_FACTOR_KEY[key];
   if (!factorKey) return undefined;
-  const describe = (p: (typeof CALCULATOR_PROGRAMS)[number] | undefined) =>
-    p?.factors.find((f) => f.key === factorKey)?.chartDescription;
-  return (
-    describe(CALCULATOR_PROGRAMS.find((p) => p.id === program)) ??
-    CALCULATOR_PROGRAMS.map(describe).find(Boolean)
-  );
+  return factorDescription(program, factorKey);
 }
 
 // =========================================================

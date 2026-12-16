@@ -1,8 +1,8 @@
-# County of Hawaiʻi config: notes, reasoning and sources
+# Appendix C: County of Hawaiʻi config, reasoning and sources
 
 Hawaiʻi County is a registered county in the model: parcels with `locality: "hi-hawaii"` run the current-zoning pathway (`current`) end to end. This note explains every value in the county's config: what it is, where it came from, why it was fitted to the model the way it was, and what is left to decide. Each choice is also noted in a comment where it's made.
 
-- **Where it lives:** `src/localities/hi/hawaii/` (`zones.ts` zoning, `rules.ts` law and fee schedules, `assumptions.ts` estimates, `index.ts` the `Locality`), tested in `test/hawaii-county-config.test.ts`.
+- **Where it lives:** `src/localities/hi/hawaii/` (`zones.ts` zoning, `rules.ts` law and fee schedules, `assumptions.ts` estimates, `index.ts` the `Locality`), tested in `test/counties.test.ts`.
 - **Check:** a made-up RM-2 lot of 20,000 sqft at 45 ft gives 10 units (20,000 ÷ 2,000 sqft per unit), 6,250 sqft of floor area and 13 stalls (1.25 × 10, rounded up).
 - **Status:** every rule comes from the County's own code or schedules. The market estimates are Honolulu's, as for Maui. Every value was cross-checked against the team's Hawaiʻi County Rule Sheet; see [the rule sheet, row by row](#the-teams-rule-sheet-row-by-row).
 
@@ -55,8 +55,8 @@ Values are trusted in this order, and each value below says which kind it is:
 | `id` | `"hi-hawaii"` | State code and place, as `checkLocality` requires |
 | export name | `hawaiiCounty` | `hawaii` is already the state's rules (`../state`) |
 | `name` | County of Hawaiʻi | The official name |
-| `state` | `hawaii` | Statewide rules: affordable rent at 30% of income, the 201H threshold |
-| `pathways` | `["current"]` | Bill 6, Bill 7, TOD and Standard are Honolulu ordinances; 201H isn't modeled for the county yet |
+| `state` | `hawaii` | Statewide rules: affordable rent at 30% of income |
+| `pathways` | `["current"]` | Bill 6 (Standard) and TOD are Honolulu ordinances; 201H isn't modeled for the county yet |
 | `unknown_zone` | `"error"` | A zone not in `zones.ts` stops the run, so a missing code is noticed |
 | `inclusionary` | not set | HCC Chapter 11 applies to rezonings only (see [Income limits](#income-limits-and-affordable-rents)) |
 
@@ -67,7 +67,7 @@ These are judgment calls with a realistic alternative. The ones most likely to m
 | Choice | Current value | Alternative | Why it matters |
 | --- | --- | --- | --- |
 | Market estimates (cap rate, vacancy, cost escalation, opex and assessment growth, parking costs, timing) | Honolulu's figures | Hawaiʻi County sources (Hilo and Kona may differ) | These drive land value directly |
-| Land cost | $55/sqft (`assumptions.lever_defaults`) | Each parcel's assessed value | Team estimate, set after looking at Title Guaranty ($48.30) and QPub ($44.78) land sales in the county's multi-family, resort and commercial zones, 2020–2025; see the [land cost note](LAND_COST.md) |
+| Land cost | $55/sqft (`assumptions.lever_defaults`) | Each parcel's assessed value | Team estimate, set after looking at Title Guaranty ($48.30) and QPub ($44.78) land sales in the county's multi-family, resort and commercial zones, 2020–2025; see the [land cost note](pro-forma-details.md#land-cost-defaults-how-they-were-set) |
 | Unit mix | All studios (`assumptions.lever_defaults`), as for Maui | Honolulu's half studios, half one-bedrooms | Team estimate. Density is capped by land area per unit, so the cap sets the unit count and smaller units cut the cost of each. On a 17,000 sqft CV-10 lot the return on cost rises from 4.88% to 5.91% |
 | Engine defaults: hard cost, sale prices | $450/sqft hard cost, Honolulu HHFDC sale tables | County figures (shipping and labor likely raise hard cost) | They live in the engine, so the county inherits Honolulu's |
 | Property tax class | Apartment, $11.70/$1,000 | Long-Term Rental, $7.75 | Long-Term Rental excludes property "used for commercial or income-producing purposes" (19-53(k)(4)), so whether a rental apartment building qualifies is unclear; it would cut the tax by a third |
@@ -184,7 +184,7 @@ Lots smaller than their district's minimum building site stay in the model. The 
 - **Not limited to one use.** The exception isn't limited to single-family homes, so district density, yards, height and parking still apply. The engine already applies them.
 - **Can't shrink further.** An undersized site can't be reduced further (25-4-32(a)).
 
-Honolulu's undersized lots are kept on the same reasoning ([simulator logic](../model/simulator-logic.md)).
+Honolulu's undersized lots are kept on the same reasoning ([the overview](../MODEL_AND_ASSUMPTIONS.md#the-building-envelope)).
 
 **How many.** In the build of December 2, 2026, 687 of the 3,282 lots on the map are under their district's minimum:
 
@@ -206,7 +206,7 @@ Honolulu's undersized lots are kept on the same reasoning ([simulator logic](../
 
 The map shows only Hawaiʻi County lots that can hold 3 or more units. The tool is about where multi-family housing could be built, and in Hawaiʻi County that means three or more units.
 
-**Why 3, not 2.** The County Code defines a multiple-family dwelling as one with three or more dwelling units, and a building with two as a double-family dwelling (HCC 25-1-5). The code also has separate districts for these: RD for double-family and RM for multiple-family (see [Left out](#left-out)). A lot in one of these zones whose density allows only 1 or 2 units can hold a single-family home or a duplex, not multi-family housing. Kauaʻi defines multiple-family as two or more units, so its filter is set at 2 ([KAUAI.md, Two-unit filter](KAUAI.md#two-unit-filter)).
+**Why 3, not 2.** The County Code defines a multiple-family dwelling as one with three or more dwelling units, and a building with two as a double-family dwelling (HCC 25-1-5). The code also has separate districts for these: RD for double-family and RM for multiple-family (see [Left out](#left-out)). A lot in one of these zones whose density allows only 1 or 2 units can hold a single-family home or a duplex, not multi-family housing. Kauaʻi defines multiple-family as two or more units, so its filter is set at 2 ([KAUAI.md, Two-unit filter](county-kauai.md#two-unit-filter)).
 
 Units are the lot area over the land per unit, rounded down, so a lot needs 3 times its district's land per unit:
 
@@ -222,7 +222,7 @@ The minimum building site isn't checked, so a lot under its district's minimum c
 
 - the baseline;
 - the TOD scenario, at the benchmark density and at Act 159's (passed with `--also-runs`);
-- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [SCENARIO_LAYER.md, Stacking scenarios](SCENARIO_LAYER.md#stacking-scenarios)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
+- the TOD, Parking and Developer Fees scenarios stacked, at both TOD densities (also with `--also-runs`; see [Stacking](../MODEL_AND_ASSUMPTIONS.md#stacking)). The tool can check any of the scenarios at once, and they only add units, so a lot that reaches the minimum under some combination reaches it with all three.
 
 Keeping the TOD runs means lots that reach 3 units only at TOD density near transit stay on the map for that scenario.
 
@@ -443,13 +443,13 @@ Every row of the team's Hawaiʻi County Rule Sheet against the config. **Same** 
 | Property tax | FY27 Apartment $11.70, Long-Term Rental $7.75, Affordable $5.75 | Same; Apartment used, per the class rules in 19-53 | Same |
 | General excise tax | 4.5% | — | Not modeled (as for Honolulu) |
 | 201H | Applies statewide | — | Not modeled yet |
-| Bill 6, Bill 7, TOD, Waikīkī | Don't apply | Current zoning only | Same |
+| Bill 6, TOD, Waikīkī | Don't apply | Current zoning only | Same |
 | Timing, hard cost, rents, vacancy, opex, cap rate, absorption | Not researched | Honolulu's | Same (still open) |
 | Lava hazard, SMA, water availability | Not covered | — | Not modeled |
 
 ## Tests
 
-`test/hawaii-county-config.test.ts` checks:
+`test/counties.test.ts` checks:
 
 - **Zoning:** units by land area per unit for RM, RCX, V, CN, CG and CDH; no FAR; coverage; yards; zone codes as the GIS list writes them; MCX stops the run.
 - **Parking and loading:** 1.25 stalls per unit, 1 in CDH; loading at each band edge for housing and commercial.

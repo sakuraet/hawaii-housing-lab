@@ -7,7 +7,7 @@
 // TOD rule (src/scenarios/tod.ts) within ½ mile of either a transit hub (the
 // county TOD areas of Act 159, 2025: the hubs the State TOD Strategic Plan
 // names, NEIGHBOR_ISLAND_HUBS) or a bus stop where all routes together run
-// every 15 minutes at peak (the all-routes rule): todScenarioStops in
+// every 15 minutes in either weekday peak (the all-routes rule): todScenarioStops in
 // src/scenarios/transit.ts, from transit-distances.mjs --bus-rule scenario.
 //
 // Usage (from the repo root, after build_data.py and the distance step):

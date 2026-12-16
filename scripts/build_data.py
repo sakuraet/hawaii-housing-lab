@@ -8,7 +8,7 @@
   6. run-parcels.mjs    run it through the engine (Node; builds the engine first)
   7. export_map.py      write the map files in web/public/data/
 
-Run from the repo root, with the feasim-data environment active (see scripts/README.md):
+Run from the repo root, with the Python environment from scripts/requirements.txt active (see scripts/README.md):
   python scripts/build_data.py              every step
   python scripts/build_data.py --from 4     start at step 4, reusing earlier steps' files
 """

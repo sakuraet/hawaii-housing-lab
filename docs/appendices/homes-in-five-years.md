@@ -1,4 +1,4 @@
-# Homes in five years
+# Appendix G: Homes in five years
 
 The dashboard's summary card shows how many homes each scenario is expected to
 produce in five years, next to how many it would allow. Allowed capacity
@@ -135,16 +135,21 @@ Kauaʻi permitted none; an offset matching zero would fix every Kauaʻi
 scenario at zero. Most of its multi-family-allowed parcels are R-2 to R-6
 lots holding one or two homes, where an apartment project does not pencil.
 
-## Results (statewide parcel table, 2026-12-02)
+## Results (statewide parcel table, 2026-12-02; Maui's TOD 2026-12-16)
 
 Expected homes finished in five years (range in parentheses):
 
 | County | Baseline | TOD (× 2) | TOD (FAR 4.0) | Parking | Fees |
 | --- | --- | --- | --- | --- | --- |
 | Honolulu | 2,274 (2,001–2,843) | 4,131 | 4,131 | 2,364 | 2,457 |
-| Maui | 1,133 (997–1,416) | 1,486 | 1,402 | 1,159 | 1,247 |
+| Maui | 1,133 (997–1,416) | 1,670 | 1,656 | 1,159 | 1,247 |
 | Hawaiʻi | 39 (35–49) | 50 | 110 | 41 | 43 |
 | Kauaʻi | 10 (9–13) | 20 | 156 | 11 | 11 |
+
+Maui's TOD figures count bus stops frequent in either peak; with the morning
+peak alone they were 1,486 and 1,402 ([Scenario
+details](scenario-details.md#either-peak-on-the-neighbor-islands)). Of the
+184 homes added at × 2, about 162 are on 14 lots near Whalers Village.
 
 Parking sets 0.9 stalls per unit everywhere. In Honolulu, parking is ×1.04
 the Baseline and fees ×1.08, against ×1.51 and ×1.07 in Patrick's results

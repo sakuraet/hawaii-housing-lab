@@ -31,9 +31,7 @@ export interface GaugeInputs extends SliderInputs {
 }
 
 // Honolulu's two pathways the scenarios run: Standard (bill6, current zoning,
-// the baseline) and TOD. The tool starts every scenario from one of them;
-// Bill 7, 201H and the pre-Ord. 26-7 rules stay in the engine but aren't in
-// the tool
+// the baseline) and TOD. The tool starts every scenario from one of them.
 
 export const BILL6_DEFAULTS: GaugeInputs = {
   program: "bill6",

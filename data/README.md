@@ -15,7 +15,7 @@ Every public dataset is downloaded by a script; none needs a key or an account. 
 
 ## Sample data
 
-`data/sample/parcels.csv` holds 14 made-up parcels, with invented TMKs, sizes and values, three to five in each county. The tests (`test/run-parcels.test.ts`, `test/scenarios.test.ts`, `test/statewide-parcels.test.ts`) run them end to end, so `npm test` needs no downloaded data. Its columns are described in `src/scenarios/parcels.ts`.
+`data/sample/parcels.csv` holds 14 made-up parcels, with invented TMKs, sizes and values, three to five in each county. The tests in `test/scenarios.test.ts` run them end to end, so `npm test` needs no downloaded data. Its columns are described in `src/scenarios/parcels.ts`.
 
 ## Provenance
 

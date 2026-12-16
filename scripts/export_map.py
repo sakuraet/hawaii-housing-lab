@@ -14,10 +14,10 @@ tool's Honolulu pathway files. R-5 and the other single-family districts don't r
 
 Kauai, Hawaii County and Maui are limited further to lots that hold a multi-family project (MIN_UNITS):
 2 or more units on Kauai, whose code allows multi-family housing in every residential district but
-sets density per acre, so most lots hold one unit (docs/notes/KAUAI.md, Two-unit filter); 3 or more
+sets density per acre, so most lots hold one unit (docs/appendices/county-kauai.md, Two-unit filter); 3 or more
 in Hawaii County, whose code defines multiple-family as three or more units, two being double-family
-(docs/notes/HAWAII_COUNTY.md, Three-unit filter); 3 or more on Maui, whose code defines a multifamily
-dwelling as three or more units, two being a duplex (docs/notes/MAUI.md, Three-unit filter). A lot is kept if the engine gives it that many
+(docs/appendices/county-hawaii.md, Three-unit filter); 3 or more on Maui, whose code defines a multifamily
+dwelling as three or more units, two being a duplex (docs/appendices/county-maui.md, Three-unit filter). A lot is kept if the engine gives it that many
 units (max_units) in runs.csv or in any table given with --also-runs. Pass the TOD scenario's run
 there, so lots that reach the minimum only near transit stay on the map for that scenario.
 

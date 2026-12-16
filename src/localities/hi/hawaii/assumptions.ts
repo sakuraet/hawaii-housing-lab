@@ -1,7 +1,7 @@
 // County of Hawaiʻi: estimates we chose (not law). Where no Hawaiʻi County
 // figure has been found, the value is Honolulu's, marked "Honolulu's"
 // below, so the model runs; each is a choice to revisit (see
-// docs/notes/HAWAII_COUNTY.md). AMI growth and hold-period rent growth are
+// docs/appendices/county-hawaii.md). AMI growth and hold-period rent growth are
 // the county's own.
 
 import type {
@@ -29,7 +29,7 @@ export const zones: Record<string, ZoneAssumptions> = {};
 // Hawaiʻi County's land cost and unit mix lever defaults (Honolulu's: $170 per
 // sqft of lot, and half studios, half one-bedrooms). Team estimates (Nov.
 // 2026): the land cost was set after looking at Title Guaranty and QPub land
-// sales (docs/notes/LAND_COST.md); all studios, as for Maui, because the
+// sales (docs/appendices/pro-forma-details.md, Land cost defaults); all studios, as for Maui, because the
 // county limits density by land area per unit, so smaller units cost less per
 // unit allowed
 export const lever_defaults: LeverDefaults = {

@@ -10,14 +10,13 @@ export * from "./calculations";
 export {
   DEFAULT_TARGET_RETURN,
   exitCapRate,
-  GRANT,
   zoneName,
   type SoftCostBreakdown,
 } from "./calculations/calc-shared";
 
 // TOD rules (§ 21-9.100-5, -8, -10): eligibility, PD-T / IPD-T FAR and height,
 // station area plan ceilings, the IMX-1 unit cap; and the open-space bonus
-// (§ 21-3.120-2(c)), which Standard, Before Ord. 26-7 and 201H also apply
+// (§ 21-3.120-2(c)), which current zoning also applies
 export {
   baseFar,
   calcFarPdt,

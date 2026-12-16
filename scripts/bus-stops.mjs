@@ -1,15 +1,21 @@
 // Weekday-peak frequency of every bus stop in Hawaiʻi's GTFS feeds, for the
 // transit-oriented density scenario's frequent bus stops. Reads each county's
-// feed, counts departures per stop and route in the morning peak
-// (src/scenarios/gtfs.ts) and writes one row per stop served in the peak.
+// feed, counts departures per stop and route in the peak
+// (src/scenarios/gtfs.ts) and writes one row per stop served in it. On the
+// neighbor islands a stop counts if it passes in either weekday peak, the
+// morning (7:00-8:59) or the afternoon (3:00-5:59 PM). Oʻahu, whose stops the
+// TOD scenario does not use, stays on the morning peak.
 //
 // Usage (from the repo root, after npm run build):
-//   node scripts/bus-stops.mjs [--date 2026-11-18] [--peak 7-9] [--out <csv>]
+//   node scripts/bus-stops.mjs [--date 2026-11-18] [--peak 7-9,15-18] [--out <csv>]
 //        [--feed <locality>=<url or zip path>] ... [--extra <csv>]
 //
 // --date  a weekday inside every feed's service period; default the next
 //         Wednesday. Avoid holidays: the feeds run a Sunday schedule then.
-// --peak  peak hours as start-end; default 7-9 (7:00 to 8:59 AM).
+// --peak  peak hours as start-end, for every county: one peak, or several
+//         separated by commas, of which a stop must pass one. Default 7-9
+//         on Oʻahu and 7-9,15-18 elsewhere. --peak 7-9 gives the
+//         morning-only rule used before December 16, 2026.
 // --feed  replaces or adds a feed: a URL, a zip, or a folder of the unzipped
 //         .txt files, optionally with its own weekday after "@" for a feed
 //         whose schedule ends before --date, e.g.
@@ -28,14 +34,16 @@
 // Columns: schedule_date = the weekday that feed was read for;
 // frequent_route = one route alone runs 4+ buses in every peak hour
 // (every 15 minutes or better), the main rule; frequent_combined = all routes
-// at the stop together do, the sensitivity rule.
+// at the stop together do, the rule the TOD scenario uses on the neighbor
+// islands; combined_peaks = the peaks in which they do, e.g. 7-9+15-18. Buses
+// per hour are those of the stop's better peak.
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
 
-import { handCountedStops, stopFrequencies } from "../dist/index.js";
+import { AFTERNOON_PEAK, handCountedStops, MORNING_PEAK, peakLabel, STOP_FREQUENCY_COLUMNS, stopFrequenciesEitherPeak } from "../dist/index.js";
 
 // agency key, county, published feed URL (Mobility Database / the agency)
 const FEEDS = [
@@ -55,7 +63,11 @@ const nextWednesday = () => {
   return d.toISOString().slice(0, 10);
 };
 const date = flag("date") ?? nextWednesday();
-const peak = (flag("peak") ?? "7-9").split("-").map(Number);
+const peakFlag = flag("peak");
+const peaksGiven = peakFlag?.split(",").map((p) => p.split("-").map(Number));
+/** the peaks a county's stops are judged on */
+const peaksFor = (locality) =>
+  peaksGiven ?? (locality === "hi-honolulu" ? [MORNING_PEAK] : [MORNING_PEAK, AFTERNOON_PEAK]);
 const outPath = flag("out") ?? join("data", "bus_stop_frequency.csv");
 const extraFlag = flag("extra");
 args.forEach((a, i) => {
@@ -68,8 +80,8 @@ args.forEach((a, i) => {
   if (known) Object.assign(known, { source, date: feedDate });
   else FEEDS.push({ agency: locality === "hi-hawaii" ? "heleon" : locality.replace(/^hi-/, ""), locality, source, date: feedDate });
 });
-if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || peak.length !== 2 || !(peak[0] < peak[1])) {
-  console.error("usage: node scripts/bus-stops.mjs [--date YYYY-MM-DD] [--peak 7-9] [--out csv] [--feed locality=url|path]");
+if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || (peaksGiven ?? []).some((p) => p.length !== 2 || !(p[0] < p[1]))) {
+  console.error("usage: node scripts/bus-stops.mjs [--date YYYY-MM-DD] [--peak 7-9[,15-18]] [--out csv] [--feed locality=url|path]");
   process.exit(1);
 }
 
@@ -125,18 +137,16 @@ async function load(source) {
 }
 
 const quote = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v));
-const header = [
-  "id", "agency", "locality", "stop_id", "name", "lat", "lon",
-  "best_route", "route_per_hour", "combined_per_hour", "frequent_route", "frequent_combined", "schedule_date",
-];
+const header = STOP_FREQUENCY_COLUMNS;
 const lines = [header.join(",")];
-console.log(`weekday ${date}, peak ${peak[0]}:00 to ${peak[1]}:00`);
+console.log(`weekday ${date}`);
 
 for (const feed of FEEDS) {
   const files = await feedFiles(feed.source);
   const feedDate = feed.date ?? date;
   const info = files["feed_info.txt"]?.split(/\r?\n/)[1] ?? "";
-  const stops = stopFrequencies(
+  const peaks = peaksFor(feed.locality);
+  const stops = stopFrequenciesEitherPeak(
     {
       stops: files["stops.txt"],
       routes: files["routes.txt"],
@@ -145,7 +155,7 @@ for (const feed of FEEDS) {
       calendar: files["calendar.txt"],
       calendar_dates: files["calendar_dates.txt"],
     },
-    { date: feedDate, peak }
+    { date: feedDate, peaks }
   );
   if (stops.length === 0) console.warn(`  ${feed.agency}: no trips on ${feedDate}; is it in the feed's period? feed_info: ${info}`);
   for (const s of stops)
@@ -153,12 +163,12 @@ for (const feed of FEEDS) {
       [
         `${feed.agency}-${s.stop_id}`, feed.agency, feed.locality, s.stop_id, s.name,
         s.lat.toFixed(6), s.lon.toFixed(6), s.best_route, s.route_per_hour, s.combined_per_hour,
-        s.frequent_route, s.frequent_combined, feedDate,
+        s.frequent_route, s.frequent_combined, s.combined_peaks.join("+"), feedDate,
       ].map(quote).join(",")
     );
   const route = stops.filter((s) => s.frequent_route).length;
   const combined = stops.filter((s) => s.frequent_combined).length;
-  console.log(`  ${feed.agency} (${feed.locality}, ${feedDate}): ${stops.length} stops in the peak, ${route} frequent on one route, ${combined} on all routes`);
+  console.log(`  ${feed.agency} (${feed.locality}, ${feedDate}, peak ${peaks.map(peakLabel).join(" or ")}): ${stops.length} stops in the peak, ${route} frequent on one route, ${combined} on all routes`);
 }
 
 // stops counted by hand from PDF timetables (Hele-On), where no current GTFS

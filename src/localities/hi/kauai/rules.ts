@@ -6,7 +6,7 @@
 // water from the Department of Water's Rules, Part 5 (rev. June 15, 2020);
 // property tax from the FY 2026–27 rate notice (Resolution 2026-11) and
 // Chapter 5A; income limits from HHFDC's 2026 Kauaʻi schedule. The choices
-// made are in docs/notes/KAUAI.md.
+// made are in docs/appendices/county-kauai.md.
 
 import type {
   BicycleRules,
@@ -197,4 +197,4 @@ export const income_limits: Record<number, number[]> = {
 // The model builds R-10 and R-20 to the maximum density, so they qualify;
 // R-1 to R-6 projects of more than 10 units, and CN and CG (commercial, not
 // residential or mixed-use), may not. The engine's rule is county-wide, so
-// there is no `inclusionary` rule; see docs/notes/KAUAI.md
+// there is no `inclusionary` rule; see docs/appendices/county-kauai.md

@@ -1,6 +1,8 @@
 // Frequent bus stops from a GTFS schedule, for the transit-oriented density
 // scenario's "major transit stop": a bus stop served every 15 minutes or
-// better at the weekday morning peak. See docs/notes/SCENARIO_LAYER.md § 4.
+// better at a weekday peak. On the neighbor islands either peak counts, the
+// morning or the afternoon (stopFrequenciesEitherPeak). See
+// docs/MODEL_AND_ASSUMPTIONS.md, "Transit-oriented density".
 //
 // GTFS (General Transit Feed Specification) is the zip of CSV tables every
 // agency publishes its schedule in. This reads the tables as text, so it runs
@@ -97,6 +99,14 @@ export interface FrequencyOpts {
   min_per_hour?: number;
 }
 
+/** the weekday peaks, [start, end) in whole hours: 7:00-8:59 AM and
+ *  3:00-5:59 PM */
+export const MORNING_PEAK: [number, number] = [7, 9];
+export const AFTERNOON_PEAK: [number, number] = [15, 18];
+
+/** a peak as scripts/bus-stops.mjs writes it: "7-9" */
+export const peakLabel = ([from, to]: readonly [number, number]): string => `${from}-${to}`;
+
 export interface StopFrequency {
   stop_id: string;
   name: string;
@@ -119,7 +129,7 @@ export interface StopFrequency {
  *  departures where boarding is allowed (not pickup_type 1, so a terminal's
  *  arrivals don't count), and trips running on `date`. */
 export function stopFrequencies(feed: GtfsTables, opts: FrequencyOpts): StopFrequency[] {
-  const [from, to] = opts.peak ?? [7, 9];
+  const [from, to] = opts.peak ?? MORNING_PEAK;
   const min = opts.min_per_hour ?? 4;
   const hours = Array.from({ length: to - from }, (_, i) => from + i);
 
@@ -190,10 +200,48 @@ export function stopFrequencies(feed: GtfsTables, opts: FrequencyOpts): StopFreq
   return out.sort((a, b) => a.stop_id.localeCompare(b.stop_id));
 }
 
+export interface EitherPeakFrequency extends StopFrequency {
+  /** the peaks in which the stop meets the all-routes rule, e.g.
+   *  ["7-9", "15-18"]; empty when it meets it in none */
+  combined_peaks: string[];
+}
+
+/** Every stop served by a bus in any of the peaks. A stop is frequent when it
+ *  meets the test in every hour of at least one peak; hours are never mixed
+ *  across peaks, so a stop busy for one hour in each does not pass. Its
+ *  buses per hour are those of its better peak, for each rule. With one peak,
+ *  the same as stopFrequencies */
+export function stopFrequenciesEitherPeak(
+  feed: GtfsTables,
+  opts: Omit<FrequencyOpts, "peak"> & { peaks?: readonly [number, number][] }
+): EitherPeakFrequency[] {
+  const { peaks = [MORNING_PEAK, AFTERNOON_PEAK], ...rest } = opts;
+  const out = new Map<string, EitherPeakFrequency>();
+  for (const peak of peaks)
+    for (const s of stopFrequencies(feed, { ...rest, peak })) {
+      const passes = s.frequent_combined ? [peakLabel(peak)] : [];
+      const seen = out.get(s.stop_id);
+      if (!seen) {
+        out.set(s.stop_id, { ...s, combined_peaks: passes });
+        continue;
+      }
+      seen.combined_per_hour = Math.max(seen.combined_per_hour, s.combined_per_hour);
+      if (s.route_per_hour > seen.route_per_hour) {
+        seen.route_per_hour = s.route_per_hour;
+        seen.best_route = s.best_route;
+      }
+      seen.frequent_route ||= s.frequent_route;
+      seen.frequent_combined ||= s.frequent_combined;
+      seen.combined_peaks.push(...passes);
+    }
+  return [...out.values()].sort((a, b) => a.stop_id.localeCompare(b.stop_id));
+}
+
 /** the columns of the frequent-stop table scripts/bus-stops.mjs writes */
 export const STOP_FREQUENCY_COLUMNS = [
   "id", "agency", "locality", "stop_id", "name", "lat", "lon",
-  "best_route", "route_per_hour", "combined_per_hour", "frequent_route", "frequent_combined", "schedule_date",
+  "best_route", "route_per_hour", "combined_per_hour", "frequent_route", "frequent_combined",
+  "combined_peaks", "schedule_date",
 ] as const;
 
 /** Stops counted by hand from timetables (scripts/inputs/heleon_peak_stops.csv),
