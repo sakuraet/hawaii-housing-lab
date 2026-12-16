@@ -23,7 +23,7 @@ for k,v in S.items():
 for v in S.values(): v.pop('_bs')
 # history: units in 5+ unit permits on the feasim Honolulu parcels
 B=pd.read_csv(X+'feasim_baseline.csv',dtype={'tmk':str}); ids=set(B[B.locality=='hi-honolulu'].tmk.str[1:])
-ev=m[(m.numunitsadd>=5)&m.tmks.isin(ids)].groupby('yr').numunitsadd.sum()
+ev=m[(m.numunitsadd>=5)&m.tmks.isin(ids)].groupby('yr').units_lot.sum()
 H={'2017-2025 per 5 yrs':round(ev.loc[2017:2025].sum()/8.5*5),'2005-2025 per 5 yrs':round(ev.loc[2005:2025].sum()/20.5*5)}
 print(json.dumps(S,indent=1)); print(H)
 json.dump({'scenarios':S,'history':H},open('scenarios.json','w'),indent=1)

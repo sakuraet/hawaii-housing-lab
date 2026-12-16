@@ -136,11 +136,11 @@
     },
     "urban_honolulu": "1 if the parcel is in TMK zone 2 (urban Honolulu, Kalihi to Kahala), else 0",
     "units": "expected units = P5 x net new units, where net = feasim max_units minus existing units (statewide dwelling-units layer, 2024)",
-    "fitted_on": "99,335 lot-years (11,268 parcels), tax years 2017-2025; 42 permits for 5+ unit buildings (6,534 units). Parcels with such a permit in the prior five years are left out of later years",
+    "fitted_on": "99,335 lot-years (11,268 parcels), tax years 2017-2025; 42 permits for 5+ unit buildings (3,836 units; a permit naming several lots counts on each lot, with its units split evenly). Parcels with such a permit in the prior five years are left out of later years",
     "valid_range_R": "lot-years span R from below 0.7 to above 1.3; 41% are above 1.15 and 25 of the 42 projects were on them, so high-R parcels are within the data",
     "held_out": {
       "by_plat": "5-fold by plat, 3 repeats: held-out loss 361.7 vs 370.1 for a flat rate",
-      "island_level_units": "unit-weighted check across all years: 5,955 predicted vs 6,534 observed (-9%)",
+      "island_level_units": "unit-weighted check across all years, weighting each predicted project by feasim max_units: 5,955 predicted vs 3,836 observed (+55%). The curve gets the number of projects right (42.7 vs 42); projects build fewer units than their lots allow, so the simulator scales units by a share of capacity built",
       "by_years": "FAILS. Fitted on 2017-2021, predicts 8 projects in 2022-2025 against 27 observed; fitted on 2022-2025, predicts 53 in 2017-2021 against 15. Apartment permits come in bursts (2021-22) that profit at the time of permit doesn't explain",
       "by_area": "Mixed. Leaving out one TMK zone at a time (urban Honolulu can't be left out because it has its own term): zones 3 and 4 are close; zone 1 (1.5 predicted vs 3 projects) and zone 7 (0.8 vs 4) are under-predicted; zone 9 is over-predicted (14 vs 6)"
     },
@@ -230,7 +230,7 @@
         ]
       }
     },
-    "history_5yr_units": "5+ unit permits on these parcels, rolling five-year sums 2005-2024: 795 to 5,840, median 2,853; 2017-2025 average 5,249 per five years",
+    "history_5yr_units": "5+ unit permits on these parcels (units split across the lots a permit names), rolling five-year sums 2005-2024: 611 to 3,691, median 1,946; 2017-2025 average 3,499 per five years",
     "how_to_use": "Report the baseline as a range, and the scenarios mainly as changes from the baseline: the profit slope is better supported than the level in any one five years"
   }
 }
