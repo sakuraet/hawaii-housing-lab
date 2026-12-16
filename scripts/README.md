@@ -96,6 +96,14 @@ node scripts/run-parcels.mjs data/parcels_statewide.csv
 
 It writes to `out/parcel-runs/`, which git ignores: `runs.csv` (one row per parcel), `summary.csv` (totals by county), `not_modeled.csv` (zones with no rules in the county configs, most parcels first) and `problems.txt` (rows the parser rejected).
 
+`scenario-areas.mjs` (Patrick Spence) runs all eight combinations of the TOD, parking and fee scenarios, the Baseline included, on a parcel table with transit distances, and totals the expected homes finished in five years by county and by area. It is the source of the combination and neighborhood figures in [POLICY_SCENARIO_COMPARISON.md](../docs/POLICY_SCENARIO_COMPARISON.md):
+
+```bash
+node scripts/scenario-areas.mjs data/parcels_statewide_scenario_tod.csv
+```
+
+It writes `counties.csv` and `areas.csv` to `out/scenario-areas/`, which git ignores. Its header lists the options (fee basis, TOD density, a parking ratio for the sensitivity test).
+
 ## Rules
 
 These come from the challenge's [Official Rules](https://housingchallenge.turnout.rocks/rules.html):

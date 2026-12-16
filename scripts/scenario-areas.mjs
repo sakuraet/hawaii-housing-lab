@@ -108,7 +108,7 @@ const LEVERS = ["tod", "parking", "fees"];
 const combos = [];
 for (let mask = 0; mask < 8; mask++) combos.push(LEVERS.filter((_, i) => mask & (1 << i)));
 
-// As in the tool's statewide results (docs/notes/PDEV.md), the engine runs on
+// As in the tool's statewide results (docs/appendices/homes-in-five-years.md), the engine runs on
 // the county's default land cost; the assessed land and building values enter
 // only the profit ratio (assessed_value below)
 const engineParcels = parcels.map(({ land_value, building_value, ...rest }) => rest);
