@@ -49,7 +49,7 @@ What data was used/gathered:
 - 2026 assessment rolls and the State's dwelling units layer were gathered for what stands/is built on each lot
 - Bus and rail schedules were gathered for the TOD scenario 
 
-Excute this command to download and build the parcel and zoning data:
+Execute this command to download and build the parcel and zoning data:
 
 ```bash
 python scripts/build_data.py

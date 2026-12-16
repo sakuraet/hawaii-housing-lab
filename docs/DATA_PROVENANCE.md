@@ -1,12 +1,12 @@
 # Data Provenance
 
-This document explains every dataset the tool and its analysis use. The public parcel and zoning data can be downloaded and built by excuting the command below (see [scripts/README.md](../scripts/README.md) for more information):
+This document explains every dataset the tool and its analysis use. The public parcel and zoning data can be downloaded and built by executing the command below (see [scripts/README.md](../scripts/README.md) for more information):
 
 ```bash
 python scripts/build_data.py
 ```
 
-**Note:** cech download writes a `SOURCE.md` next to its files with the URL, the server's last-modified date and a SHA-256 hash, so a rerun can be checked against the versions recorded here.
+**Note:** each download writes a `SOURCE.md` next to its files with the URL, the server's last-modified date and a SHA-256 hash, so a rerun can be checked against the versions recorded here.
 
 # Dataset Inventory
 
