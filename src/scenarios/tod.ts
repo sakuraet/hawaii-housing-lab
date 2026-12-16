@@ -1,5 +1,6 @@
 // The benchmark TOD rule: more height and density near major transit stops,
-// the same in every county (docs/notes/SCENARIO_LAYER.md § 4). It sits beside
+// the same in every county (docs/MODEL_AND_ASSUMPTIONS.md, "Transit-oriented
+// density"). It sits beside
 // Honolulu's own TOD pathway (PD-T / IPD-T), which only reaches parcels in its
 // special districts around rail stations; the benchmark also reaches the
 // frequent bus stops, and the neighbor islands. Major stops and each parcel's
@@ -42,8 +43,10 @@
 // "the intersection of two or more major bus routes with a frequency of service
 // interval of 20 minutes or less during the morning and afternoon peak commute
 // periods" (§ 21064.3(c), 20 minutes since 2025; 15 before). Differences from
-// both: only the weekday morning peak (7:00–8:59) is counted, by choice,
-// where both statutes also count the afternoon peak; and the all-routes rule adds up
+// both: on the neighbor islands a stop counts if it passes in either the
+// morning peak (7:00–8:59) or the afternoon peak (3:00–5:59 PM), where
+// § 21064.3(c) asks for both (Oʻahu's counts, not used by the scenario, are
+// morning only); and the all-routes rule adds up
 // every route at one stop, which neither statute does; under § 21064.3(c) no
 // neighbor-island hub would qualify, since their routes run once or twice an
 // hour. Text read from california.public.law on 2026-11-30; to check against
@@ -103,8 +106,6 @@ export function benchmarkEligible(
  *    by lot area builds whatever FAR 4.0 holds.
  *  Height and parking follow the benchmark either way. */
 export type TodDensity = "benchmark" | "act159";
-
-export const TOD_DENSITIES: readonly TodDensity[] = ["benchmark", "act159"];
 
 /** Act 159's transit-supportive FAR in a county-designated TOD area (the
  *  higher figures it sets near mass transit stations do not apply off Oʻahu) */

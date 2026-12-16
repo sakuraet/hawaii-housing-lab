@@ -9,9 +9,9 @@ challenge's open-source and downstream-use requirements.
 
 | Tool | Used for |
 | ---- | -------- |
-| Claude Code | Restructuring the model so each county's rules and assumptions live in a config file (`src/core/`, `src/localities/`) instead of the calculation code; porting the team's later model changes from `@uhero/feasim` 0.2.1; writing the tests that check the config against the original model (`test/honolulu-config.test.ts`, `test/schedule.test.ts`, `test/zoning.test.ts`, `test/parking.test.ts`, `test/fees.test.ts`, `test/market.test.ts`, `test/locality.test.ts`); drafting documentation |
-| Claude (Anthropic) | The probability-of-development analysis in `pdev/`: assembling the data, writing the Python research scripts, fitting and testing the curves, and drafting its documentation, under Patrick Spence's direction and review. Every number in `pdev/pdev_params.json` traces to a script in `pdev/code` and a dataset in `pdev/DATA_SOURCES.md` |
-| Claude Code | Under Sakura Takahashi's direction and review: the engine fixes and scenario work after the first release (the neighbor-island side yards sized to the building built; the TOD scenario's Honolulu district fields, neighbor-island transit hubs, TOD Pilot Areas and the Act 159 density option, `src/scenarios/`); the five-year expected-homes card's engine code (`src/production/pdev.ts`), which runs Patrick Spence's apartment curve, and the refit of that curve on the tool's parcels, its share-of-capacity calibration and its neighbor-island offsets (`scripts/fit-pdev-apartments.mjs`, `scripts/sql/hhdb_lot_assessments.sql`); the local-centroid and Hele-On timetable steps (`scripts/parcel-centroids.py`, `scripts/heleon-timetables.py`), the data and map-file steps (`scripts/fetch-assessments.mjs`, `scripts/fetch-dwelling-units.mjs`, `scripts/add-map-transit.mjs`, `scripts/add-map-pdev-fields.mjs`); the dashboard's TOD density control, homes-in-five-years card and county-switch fix; the rebuild of the Oʻahu files from the City's open data and its comparison with the cleaned set (`scripts/build_oahu.py`, `scripts/compare-oahu.mjs`, `scripts/inputs/oahu_corrections.csv`); their tests; and drafting documentation, including the submission documents. Every fitted number in `PDEV` is printed by the fit script from the inputs `docs/notes/PDEV.md` lists |
+| Claude Code | Restructuring the model so each county's rules and assumptions live in a config file (`src/core/`, `src/localities/`) instead of the calculation code; porting the team's later model changes from `@uhero/feasim`; writing the tests that check the config against the original model (`test/counties.test.ts`, `test/locality-rules.test.ts`); drafting documentation |
+| Claude (Anthropic) | The probability-of-development analysis in `pdev/`: assembling the data, writing the Python research scripts, fitting and testing the curves, and drafting its documentation, under Patrick Spence's direction and review. Every number in `pdev/pdev_params.json` traces to a script in `pdev/code` and a dataset in [DATA_PROVENANCE.md](DATA_PROVENANCE.md) |
+| Claude Code | Under Sakura Takahashi's direction and review: the engine fixes and scenario work after the first release (the neighbor-island side yards sized to the building built; the TOD scenario's Honolulu district fields, neighbor-island transit hubs, TOD Pilot Areas and the Act 159 density option, `src/scenarios/`); the five-year expected-homes card's engine code (`src/production/pdev.ts`), which runs Patrick Spence's apartment curve, and the refit of that curve on the tool's parcels, its share-of-capacity calibration and its neighbor-island offsets (`scripts/fit-pdev-apartments.mjs`, `scripts/sql/hhdb_lot_assessments.sql`); the local-centroid and Hele-On timetable steps (`scripts/parcel-centroids.py`, `scripts/heleon-timetables.py`), the data and map-file steps (`scripts/fetch-assessments.mjs`, `scripts/fetch-dwelling-units.mjs`, `scripts/add-map-transit.mjs`, `scripts/add-map-pdev-fields.mjs`); the dashboard's TOD density control, homes-in-five-years card and county-switch fix; the rebuild of the Oʻahu files from the City's open data and its comparison with the cleaned set (`scripts/build_oahu.py`, `scripts/inputs/oahu_corrections.csv`); their tests; and drafting documentation, including the submission documents. Every fitted number in `PDEV` is printed by the fit script from the inputs `docs/notes/PDEV.md` lists |
 
 # Pretrained Models, Weights, and Embeddings
 
@@ -21,8 +21,8 @@ with their coefficients written in the source:
 
 | Model / asset | Source | License / terms | Restrictions |
 | ------------- | ------ | --------------- | ------------ |
-| Probability-of-development curves (`pdev/pdev_params.json`) | Fitted by the team (Patrick Spence) on public permit, assessment and hazard data; see `pdev/DATA_SOURCES.md` | Apache-2.0, as this repository | None |
-| Five-year development curve for apartment zones (`PDEV` in `src/production/pdev.ts`) | Patrick Spence's apartment curve (`pdev/pdev_params.json`), refit and calibrated (share of capacity built) by the team on the tool's Honolulu parcels with Honolulu building permits (Honolulu Open Data) and UHERO's Hawaiʻi Housing Database; see `docs/notes/PDEV.md` | Apache-2.0, as this repository | None: only the coefficients are in the repository, not the data they were fitted on |
+| Probability-of-development curves (`pdev/pdev_params.json`) | Fitted by the team (Patrick Spence) on public permit, assessment and hazard data; see [DATA_PROVENANCE.md](DATA_PROVENANCE.md) | Apache-2.0, as this repository | None |
+| Five-year development curve for apartment zones (`PDEV` in `src/production/pdev.ts`) | Patrick Spence's apartment curve (`pdev/pdev_params.json`), refit and calibrated (share of capacity built) by the team on the tool's Honolulu parcels with Honolulu building permits (Honolulu Open Data) and UHERO's Hawaiʻi Housing Database; see [Appendix G](appendices/homes-in-five-years.md) | Apache-2.0, as this repository | None: only the coefficients are in the repository, not the data they were fitted on |
 
 # External APIs and Hosted Services
 
@@ -33,11 +33,9 @@ with their coefficients written in the source:
 | OpenFreeMap, Positron style (`tiles.openfreemap.org`), drawn from OpenStreetMap data | The map's background (`web/src/lib/site.ts`, drawn by MapLibre GL in `web/src/components/map.tsx`) | Free, no API key or account | OpenFreeMap's [terms](https://openfreemap.org) allow any use, commercial included, with credit to OpenFreeMap, OpenMapTiles and OpenStreetMap, which the map shows; it offers no uptime guarantee. The map data is © OpenStreetMap contributors under the [Open Database License (ODbL 1.0)](https://www.openstreetmap.org/copyright), an open data license (OSI approves software licenses only, so it lists no data licenses), and the tile schema is OpenMapTiles'. Showing the map is a Produced Work under the ODbL, so its share-alike terms don't reach this repository's code or data. `NEXT_PUBLIC_TILE_URL` and `NEXT_PUBLIC_TILE_ATTRIBUTION`, set at build time, switch to another provider's image tiles. The map works without a background (parcels still draw) |
 | GitHub Pages (`sakuraet.github.io`) | Hosts the live copy of the dashboard, built and deployed by `.github/workflows/deploy-pages.yml` | Free for public repositories; no account needed to view | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits): a 1 GB site and a soft 100 GB of traffic a month. Running the tool locally (docs/RUNNING.md) doesn't need it |
 
-An earlier version drew Esri's World Light Gray Canvas basemap. Esri's terms
-allow its basemaps only with Esri software or a paid ArcGIS subscription, which
-the tool's users would not have, so it was replaced by OpenStreetMap's standard
-tiles, and those by OpenFreeMap's Positron style for a plainer map without
-terrain (CARTO's similar Positron tiles now need an API key).
+An earlier version drew Esri's World Light Gray Canvas basemap, which Esri's
+terms allow only with Esri software or a paid ArcGIS subscription, so it was
+replaced.
 
 Everything else the tool shows is computed in the browser from its own data
 files. The Rubik font is downloaded once when the tool is built and served with
@@ -57,7 +55,7 @@ calls free public services, any of which could change or lapse:
 
 # Dependency Licenses
 
-Runtime dependencies are permissively licensed and compatible with closed-source downstream integration, with the exceptions flagged and resolved below. The SBOM from GitHub's dependency graph is the source of truth.
+Runtime dependencies are permissively licensed and compatible with closed-source downstream integration, with the exceptions flagged and resolved below. The SBOM from GitHub's dependency graph is the source of truth: [`sbom.spdx.json`](../sbom.spdx.json) at the repository root is its export for this submission (SPDX 2.3, Dec. 9, 2026, from `main`; 671 packages: 654 npm, 12 Python, 4 GitHub Actions and the repository itself), and **Insights → Dependency graph → Export SBOM** gives the current one.
 
 | Dependency | License | Runtime or dev-only | Notes |
 | ---------- | ------- | ------------------- | ----- |
@@ -71,9 +69,14 @@ Runtime dependencies are permissively licensed and compatible with closed-source
 | Python data scripts (`scripts/requirements.txt`): pandas, geopandas, shapely, numpy | BSD-3-Clause | Data build only | ok: permissive |
 | pyogrio, pyproj, GDAL (`libgdal-core`) | MIT | Data build only | ok: permissive |
 | Probability-of-development analysis (`pdev/requirements.txt`): scipy, statsmodels, matplotlib, with pandas, numpy and shapely as above | BSD-3-Clause (scipy, statsmodels); Matplotlib License, PSF-based (matplotlib) | Analysis only | ok: permissive. Used to fit the curves in `pdev/`; the tool reads only the fitted coefficients |
+| GitHub Actions: `actions/checkout` 7, `actions/setup-node` 7, `actions/upload-pages-artifact` 5, `actions/deploy-pages` 5 | MIT | CI and deployment only | ok: permissive. Run by `.github/workflows/ci.yml` and `deploy-pages.yml` on GitHub's servers; not part of the built tool |
 | `pdftotext` (xpdf or Poppler), called by `scripts/heleon-timetables.py` | GPL-2.0 or GPL-3.0 | Data build only, optional | Flagged, resolved: an external program the script runs to read Hele-On's PDF timetables, installed separately; it is not linked into, copied into or shipped with the tool, and its output (stop counts) is data |
 
-The license scan read every package in `package-lock.json` (Nov. 10, 2026). Only the packages flagged above aren't permissive:
+The license scan read every package in the SBOM (Dec. 9, 2026, after MapLibre was added). Only the packages flagged above aren't permissive.
+
+The SBOM lists some licenses as `NOASSERTION` (unknown) because their manifests don't state one, not because they are unlicensed: the four GitHub Actions (MIT); the Python packages named in the requirements files without a pinned version (pandas, numpy, shapely, scipy, statsmodels, matplotlib; their licenses are in the table above); and this repository's own `feasim-web` package (Apache-2.0, the repository's license).
+
+The flagged packages:
 
 - **libvips (LGPL-3.0-or-later).** `sharp` is an optional dependency of Next.js, which uses it only to optimize images served through `next/image`. The tool doesn't use `next/image`, so it never loads sharp. When sharp is installed, libvips is a separate, unmodified prebuilt library that sharp links dynamically, which the LGPL permits in closed-source software as long as the library can be replaced. No LGPL code is copied into this repository or into the built pages.
 - **lightningcss (MPL-2.0).** A CSS tool that Vite, under the test runner Vitest, can use. It is a dev dependency only, used to run tests, and isn't part of the built tool.
@@ -93,20 +96,15 @@ scripts) was written by a team member (Phillip Lee).
 
 ## UHERO's model package
 
-The engine started from UHERO's `@uhero/policy-simulator` package (now `@uhero/feasim`), MIT-licensed, which is OSI-approved and compatible with this repository's Apache-2.0. Its code in `src/` and `test/` was imported unchanged from UHERO commit `6e75844` (2026-10-13) in this repository's commit `b29c53c`; the attribution is in [NOTICE](../NOTICE) and the license text in [licenses/UHERO-feasim-MIT.txt](../licenses/UHERO-feasim-MIT.txt).
+The engine is based on UHERO's `@uhero/feasim` package, which is MIT-licensed (OSI-approved and compatible with this repository's Apache-2.0). Its code was imported into `src/` and `test/`; the attribution is in [NOTICE](../NOTICE) and the license text in [licenses/UHERO-feasim-MIT.txt](../licenses/UHERO-feasim-MIT.txt).
 
-Model changes made later by a team member (Sakura Takahashi) during the Coding Period, first in UHERO's package and released as `@uhero/feasim` 0.2.1, were ported into this repository: commits `059c4ef`, `69b85fa`, `91255fe`, `01544aa` and `27716f3` of UHERO/policy-simulator-package (Bill 7 grant sizing and prevailing wages, RLV detail, rent escalation, one permitting and construction time for every zone). The package's other changes after `6e75844` (renaming, publishing, release automation and version bumps, by non-team UHERO staff) were not ported.
+Model changes a team member (Sakura Takahashi) made later in UHERO's package during the Coding Period were ported here, along with the package's model documentation, which has since been condensed into the Model & Assumptions Overview and its appendices. Changes to the package by UHERO staff who are not on the team (renaming, publishing, release tooling and refactors) were not ported. Some rules were adapted rather than copied: they live in each county's config. Honolulu's results match the package's: the snapshot tests in `test/__snapshots__` are the package's, for the Standard and TOD pathways.
 
-Her later changes, released in `@uhero/feasim` 0.3.0 and on the package's `minor-fixes` branch, were ported the same way:
-- **Code:** commits `46046a0` (no Bill 7 height cap), `9c153ee` (parking and unit mix defaults), `a1c3f57` (built height and floors), `ef4aa9f` (Bill 7 built to its unit caps), `5f7f1a3` (no Bill 7 height step-backs), `43ecb49` (HHFDC 2026 income limits and sale prices), `e7bc18c` (conveyance tax) and `c1e767b` (comments).
-- **Documentation:** the package's `docs/` folder, at `minor-fixes`, is in `docs/model/`, without its developer guide.
-- **Adapted, not copied:** Honolulu's income limits are in its county config, and the conveyance tax schedule is in the state config. The neighbor-island counties' current-zoning runs keep their own parking minimums.
-- **Checked:** Honolulu's results match the package's snapshot tests at `minor-fixes`, at the package's $130 land cost (Honolulu's own default is now $170).
+The package was inspired by the [Terner Center Development Calculator](https://ternercenter.berkeley.edu/proforma/). It began as an R project ([documentation](https://github.com/UHERO/Terner-Center-Dashboard/blob/main/README.md#resources)) and was rebuilt in TypeScript. What differs here from the package:
 
-Her changes after that, released in `@uhero/feasim` 0.5.0 (`main`) and on the package's `business-districts` branch (at `7314cba`, not yet merged there), were ported the same way:
-- **Code, from `main`:** commits `7493e23` (parking defaults), `e045c30` (IRR solver), `aae7764` (exit cap spread), `17e7bdc` (rents age with the building) and `2fb484e` (open-space bonus toggle).
-- **Code, from `business-districts`:** commits `bbf49e1` (ground-floor retail in B-1 and B-2), `f2fd0e6` (loading and bicycle parking sized for the units built; 8-year fallback hold), `3d36e15` (business district rules), `5216c3c` (no housing on IPD-T industrial lots that can't be approved), `9502d00` (PD-T: 10-unit cap on every IMX-1 lot, and no State urban check for minor and major permits), `05bf135` (nonresidential space required with housing in B-1 and B-2, ROH § 21-5.50-1(c)), `49672cb` (BMX-4's 350 ft rule in TOD), `6724020` (joint-use parking only for required stalls; no housing on industrial lots outside the TOD districts) and `7314cba` (market rents age 0.5 points a year instead of 1, from Bokhari & Geltner's land-scarce coastal metros).
-- **Documentation and tests:** the package's `docs/` pages and their snapshot tests at `7314cba`.
-- **Adapted, not copied:** the business district rules are in Honolulu's zoning config, and the hold-period changes use each county's own rent growth.
-- **Not ported:** the refactors that merged the pathways into a shared pipeline (`97ad9dc`, `edd8544`, `433334a`), and the dev-flip and first IRR test blocks (`e5004d2`), by a UHERO staff member who is not on the team. One test case from that commit, "flip at completion (0-year hold)", is kept so the snapshots match.
-- **Checked:** every parcel in the Honolulu map files, in every pathway, gives the same result as the package at `7314cba`, at $130 land, at the defaults and (on one parcel in four) with seven sets of lever changes. The package's snapshots pass unchanged.
+- **Rules and assumptions are in county config files** (`src/localities/hi/<county>/`). The constants Appendix A names keep their names in `src/calculations/calc-shared.ts`, which reads Honolulu's values from that config; for example, `INCOME_LIMITS` is `honolulu.rules.income_limits`, and the conveyance tax schedule is in `src/localities/hi/state.ts`.
+- **The neighbor islands run `current`,** current zoning read from each zone's `current` rules. For Honolulu, `current` is the same as `bill6`.
+- **Only the submission's pathways.** The package's three other Honolulu pathways were removed; the `bill6` and `tod` results are unchanged.
+- **Business district rules are in the zoning config** (`open_space_floor_per_sqft`, `tall_height`, `housing_needs_nonresidential` in `src/localities/hi/honolulu/zones.ts`), so the B-1 and B-2 rule applies in Honolulu only.
+- **R-5 is not multi-family** here (ROH Table 21-5.1), so the parcel runs leave it out.
+- **The tool in `web/` is a Citywide View,** across all four counties. Appendix A sometimes mentions UHERO's Project View, a single-lot calculator; here that is `calcSingle`.

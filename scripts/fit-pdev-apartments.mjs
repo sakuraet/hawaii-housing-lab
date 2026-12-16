@@ -1,7 +1,7 @@
 // Refits Patrick Spence's apartment curve (pdev/pdev_params.json,
 // apartment_curve; pdev/code/apartments) on the tool's own Honolulu parcels,
 // extends it to the other counties, and prints the parameters to copy into
-// PDEV and FIT_BASIS (src/production/pdev.ts). See docs/notes/PDEV.md.
+// PDEV and FIT_BASIS (src/production/pdev.ts). See docs/appendices/homes-in-five-years.md.
 //
 // Patrick's specification, unchanged:
 //   panel  each lot in each tax year 2017-2025 (2025 counts half a year),

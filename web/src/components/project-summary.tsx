@@ -113,13 +113,6 @@ export function ProjectSummary({
     r.rlv_land_carry > 0 && years > 0
       ? r.rlv_land_carry ** (1 / years) - 1
       : null;
-  // pre-construction is paid over the construction months, post-construction
-  // when construction ends
-  const grantLabel =
-    r.pre_construction_subsidy > 0
-      ? "Pre-Construction Grant (paid over construction)"
-      : "Post-Construction Grant (paid at completion)";
-  const pwPremium = r.pw_premium_cost ?? 0;
 
   const vacancy = r.pgi - r.residential_egi;
   const otherIncome = r.pgi - r.pri;
@@ -238,28 +231,10 @@ export function ProjectSummary({
           label="Land Acquisition"
           values={withShare(r.dev_land_cost, units, tdc)}
         />
-        {pwPremium > 0 ? (
-          <Expandable
-            label="Hard Costs"
-            values={withShare(r.hard_cost, units, tdc)}
-          >
-            <Line
-              sub
-              label="Construction at market wages"
-              values={withShare(r.hard_cost - pwPremium, units, tdc)}
-            />
-            <Line
-              sub
-              label="Prevailing wage premium (pre-construction grant)"
-              values={withShare(pwPremium, units, tdc)}
-            />
-          </Expandable>
-        ) : (
-          <Line
-            label="Hard Costs"
-            values={withShare(r.hard_cost, units, tdc)}
-          />
-        )}
+        <Line
+          label="Hard Costs"
+          values={withShare(r.hard_cost, units, tdc)}
+        />
         <Line
           label={`Hard Cost Contingency (${pctLabel(contingency / Math.max(r.hard_cost, 1))})`}
           values={withShare(contingency, units, tdc)}
@@ -362,15 +337,6 @@ export function ProjectSummary({
             tdc
           )}
         />
-        {/* paid back to the developer during construction, so it is not a
-            source at closing */}
-        {r.pre_construction_subsidy > 0 && (
-          <Line
-            memo
-            label="Pre-construction grant, repaid to the developer over construction"
-            values={withShare(r.pre_construction_subsidy, units, tdc)}
-          />
-        )}
       </MetricSection>
 
       {/* Exit: permanent loan take-out, or a sale */}
@@ -382,20 +348,6 @@ export function ProjectSummary({
             }), repays the construction loan`}
             value={usd(r.dev_perm_principal)}
           />
-          {r.pre_construction_subsidy > 0 && (
-            <Row
-              label="Pre-Construction Grant (paid over construction)"
-              value={`+${usd(r.pre_construction_subsidy)}`}
-              tone="pos"
-            />
-          )}
-          {r.dev_post_grant > 0 && (
-            <Row
-              label="Post-Construction Grant (paid at completion)"
-              value={`+${usd(r.dev_post_grant)}`}
-              tone="pos"
-            />
-          )}
           <Row label="Annual Debt Service" value={usd(debtService)} />
         </Section>
       ) : (
@@ -411,20 +363,6 @@ export function ProjectSummary({
             value={usd(-r.dev_loan_payoff)}
             tone="neg"
           />
-          {r.pre_construction_subsidy > 0 && (
-            <Row
-              label="Pre-Construction Grant (paid over construction)"
-              value={`+${usd(r.pre_construction_subsidy)}`}
-              tone="pos"
-            />
-          )}
-          {r.dev_post_grant > 0 && (
-            <Row
-              label="Post-Construction Grant (paid at completion)"
-              value={`+${usd(r.dev_post_grant)}`}
-              tone="pos"
-            />
-          )}
           <Row
             total
             label="Equity Returned at Sale"
@@ -555,7 +493,7 @@ export function ProjectSummary({
           {/* each grant discounted from the month it is paid */}
           {r.rlv_grants_pv > 0 && (
             <Line
-              label={`${grantLabel}, discounted`}
+              label="Grants, discounted"
               values={[`+${usd(r.rlv_grants_pv)}`]}
               tone="pos"
             />

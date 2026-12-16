@@ -8,8 +8,6 @@ export const hawaii: StateRules = {
   name: "Hawaiʻi",
   // affordable rent = 30% of household income, utilities included
   affordable_rent_income_share: 0.3,
-  // HRS 201H: at least floor(units x 0.5) + 1 affordable units
-  h201_min_affordable_frac: 0.5,
   // HRS § 247-2, per $100 of the whole price; a whole rental building takes
   // the general rate
   conveyance_tax: [
@@ -21,5 +19,5 @@ export const hawaii: StateRules = {
     { below: 10_000_000, general: 0.9, condo_sfr: 1.1 },
     { below: null, general: 1.0, condo_sfr: 1.25 },
   ],
-  source: "HHFDC rent guidelines; HRS Ch. 201H; HRS § 247-2",
+  source: "HHFDC rent guidelines; HRS § 247-2",
 };

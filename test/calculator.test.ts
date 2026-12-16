@@ -8,7 +8,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  BILL7_FAR,
   calcSingle,
   legalParkingRatio,
   overallLevel,
@@ -61,7 +60,7 @@ function rounded(value: unknown): unknown {
 
 describe("calculator defaults", () => {
   it("covers every pathway with retail on and off", () => {
-    for (const program of ["bill6", "bill7", "standard", "tod", "h201"] as const) {
+    for (const program of ["bill6", "tod"] as const) {
       expect(CASES[program]?.include_retail, program).toBe(false);
       expect(CASES[`${program} with retail`]?.include_retail, program).toBe(true);
     }
@@ -96,7 +95,7 @@ describe("calculator defaults", () => {
     if (r.max_units === 0) return;
     const { total, sum } = softCostItems(r);
     expect(sum, name).toBeCloseTo(total, 6);
-    // Bill 7, TOD and 201H round soft_cost to the dollar
+    // TOD rounds soft_cost to the dollar
     expect(Math.abs(total - r.soft_cost), name).toBeLessThan(1);
     for (const v of Object.values(r.soft_cost_breakdown!)) expect(v, name).toBeGreaterThanOrEqual(0);
   });
@@ -112,8 +111,8 @@ describe("calculator defaults", () => {
 });
 
 describe("calculator parking", () => {
-  for (const program of ["bill6", "standard", "h201"] as const) {
-    const ratio = program === "h201" ? 0.9 : 0.95;
+  for (const program of ["bill6"] as const) {
+    const ratio = 0.95;
     it(`${program}: defaults to ${ratio} stalls per unit`, () => {
       const inputs = CASES[program];
       expect(inputs.parking_ratio).toBe(ratio);
@@ -131,21 +130,14 @@ describe("calculator parking", () => {
     });
   }
 
-  it("bill7 and TOD build no car parking at a ratio of 0", () => {
-    for (const [name, inputs] of [...casesOf("bill7"), ...casesOf("tod")]) {
-      expect(inputs.parking_ratio, name).toBe(inputs.program === "bill7" ? 0.35 : 0.9);
+  it("TOD builds no car parking at a ratio of 0", () => {
+    for (const [name, inputs] of casesOf("tod")) {
+      expect(inputs.parking_ratio, name).toBe(0.9);
       if (!inputs.include_retail)
         expect(calcSingle({ ...inputs, parking_ratio: 0 }).parking_stalls, name).toBe(0);
     }
   });
 
-  it("bill7 has no loading or bicycle parking", () => {
-    for (const [name, inputs] of casesOf("bill7")) {
-      const r = calcSingle(inputs);
-      expect(r.loading_spaces ?? 0, name).toBe(0);
-      expect(r.bicycle_spaces ?? 0, name).toBe(0);
-    }
-  });
 });
 
 describe("calculator TOD", () => {
@@ -184,9 +176,9 @@ describe("calculator TOD", () => {
   });
 });
 
-describe("calculator Bill 7 and the zone", () => {
+describe("calculator timing and the zone", () => {
   // timing sliders unset
-  const base: SliderInputs = { ...CASES.bill7, permitting_months: undefined, const_months: undefined };
+  const base: SliderInputs = { ...CASES.bill6, permitting_months: undefined, const_months: undefined };
   const ZONES = ["A-1", "A-2", "A-3", "AMX-1", "AMX-2", "AMX-3", "BMX-3", "BMX-4", "Apart", "ApartMix"];
 
   it.each(ZONES)("%s keeps the default timing, whatever the zone", (zone) => {
@@ -203,24 +195,6 @@ describe("calculator Bill 7 and the zone", () => {
     expect(soft("A-3")).toBeGreaterThan(soft("A-1"));
   });
 
-  it("never steps back, whatever the zone (Chapter 32 has no height setbacks)", () => {
-    const at60 = (zone: string, s: Partial<SliderInputs> = {}) =>
-      calcSingle({ ...base, zone_class: zone, height_limit: 60, ...s }).buildable_sqft;
-    for (const zone of ["A-2", "BMX-3", "Resort"])
-      expect(at60(zone), zone).toBe(at60(zone, { stepback_trigger_ft: 1000 }));
-    // at the old 0.5 ratio, where the envelope (not the FAR) binds
-    const tight = { parking_ratio: 0.5 };
-    expect(at60("A-2", { ...tight, stepback_trigger_ft: 40 })).toBeLessThan(at60("A-2", tight));
-  });
-
-  it("keeps Bill 7's FAR and unit density in every zone", () => {
-    for (const zone of ZONES) {
-      const r = calcSingle({ ...base, zone_class: zone, height_limit: 60 });
-      expect(r.buildable_sqft, zone).toBeLessThanOrEqual(BILL7_FAR * base.lot_sqft!);
-      expect(r.max_units, zone).toBeLessThanOrEqual(Math.floor((BILL7_FAR * base.lot_sqft!) / 800));
-    }
-  });
-
   it("keeps the default timing without a zone", () => {
     const r = calcSingle({ ...base, zone_class: undefined });
     expect(r.permitting_months).toBe(DEFAULT_PERMITTING_MONTHS);
@@ -229,7 +203,7 @@ describe("calculator Bill 7 and the zone", () => {
 });
 
 describe("calculator Max FAR follows the gauge's pathway FAR", () => {
-  for (const program of ["bill6", "standard", "h201"] as const) {
+  for (const program of ["bill6"] as const) {
     it(program, () => {
       const inputs = CASES[program];
       const env = pathwayEnvelope(program, {
@@ -241,6 +215,4 @@ describe("calculator Max FAR follows the gauge's pathway FAR", () => {
       expect(inputs.open_space_bonus ?? 0).toBeCloseTo(env.open_space_bonus ?? 0, 9);
     });
   }
-
-  it("bill7", () => expect(CASES.bill7.max_far).toBe(BILL7_FAR));
 });

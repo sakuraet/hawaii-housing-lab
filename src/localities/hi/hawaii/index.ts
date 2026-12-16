@@ -2,7 +2,7 @@
 // parcels. Rules are in zones.ts and rules.ts, estimates in assumptions.ts.
 // Current zoning only; a zone not in zones.ts stops the run. The choices
 // made, and the fees still carried from Maui, are in
-// docs/notes/HAWAII_COUNTY.md.
+// docs/appendices/county-hawaii.md.
 
 import type { Locality } from "../../../core/locality";
 import { hawaii } from "../state";

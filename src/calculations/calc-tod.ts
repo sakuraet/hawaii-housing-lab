@@ -62,7 +62,6 @@ import {
   exitCapRate,
   holdEgi,
   stepBackOf,
-  todHeightLimit,
   todUseZone,
   specialDistrictTotal,
   VACANCY,
@@ -82,7 +81,7 @@ export const TOD_DEFAULT_ZONE_CLASS = "AMX-1";
 export const TOD_DEFAULT_EQUITY = 0.3;
 export const TOD_DEFAULT_LAND_COST = 130;
 export const TOD_DEFAULT_PERMANENT_RATE = 0.0675;
-// every pathway but Bill 7 holds 8 years (DEFAULT_INPUTS)
+// every pathway holds 8 years (DEFAULT_INPUTS)
 export const TOD_DEFAULT_HOLD_YEARS = 8;
 export const TOD_DEFAULT_RETAIL_RENT = 5;
 export const TOD_DEFAULT_AFFORDABLE_AMI = "ami_80";
@@ -97,8 +96,6 @@ export function calcTodSingle(sliders: SliderInputs): ParcelOutput {
   const floor_height = sliders.floor_height ?? TOD_DEFAULT_FLOOR_HEIGHT;
   const zone_class = sliders.zone_class ?? TOD_DEFAULT_ZONE_CLASS;
   const unit_type = sliders.unit_type ?? "studio50_1br50";
-  const rental_split = 1;
-  const sale_split = 0;
   const leaseup_override = sliders.leaseup_months;
   const equity = sliders.equity ?? TOD_DEFAULT_EQUITY;
   const land_cost = sliders.land_cost ?? TOD_DEFAULT_LAND_COST;
@@ -116,8 +113,8 @@ export function calcTodSingle(sliders: SliderInputs): ParcelOutput {
     sliders.permitting_months ?? DEFAULT_PERMITTING_MONTHS;
   const impact_fee_per_unit = sliders.impact_fee ?? FEES.impact.per_dwelling;
   const waivable_fee_basis = sliders.waivable_fee_basis ?? "market_units";
-  // park dedication is only waived under Bill 7 (ROH 43-10.8); every other
-  // pathway pays the in-lieu fee unless the caller says otherwise
+  // every pathway pays the park dedication in-lieu fee unless the caller
+  // says otherwise
   const park = sliders.park ?? "in_lieu";
   const const_months = sliders.const_months || DEFAULT_CONST_MONTHS;
   // market projects, property tax included (DEFAULT_INPUTS)
@@ -391,10 +388,7 @@ export function calcTodSingle(sliders: SliderInputs): ParcelOutput {
   );
   const {
     equity_amount,
-    loan_principal,
-    loan_fee,
     predev,
-    constInt,
     leaseup,
     total_financing_cost,
   } = sizing.dscr_binds

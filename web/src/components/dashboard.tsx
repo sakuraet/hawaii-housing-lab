@@ -22,7 +22,6 @@ import {
   SCENARIO_TOD_TIER,
   scenarioIds,
   scenarioOf,
-  stackLabel,
   todBenchmarkLevers,
   type Envelope,
   type SliderInputs,
@@ -144,7 +143,7 @@ const inTodDistrict = (parcel: ParcelRow) => Boolean(parcel.tod_regime);
 
 // The TOD scenario in the other counties: the benchmark TOD rule
 // (src/scenarios/tod.ts) within ½ mile of the county's transit hub or a bus
-// stop where all routes together run every 15 minutes at peak
+// stop where all routes together run every 15 minutes at either weekday peak
 // (todScenarioStops; scripts/add-map-transit.mjs); every other parcel keeps
 // its Baseline result
 const nearHub = (parcel: ParcelRow) =>
@@ -792,10 +791,9 @@ export function PolicyGaugeDashboard() {
       expectedDelta:
         Math.round(summary.expected.homes) - Math.round(baseline.expected.homes),
       countyPermits: COUNTY_PERMITS_2020_24[mapCounty],
-      stack: stackLabel(mapInputs.scenarios),
       breakdown,
     }),
-    [summary, baseline, areaTitle, mapCounty, mapInputs.scenarios, breakdown]
+    [summary, baseline, areaTitle, mapCounty, breakdown]
   );
 
   const parcelCard = (compact: boolean) =>

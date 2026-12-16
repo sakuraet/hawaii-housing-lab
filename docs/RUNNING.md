@@ -42,24 +42,14 @@ npm run build:web
 
 ### 2a. Set up Python, once
 
-With conda or [Miniforge](https://conda-forge.org/download/):
-
-```bash
-conda env create -f scripts/environment.yml
-```
-
-```bash
-conda activate feasim-data
-```
-
-Or with pip, in a virtual environment:
+With Python 3.12, in a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
 Then activate it (`.venv\Scripts\activate` on Windows,
-`source .venv/bin/activate` on macOS and Linux) and install:
+`source .venv/bin/activate` on macOS and Linux) and install the pinned packages (pyogrio's wheels include the GDAL library):
 
 ```bash
 pip install -r scripts/requirements.txt
@@ -123,7 +113,7 @@ python scripts/export_map.py --also-runs out/tod/runs.csv out/tod-act159/runs.cs
 node scripts/add-map-transit.mjs
 ```
 
-The last command should report 161 of 1,106 Maui parcels, 532 of 3,282
+The last command should report 200 of 1,095 Maui parcels, 532 of 3,280
 Hawaiʻi County parcels and 1,604 of 4,355 Kauaʻi parcels within 0.5 mi of
 a major stop.
 
@@ -132,6 +122,33 @@ weekday. The agencies replace their schedules from time to time (Maui Bus
 did on 2026-12-02, for the Kahana Bridge detour), so a later run can find
 different frequent stops. If the counts above differ, that is the likely
 reason; `node scripts/bus-stops.mjs --date <YYYY-MM-DD>` picks the weekday.
+The counts above are for the schedules in effect on 2026-12-16.
+
+On the neighbor islands a bus stop counts if it is frequent in either the
+morning peak (7 to 9 AM) or the afternoon peak (3 to 6 PM). `--peak 7-9`
+gives the morning-only rule, which reaches 161 Maui parcels.
+
+#### Other transit runs
+
+These are not needed for the map, only for the sensitivity runs in the
+[overview](MODEL_AND_ASSUMPTIONS.md#transit-oriented-density):
+
+- **All-routes rule everywhere:** copy the parcel table to
+  `data/parcels_statewide_combined.csv` and run `transit-distances.mjs` again
+  with `--bus-rule combined --out data/transit_distances_combined.csv --parcels data/parcels_statewide_combined.csv`.
+- **Hubs alone:** `--bus-rule hubs`.
+- **Open stations only:** `--as-of 2026-11-10` leaves out the stations not yet
+  open; `--as-of all` adds the two past Civic Center that have no date.
+- **The benchmark on Oʻahu:** `node scripts/run-parcels.mjs data/parcels_statewide_tod.csv <out-dir> --scenario tod --honolulu-tod benchmark`
+  puts the neighbor-island rule on Oʻahu too, districts included, to compare
+  it with the city's rules. The TOD scenario does not use it.
+- **Without `--centroids`:** `transit-distances.mjs` queries the State's map
+  service instead. It finds the same parcels but often fails large queries
+  and can take hours; the Līhuʻe pilot area needs `--centroids`.
+- **Hele-On:** `python scripts/heleon-timetables.py` recounts the departures
+  in Hele-On's PDF timetables into `scripts/inputs/heleon_peak_stops.csv`,
+  which `bus-stops.mjs` adds to the GTFS counts. The intercity routes and
+  Route 204 use other layouts and are entered by hand at the hubs.
 
 ### 2d. Assessed values, for the homes-in-five-years card (about 5 minutes)
 
@@ -166,9 +183,7 @@ Copy these three files from the submission into `web/public/data/`:
 - `parcel-shapes.json`: the lot outlines drawn when you zoom in
 
 These are the only Oʻahu files the dashboard reads
-(`web/src/lib/load-parcels.ts`). The submission may also include
-`parcels-bill7.json`, `parcels-standard.json` and `parcels-h201.json`, from
-when each pathway had its own map; they aren't needed.
+(`web/src/lib/load-parcels.ts`).
 
 Without them the Maui, Hawaiʻi and Kauaʻi views still work; Honolulu shows
 no parcels.
@@ -186,7 +201,7 @@ names.
 To check it worked, close the tour and read the summary card on the right.
 With the Baseline scenario it should show **2,044** apartment homes in five
 years for Honolulu and **1,133** for Maui (the results in
-[PDEV.md](notes/PDEV.md#results-statewide-parcel-table-2026-12-02)).
+[Appendix G](appendices/homes-in-five-years.md#results-statewide-parcel-table-2026-12-02-mauis-tod-2026-12-16)).
 
 ## Publishing the live site
 
@@ -270,7 +285,7 @@ set `NEXT_PUBLIC_TILE_URL` and `NEXT_PUBLIC_TILE_ATTRIBUTION` when building
 
 - **UHERO's housing database.** Only the refit of the homes-in-five-years
   curve reads it, and the fitted coefficients are already in
-  `src/production/pdev.ts` ([PDEV.md](notes/PDEV.md#rerunning)).
+  `src/production/pdev.ts` ([Appendix G](appendices/homes-in-five-years.md#rerunning)).
 - **Hele-On's timetables.** The one stop they qualify is already in
   `scripts/inputs/heleon_peak_stops.csv`.
 - **Anything in `data/` beyond what these steps download.** Git ignores it.

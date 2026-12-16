@@ -15,9 +15,6 @@ const LOCALITIES = new Map<string, Locality>([
   [kauai.id, kauai],
 ]);
 
-/** the locality's id when a parcel or inputs name none */
-export const DEFAULT_LOCALITY_ID = honolulu.id;
-
 /** add a locality the model can run, such as a new county's config */
 export function registerLocality(loc: Locality): void {
   LOCALITIES.set(loc.id, loc);
