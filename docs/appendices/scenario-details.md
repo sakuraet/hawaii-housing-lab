@@ -82,9 +82,11 @@ The transit stops, parcel distances and benchmark rule are Phillip Lee's work.
   or more major bus routes each running every 20 minutes or better in both the
   morning and afternoon peaks (§ 21064.3(c); 20 minutes since 2025, 15
   before). The definition was built on these two statutes (Phillip Lee,
-  2026-11-30). This rule counts only the weekday morning peak (7:00 to
-  8:59 AM), by choice, where both statutes also count the afternoon peak;
-  and the all-routes
+  2026-11-30). On the neighbor islands a stop counts if it passes in either
+  weekday peak, the morning (7:00 to 8:59 AM) or the afternoon (3:00 to
+  5:59 PM), where § 21064.3(c) asks for both (see [Either
+  peak](#either-peak-on-the-neighbor-islands)). Oʻahu's counts, which the
+  scenario does not use, are morning only. The all-routes
   rule (adding every route at a stop) follows neither statute: no
   neighbor-island hub would qualify under § 21064.3(c). The statute text was
   read from california.public.law on 2026-11-30 and is still to be checked
@@ -142,15 +144,15 @@ The transit stops, parcel distances and benchmark rule are Phillip Lee's work.
   (`scripts/heleon-timetables.py`, `scripts/inputs/heleon_peak_stops.csv`).
   On a weekday (2026-11-18), 372 Oʻahu stops have one route every 15 minutes
   or better in the 7–9 AM peak; Maui, Kauaʻi and Hawaiʻi County have none.
-  Counting all routes together (the sensitivity rule), Oʻahu has 826, Maui 5,
-  Kauaʻi 3 and Hawaiʻi County 1 (Moʻoheau Bus Terminal in Hilo), all transit
-  hubs where hourly routes meet. (Hele-On's 2024 GTFS feed gave Hawaiʻi
+  Counting all routes together, Oʻahu has 826, and the neighbor islands, in
+  either peak (2026-12-16), Maui 7, Kauaʻi 3 and Hawaiʻi County 1 (Moʻoheau
+  Bus Terminal in Hilo), all places where hourly routes meet. (Hele-On's 2024 GTFS feed gave Hawaiʻi
   County 8.)
 - `scripts/transit-distances.mjs` fills `transit_distance_mi` from the
   statewide parcel layer: 51,200 Oʻahu parcels lie within ½ mile of a major
   stop under the main rule, 7,233 of them within ½ mile of a station
   (2,053 within ¼ mile).
-  Under the all-routes rule the count is 92,762 on Oʻahu (over half its
+  Under the all-routes rule in the morning peak the count is 92,762 on Oʻahu (over half its
   171,953 parcels), 1,303 on Maui, 1,256 on Kauaʻi and 603 in Hilo.
   `--centroids data/parcel_centroids.csv` reads the parcels' centroids from
   the downloaded parcel layer instead of the State's map service.
@@ -202,11 +204,11 @@ of metres); the corridor's buffer and the traced outline come within 10% of
 the study's acreage.
 
 The scenario adds the all-routes stops to the hubs: a parcel within ½ mile
-of a hub or of a stop where all routes together run every 15 minutes at the
-morning peak gets the benchmark, as does one in a pilot area. The hubs follow Hawaiʻi law; the all-routes
+of a hub or of a stop where all routes together run every 15 minutes through
+the morning or the afternoon peak gets the benchmark, as does one in a pilot area. The hubs follow Hawaiʻi law; the all-routes
 stops follow the team's transit test (Phillip Lee) and reach the busy stops
-away from the hubs: Piʻilani Village, the Kahului shopping center stops and
-Māʻalaea Harbor on Maui, and Kukui Grove, Kūhiō Medical Center and Kauaʻi
+away from the hubs: Piʻilani Village, the Kahului shopping center stops,
+Māʻalaea Harbor, Lahaina Cannery Mall and Whalers Village on Maui, and Kukui Grove, Kūhiō Medical Center and Kauaʻi
 Community College on Kauaʻi. In Hilo, Moʻoheau is both.
 
 Each run records which rule applied (`tod_rule`). `--tod-threshold 0.25` runs
@@ -214,14 +216,63 @@ the sensitivity case. `--honolulu-tod benchmark` runs the benchmark on every
 Oʻahu parcel near a stop instead, districts included; it is only for
 comparing the two rules when testing locally.
 
-Statewide run (2026-12-01), on `data/parcels_statewide_scenario_tod.csv`:
+Statewide run (neighbor islands 2026-12-16 with either peak, Honolulu
+2026-12-01), on `data/parcels_statewide_scenario_tod.csv`:
 
 | County | Parcels under a TOD rule | Units, baseline → TOD | Strong parcels |
 | --- | --- | --- | --- |
 | Honolulu (city's rules) | 2,801 district parcels | 1,615,900 → 2,298,853 (+682,953) | 1,944 → 2,608 |
 | Hawaiʻi (benchmark: Hilo hub, Ane Keohokalole corridor) | 557 | 157,439 → 180,772 (+23,333) | 301 → 483 |
-| Maui (benchmark: Kaʻahumanu corridor, Kahului hub, all-routes stops) | 165 | 328,642 → 393,054 (+64,412) | 504 → 515 |
+| Maui (benchmark: Kaʻahumanu corridor, Kahului hub, all-routes stops) | 204 | 328,642 → 423,241 (+94,599) | 504 → 532 |
 | Kauaʻi (benchmark: Līhuʻe Town Core, Līhuʻe hub, all-routes stops) | 1,614 | 43,700 → 51,134 (+7,434) | 0 → 0 |
+
+#### Either peak on the neighbor islands
+
+Until December 16, 2026 the scenario counted the morning peak only. Now a
+stop qualifies if all its routes together run 4 or more buses in every hour
+of the morning peak (7:00 to 8:59 AM) or in every hour of the afternoon peak
+(3:00 to 5:59 PM). Hours are not mixed across the two. Both rules on the same
+schedules (2026-12-16):
+
+| County | Stops, morning → either | Parcels | Units added by TOD | Strong parcels under TOD | Finished homes in five years |
+| --- | --- | --- | --- | --- | --- |
+| Maui | 5 → 7 | 165 → 204 | 64,412 → 94,599 | 515 → 532 | 1,486 → 1,670 |
+| Hawaiʻi | 1 → 1 (afternoon not counted) | 557 → 557 | 23,333 → 23,333 | 483 → 483 | 50 → 50 |
+| Kauaʻi | 3 → 3 | 1,614 → 1,614 | 7,434 → 7,434 | 0 → 0 | 20 → 20 |
+
+The two new stops are both in West Maui, each at exactly 4 buses in its
+quietest afternoon hour:
+
+| Stop | Parcels | Units, baseline → TOD | Strong, baseline → TOD |
+| --- | --- | --- | --- |
+| Whalers Village, Kāʻanapali | 14 (hotel and A-2 zones) | 25,637 → 51,770 (+26,133) | 13 → 14 |
+| Lahaina Cannery Mall | 25 (A-1, A-2 and B-2) | 2,590 → 6,644 (+4,054) | 9 → 25 |
+
+What to keep in mind:
+
+- **Most of the gain is on resort land.** Whalers Village's 14 lots add 87%
+  of the units. They hold large hotels and condominiums today, so this is
+  zoning capacity more than likely housing.
+- **Lahaina.** The 25 lots are around an area the August 2023 wildfire
+  burned. The model knows nothing of rebuilding rules or timing there.
+- **The schedule is a detour schedule.** Maui Bus's feed has carried the
+  Kahana Bridge detour since 2026-12-02. With each stop right at 4 buses, one
+  trip fewer would drop it; rerun when the regular schedule returns.
+- **The afternoon window.** 3 to 5 PM and 4 to 6 PM give Maui the same two
+  stops. On Kauaʻi, 4 to 6 PM would add Kapaʻa Skate Park (5 buses an hour):
+  1,687 parcels and +7,758 units, still none strong.
+- **Hawaiʻi County is morning only.** Hele-On's 2026 PDF timetables were
+  counted for 7:00 to 8:59 AM. In its 2024 GTFS feed, 5 stops passed from 3
+  to 6 PM, all of which also passed in the morning.
+
+`node scripts/bus-stops.mjs --peak 7-9` gives the morning-only rule.
+
+No single neighbor-island route runs more than 2 buses an hour at these
+stops; they pass only with all routes added together. With no bus stops at
+all, only the hubs and pilot areas, TOD reaches 121 Maui parcels (+46,256
+units), 885 on Kauaʻi (+3,048) and the same 557 in Hawaiʻi County.
+
+The breakdown below is from the morning-only run of 2026-12-01:
 
 Without the pilot areas, Maui reaches 97 parcels (+51,486 units), Kauaʻi
 1,607 (+7,315) and Hawaiʻi County 524 (+10,773, all in Hilo); with the hubs
@@ -258,16 +309,16 @@ both. The two differ most where zones cap units rather than FAR. On Maui,
 whose zones near the hubs set an FAR (B-2 2.0, A-2 0.9, B-3 4.0), FAR 4.0 is
 the same as × 2 for B-2 and gives less than × 2 on the 13 B-3 lots.
 
-Statewide (2026-12-01), each county's total units:
+Statewide (2026-12-16, either peak), each county's total units:
 
 | County | Baseline | FAR & density × 2 | FAR 4.0 (Act 159) |
 | --- | --- | --- | --- |
-| Maui | 328,642 | 393,054 (+64,412) | 375,795 (+47,153) |
+| Maui | 328,642 | 423,241 (+94,599) | 419,990 (+91,348) |
 | Hawaiʻi | 157,439 | 180,772 (+23,333) | 382,025 (+224,586) |
 | Kauaʻi | 43,700 | 51,134 (+7,434) | 179,561 (+135,861) |
 
-Strong parcels barely move between the two (Hawaiʻi 483 and 485, Maui 515
-and 515, Kauaʻi none): the extra capacity is mostly on lots that do not
+Strong parcels barely move between the two (Hawaiʻi 483 and 485, Maui 532
+and 532, Kauaʻi none): the extra capacity is mostly on lots that do not
 pencil either way. No parcel gets fewer units than its baseline under
 either option.
 
@@ -275,7 +326,7 @@ either option.
 
 Honolulu's TOD scenario uses the city's own rules. Run on Oʻahu for comparison (`--honolulu-tod benchmark`):
 
-Rerun (2026-11-30), with the county yard fix and the current engine (rent
+Rerun (2026-11-30, morning peak only), with the county yard fix and the current engine (rent
 aging 0.5%, the B-1/B-2 rule), and Hele-On's 2026 timetables:
 
 | Rule | County | Parcels reached | Units, baseline → TOD | Strong parcels, baseline → TOD |

@@ -113,7 +113,7 @@ python scripts/export_map.py --also-runs out/tod/runs.csv out/tod-act159/runs.cs
 node scripts/add-map-transit.mjs
 ```
 
-The last command should report 161 of 1,106 Maui parcels, 532 of 3,282
+The last command should report 200 of 1,095 Maui parcels, 532 of 3,280
 Hawaiʻi County parcels and 1,604 of 4,355 Kauaʻi parcels within 0.5 mi of
 a major stop.
 
@@ -122,6 +122,11 @@ weekday. The agencies replace their schedules from time to time (Maui Bus
 did on 2026-12-02, for the Kahana Bridge detour), so a later run can find
 different frequent stops. If the counts above differ, that is the likely
 reason; `node scripts/bus-stops.mjs --date <YYYY-MM-DD>` picks the weekday.
+The counts above are for the schedules in effect on 2026-12-16.
+
+On the neighbor islands a bus stop counts if it is frequent in either the
+morning peak (7 to 9 AM) or the afternoon peak (3 to 6 PM). `--peak 7-9`
+gives the morning-only rule, which reaches 161 Maui parcels.
 
 #### Other transit runs
 
@@ -196,7 +201,7 @@ names.
 To check it worked, close the tour and read the summary card on the right.
 With the Baseline scenario it should show **2,044** apartment homes in five
 years for Honolulu and **1,133** for Maui (the results in
-[Appendix G](appendices/homes-in-five-years.md#results-statewide-parcel-table-2026-12-02)).
+[Appendix G](appendices/homes-in-five-years.md#results-statewide-parcel-table-2026-12-02-mauis-tod-2026-12-16)).
 
 ## Publishing the live site
 

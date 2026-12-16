@@ -563,11 +563,11 @@ The multipliers are the team's assumption, chosen to fall within other states' T
 - **The State's TOD Pilot Areas** (OPSD, HR&A Advisors, Deliverable 1, November 2022): ½ mile from Maui's Kaʻahumanu Avenue corridor (traced along Maui Bus's route shapes), Līhuʻe Town Core (traced from the study's Figure 5) and ½ mile from Kona's Ane Keohokalole Highway (TIGER/Line roads). The traced shapes come within 10% of the study's acreage.
 - **Frequent bus stops,** below.
 
-**Frequent bus stops** (`src/scenarios/gtfs.ts`, `scripts/bus-stops.mjs`). Each GTFS feed is read for one weekday (2026-11-18 in the reported runs), using the services that run that day. Only bus routes count; Skyline is taken from HART's station list. Departures between 7:00 and 8:59 AM are counted per stop and route, leaving out stops where boarding is not allowed (a terminal's arrivals). A stop is **frequent** when one route runs 4 or more buses in each of the two peak hours (every 15 minutes or better). That matches California's "high-quality transit corridor" (Pub. Res. Code § 21155(b)). The **all-routes** rule counts every route at the stop together. Hele-On publishes no current GTFS feed, so its departures are counted from its 2026 PDF timetables (`scripts/heleon-timetables.py`), with the intercity routes added by hand at the hubs. On the reported weekday, 372 Oʻahu stops are frequent by one route and none on the other islands. By all routes together, 826 Oʻahu stops qualify, plus 5 on Maui, 3 on Kauaʻi and 1 in Hilo, all hubs where hourly routes meet. The neighbor-island scenario uses the hubs and the all-routes stops.
+**Frequent bus stops** (`src/scenarios/gtfs.ts`, `scripts/bus-stops.mjs`). Each GTFS feed is read for one weekday (2026-12-16 for the neighbor islands' reported runs, 2026-11-18 for Oʻahu's counts), using the services that run that day. Only bus routes count; Skyline is taken from HART's station list. Departures are counted per stop and route in the morning peak (7:00 to 8:59 AM) and, on the neighbor islands, the afternoon peak (3:00 to 5:59 PM), leaving out stops where boarding is not allowed (a terminal's arrivals). A stop is **frequent** when one route runs 4 or more buses in every hour of a peak (every 15 minutes or better). On the neighbor islands **either peak** is enough: the morning or the afternoon. That matches California's "high-quality transit corridor" (Pub. Res. Code § 21155(b)). The **all-routes** rule counts every route at the stop together. Hele-On publishes no current GTFS feed, so its departures are counted from its 2026 PDF timetables (`scripts/heleon-timetables.py`), with the intercity routes added by hand at the hubs; only its morning peak is counted. On the reported weekdays, 372 Oʻahu stops are frequent by one route and none on the other islands. By all routes together, 826 Oʻahu stops qualify, plus 7 on Maui, 3 on Kauaʻi and 1 in Hilo, all places where hourly routes meet. Two of Maui's, Lahaina Cannery Mall and Whalers Village, pass only in the afternoon. The neighbor-island scenario uses the hubs and the all-routes stops.
 
 **Distance** (`scripts/transit-distances.mjs`). Major stops are the frequent bus stops and the Skyline stations open by the horizon (2031-12-31: segments 1–3, 19 stations; segment 3 counted from its 2031 target). Each parcel's point is its outer ring's area centroid (from the downloaded parcel layer), and its distance is the great-circle distance to the nearest major stop in its county. Parcels beyond ½ mile are dropped. ½ mile is the Federal Transit Administration's walking catchment for a stop (76 FR 52046, 2011), and California uses it for parking near transit (AB 2097); ¼ mile is a sensitivity case.
 
-**What it reaches** (statewide, 2026-12-01): Honolulu 2,801 district parcels (+682,953 units of capacity); Hawaiʻi County 557 parcels (+23,333); Maui 165 (+64,412); Kauaʻi 1,614 (+7,434). No neighbor-island parcel gets fewer units. On Oʻahu, 661 district parcels do, mostly IPD-T lots that can't be approved and lose the Baseline's open-space bonus.
+**What it reaches** (statewide; Maui, Hawaiʻi County and Kauaʻi 2026-12-16, Honolulu 2026-12-01): Honolulu 2,801 district parcels (+682,953 units of capacity); Hawaiʻi County 557 parcels (+23,333); Maui 204 (+94,599); Kauaʻi 1,614 (+7,434). Counting the afternoon adds 39 Maui parcels and +30,187 units, 26,133 of them on 14 resort and apartment lots near Whalers Village, and changes nothing on Kauaʻi or Hawaiʻi Island. No neighbor-island parcel gets fewer units. On Oʻahu, 661 district parcels do, mostly IPD-T lots that can't be approved and lose the Baseline's open-space bonus.
 
 ### Stacking
 
@@ -600,15 +600,15 @@ finished homes   = permitted homes × 0.728       (what the card shows)
 
 ## 6. Results
 
-Statewide parcel table, December 2, 2026. Expected homes finished in five years:
+Statewide parcel table, December 2, 2026 (Maui's TOD, December 16, 2026, counting bus stops frequent in either peak). Expected homes finished in five years:
 
 | County | Baseline (range) | TOD | TOD (Act 159 FAR 4.0) | Parking | Fees |
 | --- | --- | --- | --- | --- | --- |
 | Honolulu | 2,274 (2,001–2,843) | 4,131 | 4,131 | 2,364 | 2,457 |
-| Maui | 1,133 (997–1,416) | 1,486 | 1,402 | 1,159 | 1,247 |
+| Maui | 1,133 (997–1,416) | 1,670 | 1,656 | 1,159 | 1,247 |
 | Hawaiʻi | 39 (35–49) | 50 | 110 | 41 | 43 |
 | Kauaʻi | 10 (9–13) | 20 | 156 | 11 | 11 |
-| **Statewide** | **3,456** | **5,687 (+65%)** | **5,799 (+68%)** | **3,575 (+3%)** | **3,758 (+9%)** |
+| **Statewide** | **3,456** | **5,871 (+70%)** | **6,053 (+75%)** | **3,575 (+3%)** | **3,758 (+9%)** |
 
 Permitted homes are these divided by 0.728 (statewide Baseline about 4,750). The tool shows Honolulu at 2,044 (Baseline), 4,133 (TOD), 2,125 (Parking) and 2,209 (Fees). It runs the cleaned Oʻahu files, whose lots and lot sizes differ somewhat from the statewide table's.
 
@@ -622,7 +622,7 @@ Permitted homes are these divided by 0.728 (statewide Baseline about 4,750). The
 - **A first-pass screen.** The pro forma estimates whether a typical project could pencil on a lot. It is not an appraisal, does not design a building, and does not see site conditions, title, infrastructure capacity (sewer and water bind on the neighbor islands), demand limits or community opposition.
 - **TOD's community benefits are not priced,** so the TOD results are an upper bound for full approval.
 - **Transit distances are straight lines** from a parcel's centroid, not walking routes; they understate the walk where a highway or large block is in the way. A large parcel partly within ½ mile is left out if its centroid is not. Condominium units share their lot's TMK, so they count as one parcel.
-- **Bus frequency is from one weekday's published schedule,** not observed service. Hele-On's is counted from PDF timetables with no stop coordinates, so only the stop that qualifies is placed, at its street address. Segment 3's 2031 opening is a target.
+- **Bus frequency is from one weekday's published schedule,** not observed service. Hele-On's is counted from PDF timetables with no stop coordinates, so only the stop that qualifies is placed, at its street address, and its afternoon peak is not counted. Segment 3's 2031 opening is a target.
 - **Each lot alone.** The model does not combine adjacent lots, which is how many large projects are assembled.
 - **Simplified rules.** One yard setback for every district; no transitional setbacks; units placed to the 2:1 lot shape; the BWS waiver's islandwide 500-unit annual pool applied per project; common-area water fixtures set to zero.
 - **Today's market.** Rents, costs and interest rates are held at today's levels for five years.
@@ -632,7 +632,7 @@ Permitted homes are these divided by 0.728 (statewide Baseline about 4,750). The
 - **Market conditions:** every total ranges from 0.88 to 1.25 times the estimate; statewide Baseline about 3,040 to 4,320 finished homes.
 - **Profit slope:** the 90% range of the slope (1.8 to 6.5) is the largest uncertainty in how much each reform adds; a steeper slope makes every reform matter more.
 - **Share of capacity built:** without the 0.812 calibration, Honolulu's Baseline on the tool would be 2,517 finished homes instead of 2,044. It changes the level only.
-- **TOD density rule (neighbor islands):** Act 159's FAR 4.0 in place of the benchmark's FAR and density × 2 lifts Hawaiʻi County from 50 to 110 and Kauaʻi from 20 to 156, and lowers Maui from 1,486 to 1,402, because Hawaiʻi County and Kauaʻi cap units by lot area while Maui's zones set an FAR. Honolulu uses its own TOD rules either way.
+- **TOD density rule (neighbor islands):** Act 159's FAR 4.0 in place of the benchmark's FAR and density × 2 lifts Hawaiʻi County from 50 to 110 and Kauaʻi from 20 to 156, and lowers Maui from 1,670 to 1,656, because Hawaiʻi County and Kauaʻi cap units by lot area while Maui's zones set an FAR. Honolulu uses its own TOD rules either way.
 - **TOD reach:** without the Pilot Areas, Maui reaches 97 parcels and Hawaiʻi County 524; with the hubs alone, Maui 53 and Kauaʻi 878.
 - **Fee basis:** at the challenge's $50,000 per home, fees weigh far more than the counties' own, so halving them matters more. In Honolulu, units on lots rated strong rise from about 53,000 to 565,000 at $25,000 per home, against 614,000 to 1,177,000 when the counties' own fees are halved.
 - **Parking:** in Honolulu, 0.9 stalls adds about 4% to the Baseline and halving fees about 8%. Patrick's results at a flat 0.5 stalls per home gave about 51% more on the same parcels, so how far parking falls matters a great deal.

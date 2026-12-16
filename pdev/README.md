@@ -61,7 +61,7 @@ The simulator's parcels are mostly in apartment, mixed-use and business district
 - **Outcome:** a permit for a new building of five or more units that year. There were 42, with 6,534 units.
 - **Result:** the chance rises with profit (slope 3.3, 90% range 1.7 to 5.8, about half the house curve's) and is about three times higher in urban Honolulu (TMK zone 2). No project went to a lot with a profit ratio below 0.85.
 
-Five-year results, feasim's Honolulu parcels (expected units = chance × net new units). These are this analysis's own runs, with its fit and the scenario settings at the time (parking then meant 0.5 stalls per unit); the dashboard's current figures, from the refit curve, are in [Appendix G](../docs/appendices/homes-in-five-years.md#results-statewide-parcel-table-2026-12-02):
+Five-year results, feasim's Honolulu parcels (expected units = chance × net new units). These are this analysis's own runs, with its fit and the scenario settings at the time (parking then meant 0.5 stalls per unit); the dashboard's current figures, from the refit curve, are in [Appendix G](../docs/appendices/homes-in-five-years.md#results-statewide-parcel-table-2026-12-02-mauis-tod-2026-12-16):
 
 | Scenario | Units in five years | 90% range | Change from its baseline |
 |---|---|---|---|

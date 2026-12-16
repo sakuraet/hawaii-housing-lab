@@ -278,8 +278,9 @@ export const NEIGHBOR_ISLAND_HUBS: readonly MajorStop[] = [
 
 /** The TOD scenario's stops on the neighbor islands: each county's transit
  *  hub (NEIGHBOR_ISLAND_HUBS, the Act 159 TOD areas) and the bus stops where
- *  all routes together run every 15 minutes at peak (the all-routes rule,
- *  frequent_combined in scripts/bus-stops.mjs's table). A parcel within ½ mile
+ *  all routes together run every 15 minutes through the morning peak or the
+ *  afternoon peak (the all-routes rule, either peak; frequent_combined in
+ *  scripts/bus-stops.mjs's table). A parcel within ½ mile
  *  of either gets the benchmark rule. Honolulu's stops are left out: its TOD
  *  scenario runs only the city's own TOD districts */
 export function todScenarioStops(frequency: readonly Record<string, string>[]): MajorStop[] {

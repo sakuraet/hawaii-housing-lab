@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { distanceMi, isOpen, localityOfTmk, nearestOf, nearestStation, railStops, ringCentroid, SEGMENT_OPENS, SKYLINE_STATIONS, stationsFor, todPrecinct, TOD_CORE_MI, TOD_THRESHOLD_MI, withinTod, NEIGHBOR_ISLAND_HUBS, parcelsNearStops, parseCentroids, todScenarioStops, TOD_SCENARIO_AREAS, type MajorStop } from "../src/scenarios/transit";
-import { activeServiceIds, parseCsv, stopFrequencies, type GtfsTables, handCountedStops, STOP_FREQUENCY_COLUMNS } from "../src/scenarios/gtfs";
+import { activeServiceIds, parseCsv, stopFrequencies, stopFrequenciesEitherPeak, type GtfsTables, handCountedStops, STOP_FREQUENCY_COLUMNS } from "../src/scenarios/gtfs";
 import { readFileSync } from "node:fs";
 // @ts-expect-error: a plain JavaScript script, tested for its exports
 import { nearStops, readCsv, withTransit } from "../scripts/add-map-transit.mjs";
@@ -294,6 +294,59 @@ describe("gtfs", () => {
       expect(lenient.C.frequent_route).toBe(true);
     });
 
+    // the same feed with an afternoon:
+    //   D  routes 1 and 2 each every 30 min, 3 to 6 PM   frequent in the afternoon
+    //   E  4 buses at 7 AM and at 3 PM only               one good hour in each: never
+    //   A  morning only, as above; also every 15 min 3 to 6 PM on route 1
+    function withAfternoon(): GtfsTables {
+      const f = feed();
+      const trips = [f.trips];
+      const times = [f.stop_times];
+      let n = 0;
+      const add = (route: string, stop: string, h: number, m: number) => {
+        const id = `pm${++n}`;
+        const t = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`;
+        trips.push(`${route},WK,${id}`);
+        times.push(`${id},${t},${t},${stop},1,0`);
+      };
+      for (const h of [15, 16, 17]) {
+        for (const m of [0, 30]) {
+          add("R1", "D", h, m);
+          add("R2", "D", h, m + 5);
+        }
+        for (const m of [0, 15, 30, 45]) add("R1", "A", h, m);
+      }
+      for (const h of [7, 15]) for (const m of [0, 15, 30, 45]) add("R1", "E", h, m);
+      return {
+        ...f,
+        stops: `${f.stops}\nD,Stop D,21.4,-157.9\nE,Stop E,21.5,-157.9`,
+        trips: trips.join("\n"),
+        stop_times: times.join("\n"),
+      };
+    }
+
+    describe("either peak", () => {
+      const either = Object.fromEntries(stopFrequenciesEitherPeak(withAfternoon(), { date: WED }).map((s) => [s.stop_id, s]));
+
+      it("counts a stop frequent in the afternoon alone, or the morning alone", () => {
+        expect(either.D).toMatchObject({ route_per_hour: 2, combined_per_hour: 4, frequent_route: false, frequent_combined: true, combined_peaks: ["15-18"] });
+        expect(either.B).toMatchObject({ frequent_combined: true, combined_peaks: ["7-9"] });
+        expect(either.A.combined_peaks).toEqual(["7-9", "15-18"]);
+      });
+
+      it("never mixes hours across the two peaks", () => {
+        expect(either.E).toMatchObject({ frequent_route: false, frequent_combined: false, combined_peaks: [] });
+        expect(either.C.frequent_combined).toBe(false);
+      });
+
+      it("only adds stops to the morning rule, and equals it with one peak", () => {
+        const morning = stopFrequencies(withAfternoon(), { date: WED });
+        for (const s of morning.filter((m) => m.frequent_combined)) expect(either[s.stop_id].frequent_combined).toBe(true);
+        const one = stopFrequenciesEitherPeak(withAfternoon(), { date: WED, peaks: [[7, 9]] });
+        expect(one.map(({ combined_peaks: _, ...s }) => s)).toEqual(morning);
+      });
+    });
+
     it("runs Saturday service on a Saturday", () => {
       const sat = stopFrequencies(feed(), { date: "2026-11-21" });
       expect(sat.map((s) => s.stop_id)).toEqual(["S"]);
@@ -366,12 +419,12 @@ describe("transit-scripts", () => {
       const rows = handCountedStops(readFileSync("scripts/inputs/heleon_peak_stops.csv", "utf8"));
       expect(rows).toHaveLength(1);
       expect(Object.keys(rows[0])).toEqual([...STOP_FREQUENCY_COLUMNS]);
-      expect(rows[0]).toMatchObject({ locality: "hi-hawaii", stop_id: "100", frequent_route: "false", frequent_combined: "true" });
+      expect(rows[0]).toMatchObject({ locality: "hi-hawaii", stop_id: "100", frequent_route: "false", frequent_combined: "true", combined_peaks: "7-9" });
     });
 
     it("drops extra columns and keeps quoted commas", () => {
       const head = [...STOP_FREQUENCY_COLUMNS, "source"].join(",");
-      const row = 'x-1,x,hi-hawaii,1,"Stop, Hilo",19.7,-155.1,11,1,4,false,true,2026-11-18,"notes, with commas"';
+      const row = 'x-1,x,hi-hawaii,1,"Stop, Hilo",19.7,-155.1,11,1,4,false,true,7-9,2026-11-18,"notes, with commas"';
       expect(handCountedStops(`${head}\n${row}\n`)[0]).toMatchObject({ name: "Stop, Hilo", schedule_date: "2026-11-18" });
       expect(handCountedStops(`${head}\n${row}\n`)[0]).not.toHaveProperty("source");
     });
