@@ -8,13 +8,17 @@
 //   node scripts/scenario-areas.mjs <parcels.csv> [out-dir]
 //     [--fee-source county|benchmark] [--tod-density benchmark|act159]
 //     [--parking-ratio 0.5] [--tod-districts web/public/data/parcels-tod.json]
+//     [--slope 3.645]
 //
 // The parcel table is the one scripts/run-parcels.mjs reads (PARCEL_COLUMNS,
 // with transit_distance_mi filled by scripts/transit-distances.mjs
 // --bus-rule scenario for the neighbor islands' TOD). Parking is the tool's
 // Parking scenario unless --parking-ratio is given, which instead sets the
 // stalls per unit built on every parcel (the lever the comparison uses to test
-// how much the parking assumption matters).
+// how much the parking assumption matters). --slope replaces the slope of the
+// probability-of-development curve (PDEV.slope in src/production/pdev.ts), the
+// comparison's test of how much the results depend on how strongly building
+// responds to profit.
 //
 // Areas are groups of tax map zones and sections, named for the neighborhoods
 // they cover (areaOf below); they follow tax map lines, not neighborhood board
@@ -28,7 +32,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { expectedHomes, multifamilyMinUnits, parseParcelCsv, runParcels, todBenchmarkRule } from "../dist/index.js";
+import { PDEV, expectedHomes, multifamilyMinUnits, parseParcelCsv, runParcels, todBenchmarkRule } from "../dist/index.js";
 import { MIN_ASSESSED_LAND } from "./add-map-pdev-fields.mjs";
 
 const args = process.argv.slice(2);
@@ -40,11 +44,13 @@ const fee_source = take("--fee-source", "county");
 const tod_density = take("--tod-density", "benchmark");
 const parkingRatioArg = take("--parking-ratio", undefined);
 const parking_ratio = parkingRatioArg === undefined ? undefined : Number(parkingRatioArg);
+const slopeArg = take("--slope", undefined);
+const pdev = slopeArg === undefined ? PDEV : { ...PDEV, slope: Number(slopeArg) };
 const districtsPath = take("--tod-districts", join("web", "public", "data", "parcels-tod.json"));
 const [input, outDir = join("out", "scenario-areas")] = args;
-if (!input || !["county", "benchmark"].includes(fee_source) || !["benchmark", "act159"].includes(tod_density) || (parking_ratio !== undefined && !(parking_ratio >= 0))) {
+if (!input || !["county", "benchmark"].includes(fee_source) || !["benchmark", "act159"].includes(tod_density) || (parking_ratio !== undefined && !(parking_ratio >= 0)) || !(pdev.slope > 0)) {
   console.error(
-    "usage: node scripts/scenario-areas.mjs <parcels.csv> [out-dir] [--fee-source county|benchmark] [--tod-density benchmark|act159] [--parking-ratio n] [--tod-districts path]"
+    "usage: node scripts/scenario-areas.mjs <parcels.csv> [out-dir] [--fee-source county|benchmark] [--tod-density benchmark|act159] [--parking-ratio n] [--tod-districts path] [--slope n]"
   );
   process.exit(1);
 }
@@ -135,7 +141,7 @@ for (const combo of combos) {
     // as on the map (scripts/add-map-pdev-fields.mjs): land assessed under
     // MIN_ASSESSED_LAND is government or nominal, and the county's land cost stands in
     const assessed_value = p.land_value >= MIN_ASSESSED_LAND ? p.land_value + (p.building_value ?? 0) : undefined;
-    const e = expectedHomes([{ output: o, locality: p.locality, tmk: p.tmk, assessed_value, existing_units: p.existing_units }]);
+    const e = expectedHomes([{ output: o, locality: p.locality, tmk: p.tmk, assessed_value, existing_units: p.existing_units }], pdev);
     const ck = `${label}|${p.locality}`;
     const c = counties.get(ck) ?? { combo: label, locality: p.locality, homes: 0, low: 0, high: 0 };
     c.homes += e.homes;
