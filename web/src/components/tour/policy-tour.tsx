@@ -37,8 +37,8 @@ const PROGRAM_STEP: TourStep = {
     <>
       <p>
         Each card is a policy, the same in every county: the Baseline
-        (today&apos;s rules), transit-oriented development (TOD), no parking
-        minimums, and lower developer fees.
+        (today&apos;s rules), transit-oriented development (TOD), parking
+        at 0.9 stalls per home, and lower developer fees.
       </p>
       <p>
         Check one or more to stack them: TOD, Parking and Fees change
