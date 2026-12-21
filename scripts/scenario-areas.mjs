@@ -67,6 +67,10 @@ if (existsSync(districtsPath)) {
       .map((r) => [
         String(r.tmk).length === 8 ? `1${r.tmk}` : String(r.tmk),
         {
+          // the file's zoning and lot size are the team's cleaned values, newer
+          // than the statewide table's on some lots
+          zone_class: r.zone_class,
+          lot_sqft: r.lot_sqft,
           tod_regime: r.tod_regime,
           station_area: r.station_area,
           tod_precinct: r.tod_precinct,
