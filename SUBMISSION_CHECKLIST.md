@@ -20,7 +20,7 @@ See docs/challenge/REPO_SETUP_GUIDE.md for turning on the repository security se
 - [x] Model & Assumptions Overview (≤ 25 pages)
 - [x] Source code (public GitHub repo)
 - [x] Software Bill of Materials (SBOM): [sbom.spdx.json](sbom.spdx.json)
-- [ ] Policy scenario comparison (≤ 4 pages)
+- [x] Policy scenario comparison (≤ 4 pages)
 
 ## Scope and disclosures
 
