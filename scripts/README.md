@@ -98,8 +98,12 @@ It writes to `out/parcel-runs/`, which git ignores: `runs.csv` (one row per parc
 
 `scenario-areas.mjs` (Patrick Spence) runs all eight combinations of the TOD, parking and fee scenarios, the Baseline included, on a parcel table with transit distances, and totals the expected homes finished in five years by county and by area. It is the source of the combination and neighborhood figures in [POLICY_SCENARIO_COMPARISON.md](../docs/POLICY_SCENARIO_COMPARISON.md):
 
+The parcel table needs each lot's assessed values and existing units, which the statewide tables leave blank. `fill-parcel-values.mjs` fills them in from `data/assessed_2026.tsv` and `data/dwelling_units_2024.tsv` first:
+
 ```bash
-node scripts/scenario-areas.mjs data/parcels_statewide_scenario_tod.csv
+npm run build
+node scripts/fill-parcel-values.mjs data/parcels_statewide_scenario_tod.csv data/parcels_statewide_scenario_tod_filled.csv
+node scripts/scenario-areas.mjs data/parcels_statewide_scenario_tod_filled.csv
 ```
 
 It writes `counties.csv` and `areas.csv` to `out/scenario-areas/`, which git ignores. Its header lists the options (fee basis, TOD density, a parking ratio for the sensitivity test).

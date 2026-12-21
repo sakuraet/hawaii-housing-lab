@@ -15,12 +15,12 @@ See docs/challenge/REPO_SETUP_GUIDE.md for turning on the repository security se
 ## Deliverables
 
 - [x] Interactive tool (functional)
-- [ ] Slide deck (≤ 30 slides, PDF)
-- [ ] Demo video (5 minutes, viewable without an account)
+- [x] Slide deck (≤ 30 slides, PDF)
+- [x] Demo video (5 minutes, viewable without an account)
 - [x] Model & Assumptions Overview (≤ 25 pages)
 - [x] Source code (public GitHub repo)
 - [x] Software Bill of Materials (SBOM): [sbom.spdx.json](sbom.spdx.json)
-- [ ] Policy scenario comparison (≤ 4 pages)
+- [x] Policy scenario comparison (≤ 4 pages)
 
 ## Scope and disclosures
 
